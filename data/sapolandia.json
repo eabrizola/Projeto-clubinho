@@ -1,0 +1,110 @@
+[
+  {
+    "id": "sapolandia-001",
+    "titulo": "O pouso das tropas",
+    "edicao": 1,
+    "temaHistorico": "Tropeirismo: Castro como ponto de pouso das tropas que levavam mulas e gado do Sul até a feira de Sorocaba.",
+    "personagens": ["Cris", "Seo Nenê", "Dito “Super”"],
+    "quadros": [
+      {
+        "ordem": 1,
+        "imagem": "./assets/sapolandia/ed01-pouso-das-tropas/quadro-01.webp",
+        "fala": "Cris: Seo Nenê, por que tem tanta estátua de mula e tropeiro aqui em Castro?",
+        "alt": "Às margens de um rio, a sapinha Cris, de laço amarelo na cabeça e mochila nas costas, aponta curiosa para uma estátua de tropeiro com chapéu de abas largas. Ao lado dela, Seo Nenê, um sapo idoso de bigode branco e bengala, sorri."
+      },
+      {
+        "ordem": 2,
+        "imagem": "./assets/sapolandia/ed01-pouso-das-tropas/quadro-02.webp",
+        "fala": "Seo Nenê: Há muito tempo, os tropeiros viajavam meses com suas mulas. Aqui, perto do Rio Iapó, eles paravam para descansar. Era o pouso!",
+        "alt": "Quadro em tons de sépia mostrando o passado: uma fila de mulas carregadas com cestos e sacos atravessa um campo aberto de grama baixa, guiada por sapos tropeiros de chapéu e poncho. Ao fundo, um rio e algumas casinhas."
+      },
+      {
+        "ordem": 3,
+        "imagem": "./assets/sapolandia/ed01-pouso-das-tropas/quadro-03.webp",
+        "fala": "Dito “Super”: Meses viajando? Eu chegaria em um pulo só! Super-salto!",
+        "alt": "Dito “Super”, um sapinho de capa vermelha amarrada no pescoço, salta alto no ar com o punho para cima, enquanto Cris coloca as mãos na cintura e revira os olhos."
+      },
+      {
+        "ordem": 4,
+        "imagem": "./assets/sapolandia/ed01-pouso-das-tropas/quadro-04.webp",
+        "fala": "Seo Nenê: Sem pressa, Dito! Foi por causa desses pousos que muitas cidades dos Campos Gerais nasceram. Nossa história tem cheiro de estrada!",
+        "alt": "Os três personagens sentados em volta de uma pequena fogueira, à noite, sob um céu estrelado. Seo Nenê segura uma cuia de chimarrão, Cris escuta atenta e Dito, já sem a capa, boceja."
+      }
+    ],
+    "folhaColorir": "./assets/sapolandia/ed01-pouso-das-tropas/colorir.webp"
+  },
+  {
+    "id": "sapolandia-002",
+    "titulo": "O mistério da bruaca",
+    "edicao": 2,
+    "temaHistorico": "Memória e acervo: os objetos do Museu do Tropeiro e como eles contam a história de Castro.",
+    "personagens": ["Cris", "Senhor Jonas", "Dunkenfield Jones"],
+    "quadros": [
+      {
+        "ordem": 1,
+        "imagem": "./assets/sapolandia/ed02-misterio-da-bruaca/quadro-01.webp",
+        "fala": "Dunkenfield Jones: Atenção, exploradores! Um baú de couro misterioso foi encontrado no museu!",
+        "alt": "Dunkenfield Jones, um sapo explorador de chapéu de aventureiro marrom, colete cheio de bolsos e lupa na mão, aponta para uma caixa de couro antiga, rachada e com tiras de fivela. Cris observa por trás dele, nas pontas dos pés."
+      },
+      {
+        "ordem": 2,
+        "imagem": "./assets/sapolandia/ed02-misterio-da-bruaca/quadro-02.webp",
+        "fala": "Senhor Jonas: Não é um baú, Dunkenfield. É uma bruaca! Os tropeiros penduravam duas dessas na mula para carregar mantimentos.",
+        "alt": "Senhor Jonas, um sapo de óculos redondos, camisa social e crachá do museu, segura um desenho que mostra uma mula com duas caixas de couro penduradas, uma de cada lado do corpo."
+      },
+      {
+        "ordem": 3,
+        "imagem": "./assets/sapolandia/ed02-misterio-da-bruaca/quadro-03.webp",
+        "fala": "Cris: E o que tinha dentro? Ouro? Tesouro?",
+        "alt": "Cris, de olhos arregalados e brilhando, imagina em um balão de pensamento uma bruaca aberta cheia de moedas douradas e joias."
+      },
+      {
+        "ordem": 4,
+        "imagem": "./assets/sapolandia/ed02-misterio-da-bruaca/quadro-04.webp",
+        "fala": "Senhor Jonas: Tinha feijão, farinha e charque. Para eles, comida na estrada era o maior tesouro! E guardar esses objetos é guardar a nossa memória.",
+        "alt": "A bruaca aberta mostra sacos de pano com feijão e farinha e pedaços de carne seca. Dunkenfield Jones anota tudo em um caderninho, e Cris ri com a mão na boca."
+      }
+    ],
+    "folhaColorir": "./assets/sapolandia/ed02-misterio-da-bruaca/colorir.webp"
+  },
+  {
+    "id": "sapolandia-003",
+    "titulo": "O apito da estação",
+    "edicao": 3,
+    "temaHistorico": "A antiga estação ferroviária de Castro e a chegada do trem, que mudou o transporte de pessoas e mercadorias na região.",
+    "personagens": ["Cris", "Seo Nenê", "Senhor Jonas", "Dito “Super”", "Dunkenfield Jones"],
+    "quadros": [
+      {
+        "ordem": 1,
+        "imagem": "./assets/sapolandia/ed03-apito-da-estacao/quadro-01.webp",
+        "fala": "Dito “Super”: Achei um apito velho perto da estação! Fiiiiu!",
+        "alt": "Dito “Super”, com sua capa vermelha, sopra com força um apito de metal enferrujado, de bochechas estufadas. Atrás dele aparece um prédio antigo de estação de trem, com telhado de duas águas, plataforma e relógio na fachada."
+      },
+      {
+        "ordem": 2,
+        "imagem": "./assets/sapolandia/ed03-apito-da-estacao/quadro-02.webp",
+        "fala": "Seo Nenê: Esse apito me lembra os tempos em que o trem parava aqui, cheio de passageiros, cartas e mercadorias!",
+        "alt": "Quadro em tons de sépia mostrando o passado: uma locomotiva a vapor soltando fumaça chega à plataforma lotada de sapos com malas, chapéus e cestas. Um sapo-carregador empurra um carrinho com sacos de café."
+      },
+      {
+        "ordem": 3,
+        "imagem": "./assets/sapolandia/ed03-apito-da-estacao/quadro-03.webp",
+        "fala": "Senhor Jonas: Antes do trem, tudo andava no lombo das mulas. Com os trilhos, a viagem que levava semanas passou a levar dias!",
+        "alt": "Quadro dividido ao meio: à esquerda, uma mula carregada caminha devagar numa estrada de terra; à direita, um trem corre sobre os trilhos. Senhor Jonas, de óculos, aparece no centro apontando para os dois lados."
+      },
+      {
+        "ordem": 4,
+        "imagem": "./assets/sapolandia/ed03-apito-da-estacao/quadro-04.webp",
+        "fala": "Dunkenfield Jones: Então vamos guardar o apito no museu! Uma pista do passado não pode ficar perdida!",
+        "alt": "Dunkenfield Jones, de chapéu de explorador, segura o apito com as duas mãos como se fosse um troféu, enquanto Cris bate palmas e Dito faz pose de herói."
+      },
+      {
+        "ordem": 5,
+        "imagem": "./assets/sapolandia/ed03-apito-da-estacao/quadro-05.webp",
+        "fala": "Cris: Castro tem história nos caminhos das tropas E nos trilhos do trem. Que cidade incrível!",
+        "alt": "A turma completa de Sapolândia, Cris, Seo Nenê, Senhor Jonas, Dito “Super” e Dunkenfield Jones, posa sorridente na plataforma da estação ao pôr do sol, acenando para quem está lendo."
+      }
+    ],
+    "folhaColorir": "./assets/sapolandia/ed03-apito-da-estacao/colorir.webp"
+  }
+]

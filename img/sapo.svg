@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Sapinho genérico de reserva. Substitua pelas ilustrações oficiais dos personagens de Sapolândia. -->
+  <ellipse cx="60" cy="78" rx="42" ry="32" fill="#43A047"/>
+  <circle cx="38" cy="40" r="17" fill="#43A047"/>
+  <circle cx="82" cy="40" r="17" fill="#43A047"/>
+  <circle cx="38" cy="40" r="10" fill="#FFFFFF"/>
+  <circle cx="82" cy="40" r="10" fill="#FFFFFF"/>
+  <circle cx="40" cy="42" r="5" fill="#1A1A1A"/>
+  <circle cx="80" cy="42" r="5" fill="#1A1A1A"/>
+  <path d="M38 80 Q60 100 82 80" stroke="#1B5E20" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <circle cx="30" cy="74" r="5" fill="#F48FB1"/>
+  <circle cx="90" cy="74" r="5" fill="#F48FB1"/>
+</svg>

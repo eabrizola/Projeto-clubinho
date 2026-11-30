@@ -1,0 +1,1204 @@
+/* ==========================================================================
+   Cultura Castro - Folha de estilos (mobile-first)
+   --------------------------------------------------------------------------
+   Contrastes (WCAG AA exige 4.5:1 para texto normal):
+     - Texto #1A1A1A sobre branco ............ 17.4:1
+     - Texto secundário #4A4A4A sobre branco .. 8.9:1
+     - Branco sobre verde #1B5E20 ............. 7.9:1
+     - Verde #1B5E20 sobre branco ............. 7.9:1
+     - Texto #1A1A1A sobre verde claro #E8F5E9  15.9:1
+   Todas as medidas de texto usam rem, para acompanhar o ajuste de fonte.
+   ========================================================================== */
+
+/* ---------- Variáveis de tema ---------- */
+:root {
+  --cor-primaria: #1B5E20;        /* verde institucional (e dos sapinhos) */
+  --cor-primaria-escura: #0D3B12;
+  --cor-primaria-clara: #E8F5E9;
+  --cor-texto: #1A1A1A;
+  --cor-texto-secundario: #4A4A4A;
+  --cor-fundo: #FFFFFF;
+  --cor-fundo-alt: #F5F5F5;
+  --cor-borda: #757575;            /* 4.6:1 sobre branco - bordas de componentes */
+  --cor-foco: #0D47A1;             /* azul escuro: contorno de foco visível */
+  --cor-destaque: #7A4F01;         /* âmbar escuro para etiquetas: 7.0:1 sobre branco */
+  --cor-erro: #B71C1C;
+
+  --toque-minimo: 48px;            /* área mínima de toque (WCAG 2.5.5 / Material) */
+  --altura-navegacao: 4.5rem;
+  --raio: 12px;
+  --espaco: 1rem;
+
+  font-size: 100%;                 /* alterado pelo app.js no ajuste de fonte */
+}
+
+/* ---------- Reset básico ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+  -webkit-text-size-adjust: 100%;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+h1, h2, h3 {
+  line-height: 1.25;
+  margin: 0 0 0.5rem;
+}
+
+/* ---------- Foco visível para navegação por teclado ---------- */
+:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+/* Em fundo verde, o contorno fica branco para continuar visível */
+.cabecalho :focus-visible,
+.aba[aria-selected="true"]:focus-visible {
+  outline-color: #FFFFFF;
+  box-shadow: 0 0 0 5px var(--cor-foco);
+}
+
+/* ---------- Utilitários de acessibilidade ---------- */
+/* Esconde visualmente, mas mantém para leitores de tela */
+.somente-leitor {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Link "pular para o conteúdo": aparece só ao receber foco */
+.pular-conteudo {
+  position: absolute;
+  left: 0.5rem;
+  top: -100px;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--cor-fundo);
+  color: var(--cor-primaria);
+  font-weight: 700;
+  border: 2px solid var(--cor-primaria);
+  border-radius: var(--raio);
+}
+.pular-conteudo:focus {
+  top: 0.5rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Cabeçalho institucional ---------- */
+.cabecalho {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem var(--espaco);
+  padding-top: calc(0.5rem + env(safe-area-inset-top));
+  background: var(--cor-primaria);
+  color: #FFFFFF;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.cabecalho__marca {
+  min-width: 0;
+}
+
+.cabecalho__titulo {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.cabecalho__subtitulo {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+/* ---------- Botões de ajuste de fonte ---------- */
+.fonte {
+  display: flex;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.botao-fonte {
+  min-width: var(--toque-minimo);
+  min-height: var(--toque-minimo);
+  padding: 0 0.5rem;
+  border: 2px solid #FFFFFF;
+  border-radius: 8px;
+  background: transparent;
+  color: #FFFFFF;
+  font: inherit;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.botao-fonte:hover {
+  background: var(--cor-primaria-escura);
+}
+
+/* Desativado: indicado pela borda tracejada, sem transparência, para manter o contraste do texto */
+.botao-fonte:disabled {
+  border-style: dashed;
+  background: var(--cor-primaria-escura);
+  cursor: not-allowed;
+}
+
+/* ---------- Aviso offline ---------- */
+.aviso-offline {
+  padding: 0.75rem var(--espaco);
+  background: #FFF3CD;            /* texto #1A1A1A sobre este fundo: 15:1 */
+  color: var(--cor-texto);
+  border-bottom: 2px solid var(--cor-destaque);
+  font-size: 0.9375rem;
+}
+
+/* ---------- Área de conteúdo ---------- */
+.conteudo {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: var(--espaco);
+  /* espaço para a navegação fixa não cobrir o conteúdo */
+  padding-bottom: calc(var(--altura-navegacao) + 2rem + env(safe-area-inset-bottom));
+}
+
+.conteudo:focus {
+  outline: none;
+}
+
+.painel__titulo {
+  font-size: 1.75rem;
+  color: var(--cor-primaria);
+}
+
+.painel__descricao {
+  margin: 0 0 1.25rem;
+  color: var(--cor-texto-secundario);
+}
+
+/* ---------- Cartões (notícias e eventos) ---------- */
+.lista {
+  display: grid;
+  gap: var(--espaco);
+}
+
+.cartao {
+  overflow: hidden;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-fundo);
+}
+
+/* Imagem de capa do cartão: cover (miniatura) */
+.cartao__imagem {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--cor-fundo-alt);
+}
+
+.cartao__corpo {
+  padding: var(--espaco);
+}
+
+.cartao__titulo {
+  font-size: 1.25rem;
+}
+
+.cartao__meta {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  color: var(--cor-texto-secundario);
+}
+
+.cartao__texto {
+  margin: 0 0 0.75rem;
+}
+
+/* Etiqueta de categoria */
+.etiqueta {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid var(--cor-destaque);
+  border-radius: 999px;
+  color: var(--cor-destaque);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.etiqueta--gratuito {
+  border-color: var(--cor-primaria);
+  color: var(--cor-primaria);
+}
+
+/* "Ler mais" com <details>: nativo e acessível */
+.ler-mais summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+  padding: 0 0.25rem;
+  color: var(--cor-primaria);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ler-mais p {
+  margin: 0.5rem 0 0;
+}
+
+/* Lista de dados do evento (data, local, classificação) */
+.evento__dados {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 0.75rem;
+}
+
+.evento__dados dt {
+  font-weight: 700;
+}
+
+.evento__dados dd {
+  margin: 0;
+}
+
+/* Imagem reserva (arquivo ainda não enviado): aparece inteira, centralizada */
+img.imagem--reserva {
+  object-fit: contain;
+  padding: 1rem;
+}
+
+/* ==========================================================================
+   Galeria (js/galeria.js): filtros, grade e visualização ampliada
+   Contrastes: #1A1A1A e #4A4A4A sobre branco (17.4:1 / 8.9:1);
+   branco sobre verde #1B5E20 (7.9:1); branco sobre #1A1A1A (17.4:1).
+   ========================================================================== */
+
+/* ---------- Filtros por evento ---------- */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: var(--toque-minimo);
+  min-width: var(--toque-minimo);
+  padding: 0.375rem 1rem;
+  border: 2px solid var(--cor-primaria);
+  border-radius: 999px;
+  background: var(--cor-fundo);
+  color: var(--cor-primaria);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+
+.filtro:hover {
+  background: var(--cor-primaria-clara);
+}
+
+/* Filtro ativo: fundo verde + "✓" (indicação por forma, não só por cor) */
+.filtro[aria-pressed="true"] {
+  background: var(--cor-primaria);
+  color: #FFFFFF;
+}
+
+.filtro[aria-pressed="true"]::before {
+  content: "✓";
+}
+
+.filtro__quantidade {
+  font-weight: 400;
+}
+
+/* Contador discreto de fotos visíveis */
+.galeria__contador {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--cor-texto-secundario);
+}
+
+/* ---------- Grade ---------- */
+/* Mobile-first: 2 colunas no celular; mais colunas conforme a tela cresce.
+   Em rem: com a fonte ampliada, a grade ganha colunas mais largas sozinha. */
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.galeria__figura {
+  height: 100%;
+  margin: 0;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  overflow: hidden;
+  background: var(--cor-fundo);
+}
+
+/* A foto inteira é um botão: clique, toque, Enter ou Espaço abrem a ampliação */
+.galeria__abrir {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.galeria__abrir:focus-visible {
+  outline-offset: -3px;          /* contorno por dentro, para não ser cortado */
+}
+
+/* Miniatura da grade: cover (quadrada); a cena completa aparece na ampliação */
+.galeria__foto {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: var(--cor-fundo-alt);
+}
+
+.galeria__abrir:hover .galeria__foto {
+  opacity: 0.9;
+}
+
+.galeria__legenda {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.5rem 0.75rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.galeria__evento {
+  font-weight: 800;
+  color: var(--cor-texto);
+}
+
+.galeria__data,
+.galeria__credito {
+  color: var(--cor-texto-secundario);
+  font-size: 0.8125rem;
+}
+
+.galeria__texto {
+  color: var(--cor-texto);
+}
+
+/* ---------- Foto indisponível (arquivo ausente): sem ícone quebrado ---------- */
+.foto-indisponivel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  border: 2px dashed var(--cor-borda);
+  background: var(--cor-fundo-alt);
+  color: var(--cor-texto-secundario);      /* 8.1:1 sobre #F5F5F5 */
+  text-align: center;
+}
+
+.foto-indisponivel__icone {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.foto-indisponivel__texto {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* ---------- Visualização ampliada (<dialog>) ---------- */
+html.modal-aberto {
+  overflow: hidden;              /* a página de fundo não rola com o modal aberto */
+}
+
+.modal {
+  width: calc(100% - 1rem);
+  max-width: 56rem;
+  max-height: calc(100% - 1rem);
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.modal::backdrop {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+/* Modo simples (navegadores sem showModal): centraliza com posição fixa */
+.modal--simples[open] {
+  position: fixed;
+  inset: 0.5rem;
+  z-index: 50;
+  margin: auto;
+}
+
+.modal__caixa {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+
+.modal__cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.modal__info {
+  min-width: 0;
+}
+
+.modal__titulo {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--cor-primaria);
+}
+
+.modal__titulo:focus {
+  outline: none;                 /* foco programático; o teclado segue para os botões */
+}
+
+.modal__data {
+  margin: 0.125rem 0 0;
+  font-size: 0.875rem;
+  color: var(--cor-texto-secundario);
+}
+
+.modal__fechar {
+  flex-shrink: 0;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+}
+
+/* Moldura escura: a foto inteira aparece, sem cortes (contain) */
+.modal__moldura {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: min(60vh, 40rem);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #1A1A1A;
+}
+
+.modal__foto {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Aviso de foto indisponível dentro da moldura escura */
+.modal__moldura .foto-indisponivel {
+  border-color: #BDBDBD;
+  background: #1A1A1A;
+  color: #FFFFFF;                /* 17.4:1 */
+}
+
+.modal__legenda {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.modal__navegacao {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.modal__nav {
+  gap: 0.375rem;
+  padding: 0.5rem 0.875rem;
+}
+
+.modal__posicao {
+  margin: 0;
+  font-weight: 700;
+  text-align: center;
+}
+
+.modal__dica {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--cor-texto-secundario);
+  text-align: center;
+}
+
+/* Celular deitado / telas baixas: foto ocupa mais espaço */
+@media (max-height: 30rem) {
+  .modal__moldura {
+    height: 70vh;
+  }
+
+  .modal__dica {
+    display: none;
+  }
+}
+
+@media (min-width: 40rem) {
+  .modal__caixa {
+    padding: 1.25rem;
+  }
+
+  .modal__titulo {
+    font-size: 1.5rem;
+  }
+}
+
+/* ---------- Clubinho (seção infantil) ---------- */
+.painel--clubinho .painel__titulo {
+  font-size: 2rem;
+}
+
+.clubinho__apresentacao {
+  margin: 0 0 1.25rem;
+  padding: var(--espaco);
+  border-radius: var(--raio);
+  background: var(--cor-primaria-clara);
+  font-size: 1.125rem;
+}
+
+.clubinho__subtitulo {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1.5rem;
+  color: var(--cor-primaria);
+}
+
+/* ==========================================================================
+   Leitor interativo de Sapolândia (js/leitor-sapolandia.js)
+   Contrastes usados aqui:
+     - #1A1A1A sobre branco / #F5F5F5 / verde claro ..... 15:1 ou mais
+     - #4A4A4A sobre #F5F5F5 .............................. 8.1:1
+     - branco sobre verde #1B5E20 / sobre #1A1A1A ....... 7.9:1 / 17.4:1
+   ========================================================================== */
+
+/* ---------- Escolha da história ---------- */
+.historias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0 0 1.5rem;
+  list-style: none;
+}
+
+/* Cada história é um botão grande (bem mais que 48x48px) */
+.historia-opcao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  width: 100%;
+  height: 100%;
+  min-height: var(--toque-minimo);
+  padding: 0.625rem 0.75rem;
+  border: 2px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.historia-opcao:hover {
+  border-color: var(--cor-primaria);
+  background: var(--cor-primaria-clara);
+}
+
+.historia-opcao__edicao {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--cor-texto-secundario);
+}
+
+.historia-opcao__titulo {
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+/* História aberta: borda grossa + fundo + selo de texto (não depende só da cor) */
+.historia-opcao[aria-current="true"] {
+  border: 3px solid var(--cor-primaria);
+  background: var(--cor-primaria-clara);
+}
+
+.historia-opcao[aria-current="true"]::after {
+  content: "Lendo agora";
+  margin-top: 0.25rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: var(--cor-primaria);
+  color: #FFFFFF;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+/* ---------- Palco: cabeçalho da história ---------- */
+.leitor__palco {
+  padding-top: 1rem;
+  border-top: 3px dotted var(--cor-primaria);
+}
+
+.leitor__edicao {
+  margin: 0;
+  font-weight: 700;
+  color: var(--cor-texto-secundario);
+}
+
+.leitor__titulo {
+  margin: 0.125rem 0 0.5rem;
+  font-size: 1.625rem;
+  color: var(--cor-primaria);
+}
+
+.leitor__tema {
+  margin: 0 0 0.75rem;
+}
+
+.leitor__rotulo {
+  margin: 0 0 0.375rem;
+  padding: 0;
+  font-weight: 700;
+}
+
+.leitor__personagens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding: 0;
+  margin: 0 0 1rem;
+  list-style: none;
+}
+
+.personagem-selo {
+  padding: 0.125rem 0.75rem;
+  border: 1px solid var(--cor-primaria);
+  border-radius: 999px;
+  background: var(--cor-primaria-clara);
+  font-weight: 600;
+}
+
+/* ---------- Controles: modo de leitura e falas ---------- */
+.leitor__controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+/* Seletor "segmentado" feito com radios nativos (acessíveis por padrão) */
+.segmentado {
+  flex: 1 1 16rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.segmentado__opcoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 2px solid var(--cor-primaria);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+/* Radio escondido visualmente, mas ainda focável e lido pelo leitor de tela */
+.segmentado__radio {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+.segmentado__rotulo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--toque-minimo);
+  padding: 0.25rem 0.75rem;
+  background: var(--cor-fundo);
+  color: var(--cor-primaria);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.segmentado__rotulo:hover {
+  background: var(--cor-primaria-clara);
+}
+
+/* Opção escolhida: fundo verde + marcador "●" (forma, além da cor) */
+.segmentado__radio:checked + .segmentado__rotulo {
+  background: var(--cor-primaria);
+  color: #FFFFFF;
+}
+
+.segmentado__radio:checked + .segmentado__rotulo::before {
+  content: "● ";
+  white-space: pre;
+}
+
+/* Foco do teclado aparece no rótulo visível */
+.segmentado__radio:focus-visible + .segmentado__rotulo {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: -5px;
+  box-shadow: inset 0 0 0 5px #FFFFFF;
+}
+
+/* Botão "Mostrar falas" com caixinha de marcação desenhada em CSS */
+.alternar-falas {
+  gap: 0.5rem;
+}
+
+.alternar-falas__caixa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.alternar-falas[aria-pressed="true"] .alternar-falas__caixa::before {
+  content: "✓";
+  font-weight: 800;
+}
+
+/* ---------- Área dos quadros ---------- */
+.leitor__area {
+  padding: 0.5rem;
+  border: 3px solid var(--cor-texto);
+  border-radius: var(--raio);
+  background: var(--cor-fundo-alt);
+}
+
+.leitor__quadros {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.quadro__figura {
+  position: relative;
+  margin: 0;
+  border: 2px solid var(--cor-texto);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--cor-fundo);
+}
+
+/* Contêiner responsivo do quadro: proporção fixa, arte inteira dentro dele */
+.quadro__arte {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  max-height: 70vh;
+  margin: 0 auto;
+  background: #FFFFFF;
+}
+
+/* contain: nunca corta bordas, personagens ou balões de fala */
+.quadro__imagem {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Número do quadro (branco sobre #1A1A1A: 17.4:1) */
+.quadro__numero {
+  position: absolute;
+  top: 0.375rem;
+  left: 0.375rem;
+  z-index: 1;
+  min-width: 2rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: var(--cor-texto);
+  color: #FFFFFF;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* Aviso discreto quando a ilustração ainda não foi enviada */
+.quadro__aviso {
+  position: absolute;
+  inset: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 2rem 1rem 1rem;
+  overflow: auto;
+  border: 2px dashed var(--cor-borda);
+  border-radius: 8px;
+  background: var(--cor-fundo-alt);
+  color: var(--cor-texto-secundario);
+  text-align: center;
+}
+
+.quadro__aviso-titulo {
+  margin: 0;
+  font-weight: 800;
+  color: var(--cor-texto);
+}
+
+.quadro__aviso-texto {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+/* Fala do quadro: texto grande, fácil de acompanhar */
+.quadro__fala {
+  padding: 0.75rem 1rem;
+  border-top: 2px solid var(--cor-texto);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.quadro__falante {
+  color: var(--cor-primaria);
+}
+
+/* Falas ocultas: somem da tela, mas continuam para leitores de tela */
+.leitor--sem-falas .quadro__fala {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.quadro--vazio {
+  padding: var(--espaco);
+}
+
+/* ---------- Navegação quadro a quadro ---------- */
+.leitor__navegacao {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.leitor__botao-nav {
+  gap: 0.375rem;                 /* espaço entre a seta e o texto */
+  padding: 0.5rem 0.875rem;
+}
+
+/* Primeiro/último quadro: continua focável, com visual de "indisponível" */
+.botao[aria-disabled="true"],
+.botao[aria-disabled="true"]:hover {
+  background: var(--cor-fundo-alt);
+  color: var(--cor-texto-secundario);           /* 8.1:1 */
+  box-shadow: inset 0 0 0 2px var(--cor-borda);
+  cursor: not-allowed;
+}
+
+.leitor__progresso {
+  text-align: center;
+}
+
+.leitor__progresso-texto {
+  margin: 0 0 0.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.leitor__barra {
+  display: block;
+  height: 0.5rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  background: var(--cor-fundo);
+  overflow: hidden;
+}
+
+.leitor__barra-preenchida {
+  display: block;
+  height: 100%;
+  background: var(--cor-primaria);
+  transition: width 0.2s ease;
+}
+
+.leitor__dica {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  color: var(--cor-texto-secundario);
+  text-align: center;
+}
+
+/* ---------- Modo "Tira completa": quadros em sequência vertical ---------- */
+.leitor--completa .leitor__area {
+  padding: 0.75rem;
+}
+
+/* ---------- Folha para colorir ---------- */
+.colorir {
+  margin-top: 1.5rem;
+  padding: var(--espaco);
+  border: 2px dashed var(--cor-primaria);
+  border-radius: var(--raio);
+  background: var(--cor-primaria-clara);
+}
+
+.colorir__titulo {
+  font-size: 1.25rem;
+  color: var(--cor-primaria);
+}
+
+.colorir__status {
+  margin: 0 0 0.75rem;
+  font-weight: 600;
+}
+
+/* Prévia da folha: contain para mostrar o desenho inteiro */
+.colorir__previa {
+  width: 100%;
+  max-height: 16rem;
+  margin-bottom: 0.75rem;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+
+.colorir__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Arquivo ainda não enviado: visual neutro */
+.colorir--pendente {
+  border-color: var(--cor-borda);
+  background: var(--cor-fundo-alt);
+}
+
+/* ---------- Telas maiores ---------- */
+@media (min-width: 40rem) {
+  .leitor__titulo {
+    font-size: 2rem;
+  }
+
+  /* No modo quadro a quadro, o quadro fica centralizado e mais largo */
+  .leitor:not(.leitor--completa) .leitor__quadros {
+    max-width: 40rem;
+    margin: 0 auto;
+  }
+
+  .leitor--completa .leitor__quadros {
+    max-width: 36rem;
+    margin: 0 auto;
+  }
+}
+
+/* ---------- Botões genéricos ---------- */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--toque-minimo);
+  min-width: var(--toque-minimo);
+  padding: 0.5rem 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cor-primaria);
+  color: #FFFFFF;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.botao:hover {
+  background: var(--cor-primaria-escura);
+}
+
+a.botao {
+  text-decoration: none;
+}
+
+.botao--secundario {
+  background: var(--cor-fundo);
+  color: var(--cor-primaria);
+  box-shadow: inset 0 0 0 2px var(--cor-primaria);
+}
+
+.botao--secundario:hover {
+  background: var(--cor-primaria-clara);
+  color: var(--cor-texto);
+}
+
+/* ---------- Mensagens de carregamento / erro / vazio ---------- */
+.mensagem {
+  padding: var(--espaco);
+  border-radius: var(--raio);
+  background: var(--cor-fundo-alt);
+}
+
+.mensagem--erro {
+  border-left: 6px solid var(--cor-erro);
+}
+
+.mensagem p {
+  margin: 0 0 0.75rem;
+}
+
+/* ---------- Navegação inferior fixa ---------- */
+.navegacao {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: var(--cor-fundo);
+  border-top: 1px solid var(--cor-borda);
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.12);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.navegacao__abas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.aba {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  min-height: var(--altura-navegacao);
+  min-width: var(--toque-minimo);
+  padding: 0.375rem 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--cor-texto-secundario);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.aba__icone {
+  width: 1.625rem;
+  height: 1.625rem;
+  fill: currentColor;
+}
+
+.aba__rotulo {
+  line-height: 1.2;
+  /* evita que rótulos longos quebrem o layout com fonte ampliada */
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.aba:hover {
+  background: var(--cor-primaria-clara);
+  color: var(--cor-texto);
+}
+
+/* Aba ativa: indicação por cor E por forma (não depende só de cor) */
+.aba[aria-selected="true"] {
+  background: var(--cor-primaria);
+  color: #FFFFFF;
+  font-weight: 800;
+  box-shadow: inset 0 4px 0 var(--cor-primaria-escura);
+}
+
+/* ---------- Telas maiores ---------- */
+@media (min-width: 40rem) {
+  .cabecalho__titulo {
+    font-size: 1.5rem;
+  }
+
+  .lista {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .aba {
+    font-size: 0.9375rem;
+  }
+}
+
+/* ---------- Preferência por menos movimento ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Modo de alto contraste do sistema (Windows) ---------- */
+@media (forced-colors: active) {
+  .aba[aria-selected="true"] {
+    border-top: 4px solid CanvasText;
+  }
+}

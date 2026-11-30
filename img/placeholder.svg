@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Imagem ilustrativa">
+  <!-- Imagem reserva: usada quando a foto real ainda não existe ou falha ao carregar -->
+  <rect width="320" height="180" fill="#E8F5E9"/>
+  <path d="M0 150 L90 80 L150 130 L210 70 L320 160 L320 180 L0 180 Z" fill="#A5D6A7"/>
+  <circle cx="250" cy="45" r="20" fill="#81C784"/>
+  <text x="160" y="105" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="700" fill="#1B5E20">Cultura Castro</text>
+</svg>

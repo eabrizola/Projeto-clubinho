@@ -1,0 +1,35 @@
+{
+  "id": "./",
+  "name": "Cultura Castro - Secretaria Municipal de Cultura",
+  "short_name": "Cultura Castro",
+  "description": "Notícias, agenda de eventos, galeria e o Clubinho de Sapolândia da Secretaria Municipal de Cultura de Castro (PR).",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1B5E20",
+  "categories": ["entertainment", "news", "education"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

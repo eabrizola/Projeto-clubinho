@@ -1,0 +1,42 @@
+[
+  {
+    "id": "foto-001",
+    "evento": "Visita mediada ao Museu do Tropeiro",
+    "data": "2026-10-15",
+    "legenda": "Estudantes da rede municipal conhecem o acervo do Museu do Tropeiro.",
+    "imagem": "./assets/galeria/visita-museu-do-tropeiro.webp",
+    "alt": "Grupo de cerca de quinze crianças com uniforme escolar azul, em pé dentro de uma sala do museu com paredes brancas e piso de tábuas largas. À frente delas, uma educadora aponta para uma sela de couro escuro apoiada em um cavalete de madeira. Ao fundo, uma vitrine de vidro guarda estribos de ferro e uma bruaca de couro."
+  },
+  {
+    "id": "foto-002",
+    "evento": "Mostra de artes visuais na Casa da Cultura",
+    "data": "2026-09-20",
+    "legenda": "Abertura da mostra de gravuras dos alunos das oficinas da Casa da Cultura Emília Erichsen.",
+    "imagem": "./assets/galeria/mostra-gravuras-casa-da-cultura.webp",
+    "alt": "Salão de exposição com paredes claras e iluminação amarelada. Na parede, uma fileira de gravuras em preto e branco emolduradas mostra casarões antigos, tropeiros montados em mulas e uma ponte sobre um rio. Visitantes de várias idades observam as obras; uma senhora de cabelos grisalhos fotografa uma das gravuras com o celular."
+  },
+  {
+    "id": "foto-003",
+    "evento": "Concerto de inverno no Teatro Bento Mossurunga",
+    "data": "2026-07-18",
+    "legenda": "Coral e músicos convidados no palco do Teatro Bento Mossurunga.",
+    "imagem": "./assets/galeria/concerto-teatro-bento-mossurunga.webp",
+    "alt": "Palco de teatro com cortina vermelha aberta ao fundo. Cerca de trinta coralistas vestidos de preto estão em três fileiras, cantando com pastas de partitura nas mãos. À frente, uma regente de costas para a plateia ergue os braços. No canto esquerdo, um pianista toca um piano de cauda preto. Em primeiro plano aparecem as silhuetas das cabeças do público."
+  },
+  {
+    "id": "foto-004",
+    "evento": "Contação de histórias do Clubinho da Cultura",
+    "data": "2026-08-22",
+    "legenda": "Crianças acompanham as aventuras da turma de Sapolândia na Casa da Praça.",
+    "imagem": "./assets/galeria/contacao-sapolandia-casa-da-praca.webp",
+    "alt": "Sala com tapete colorido onde cerca de vinte crianças pequenas estão sentadas em semicírculo, olhando para a frente com atenção. Uma contadora de histórias, de avental verde, segura um fantoche de sapo com chapéu de palha e lenço vermelho no pescoço. Ao lado dela, um cavalete exibe uma ilustração grande de sapinhos diante de uma estação de trem antiga."
+  },
+  {
+    "id": "foto-005",
+    "evento": "Sarau na Casa da Praça",
+    "data": "2026-06-13",
+    "legenda": "Poetas e músicos locais no sarau de outono da Casa da Praça.",
+    "imagem": "./assets/galeria/sarau-casa-da-praca.webp",
+    "alt": "Ambiente intimista à noite, iluminado por cordões de lâmpadas penduradas. Um rapaz de barba, sentado em um banquinho, toca violão ao lado de uma jovem que lê um poema em voz alta segurando um caderno. Cerca de vinte pessoas sentadas em cadeiras de madeira assistem; algumas sorriem."
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "noticia-001",
+    "titulo": "Casa da Cultura Emília Erichsen abre inscrições para oficinas de verão",
+    "data": "2026-11-27",
+    "categoria": "Oficinas",
+    "resumo": "Oficinas gratuitas de xilogravura, violão, teatro e desenho em quadrinhos começam em dezembro, com vagas para crianças, jovens e adultos.",
+    "conteudo": "A Secretaria Municipal de Cultura de Castro abriu as inscrições para as oficinas de verão da Casa da Cultura Emília Erichsen. Ao todo, serão oferecidas cinco turmas gratuitas: xilogravura, violão popular, iniciação teatral, desenho em quadrinhos e bordado tradicional.\n\nA oficina de xilogravura terá como tema as memórias de Castro. Os participantes vão criar matrizes inspiradas nos casarões do Centro Histórico, nas tropas que cruzavam os Campos Gerais e no Rio Iapó. As obras produzidas farão parte de uma mostra coletiva no início de 2027.\n\nAs inscrições podem ser feitas presencialmente na Casa da Cultura, de segunda a sexta-feira, das 8h30 às 17h, mediante apresentação de documento com foto. Menores de 16 anos devem estar acompanhados de um responsável. As vagas são limitadas e preenchidas por ordem de inscrição.",
+    "imagem": "./assets/noticias/oficinas-verao-casa-da-cultura.webp"
+  },
+  {
+    "id": "noticia-002",
+    "titulo": "Museu do Tropeiro apresenta peças restauradas do acervo",
+    "data": "2026-11-20",
+    "categoria": "Patrimônio",
+    "resumo": "Selas, cangalhas, bruacas e utensílios de cozinha tropeira voltam à exposição após trabalho de conservação.",
+    "conteudo": "O Museu do Tropeiro, um dos principais espaços de memória do Paraná dedicados ao Tropeirismo, reabriu ao público a sala de objetos de montaria com peças que passaram por conservação preventiva ao longo de 2026.\n\nEntre os itens que voltam à exposição estão selas e arreios de couro, cangalhas usadas para carregar as mulas, bruacas, estribos de ferro e utensílios de cozinha que acompanhavam os tropeiros nas longas viagens entre o Sul do país e a feira de Sorocaba, em São Paulo. Castro foi um importante ponto de pouso desse caminho, e muitas famílias da cidade guardam histórias dessa época.\n\nA visitação é gratuita. Escolas e grupos podem agendar visitas mediadas diretamente com a equipe do museu. A Secretaria também convida moradores que tenham objetos ou fotografias ligados ao Tropeirismo a procurar o museu para conversar sobre possíveis doações ao acervo.",
+    "imagem": "./assets/noticias/acervo-museu-do-tropeiro.webp"
+  },
+  {
+    "id": "noticia-003",
+    "titulo": "Casa da Praça recebe propostas para a programação cultural de 2027",
+    "data": "2026-11-12",
+    "categoria": "Editais",
+    "resumo": "Chamamento público seleciona apresentações de música, teatro, literatura e artes visuais de artistas de Castro e dos Campos Gerais.",
+    "conteudo": "Está aberto o chamamento público para compor a programação da Casa da Praça no primeiro semestre de 2027. Podem participar artistas, grupos e coletivos residentes em Castro e nos municípios dos Campos Gerais, nas áreas de música, teatro, dança, literatura, artes visuais e cultura popular.\n\nSerão selecionadas até 24 propostas, que receberão cachê conforme a categoria e terão divulgação nos canais da Secretaria Municipal de Cultura e neste aplicativo. Projetos voltados ao público infantil, à cultura tropeira e à valorização da história local terão pontuação adicional.\n\nO edital completo, com regras, documentos exigidos e cronograma, está disponível na sede da Secretaria e na Casa da Praça. Dúvidas podem ser esclarecidas presencialmente, em horário de expediente.",
+    "imagem": "./assets/noticias/edital-casa-da-praca.webp"
+  },
+  {
+    "id": "noticia-004",
+    "titulo": "Nova história da turma de Sapolândia leva crianças à antiga estação ferroviária",
+    "data": "2026-11-05",
+    "categoria": "Clubinho",
+    "resumo": "A edição 3 das historinhas de Sapolândia conta como a chegada do trem mudou a vida em Castro. Já está disponível no Clubinho da Cultura.",
+    "conteudo": "Cris, Seo Nenê, Senhor Jonas, Dito “Super” e Dunkenfield Jones estão de volta! Na nova historinha, a turma de Sapolândia descobre um apito antigo e viaja no tempo até os dias em que o trem de passageiros parava na estação de Castro.\n\nA história foi criada para ajudar professores e famílias a conversar com as crianças sobre o patrimônio ferroviário da cidade. Além dos quadrinhos, a edição traz uma folha para colorir, que pode ser impressa em casa ou na escola.\n\nTodas as historinhas estão reunidas na aba Clubinho deste aplicativo.",
+    "imagem": "./assets/noticias/sapolandia-estacao.webp"
+  }
+]
