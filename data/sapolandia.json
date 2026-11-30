@@ -190,44 +190,45 @@
     "folhaColorir": "./assets/clubinho/turminha-da-cultura-tropeirismo/colorir.webp?v=ea887e9c"
   },
   {
-    "id": "sapolandia-1-o-pouso-das-tropas",
-    "titulo": "Como os Tropeiros encontravam o caminhos antes do GPS",
-    "ordem": 102,
+    "id": "tirinha-1-o-gps-tropeiro",
+    "titulo": "O GPS Tropeiro",
+    "ordem": 2,
+    "serie": "Sapos, Mulas & Tropeiros – Tirinha 1",
     "edicao": 1,
     "formato": "pagina",
-    "temaHistorico": "Tropeirismo: Brincadeira sobre os caminhos.",
+    "temaHistorico": "Como os tropeiros encontravam o caminho antes do GPS?",
     "personagens": [
       "Rose",
       "Chico",
-      "Dito “Super”"
+      "a Mula"
     ],
     "quadros": [
       {
         "ordem": 1,
-        "imagem": "./assets/clubinho/sapolandia-1-o-pouso-das-tropas/pagina-01.webp?v=e34fa9f8",
-        "fala": "Cris: Seo Nenê, por que tem tanta estátua de mula e tropeiro aqui em Castro?",
-        "alt": "Às margens de um rio, a sapinha Cris, de laço amarelo na cabeça e mochila nas costas, aponta curiosa para uma estátua de tropeiro com chapéu de abas largas. Ao lado dela, Seo Nenê, um sapo idoso de bigode branco e bengala, sorri."
+        "imagem": "./assets/clubinho/tirinha-1-o-gps-tropeiro/pagina-01.webp?v=6ebf5377",
+        "fala": "Rose: Como os tropeiros encontravam o caminho sem GPS?",
+        "alt": "A sapinha Rose, de laço vermelho na cabeça e mochila nas costas, coloca o dedo no queixo, pensativa. Ao lado dela há um mapa antigo com uma rosa dos ventos e um aparelho de GPS riscado com um X vermelho."
       },
       {
         "ordem": 2,
-        "imagem": "./assets/clubinho/sapolandia-1-o-pouso-das-tropas/pagina-02.webp?v=b26d82ab",
-        "fala": "Seo Nenê: Há muito tempo, os tropeiros viajavam meses com suas mulas. Aqui, perto do Rio Iapó, eles paravam para descansar. Era o pouso!",
-        "alt": "Quadro em tons de sépia mostrando o passado: uma fila de mulas carregadas com cestos e sacos atravessa um campo aberto de grama baixa, guiada por sapos tropeiros de chapéu e poncho. Ao fundo, um rio e algumas casinhas."
+        "imagem": "./assets/clubinho/tirinha-1-o-gps-tropeiro/pagina-02.webp?v=423de338",
+        "fala": "Chico: Eles observavam as estrelas, os rios e as montanhas.",
+        "alt": "Chico, um sapo de chapéu de explorador e lenço vermelho no pescoço, segura um mapa aberto e sorri. Ao lado aparecem três desenhos redondos: um céu estrelado, um rio e montanhas."
       },
       {
         "ordem": 3,
-        "imagem": "./assets/clubinho/sapolandia-1-o-pouso-das-tropas/pagina-03.webp?v=b7cbd66e",
-        "fala": "Dito “Super”: Meses viajando? Eu chegaria em um pulo só! Super-salto!",
-        "alt": "Dito “Super”, um sapinho de capa vermelha amarrada no pescoço, salta alto no ar com o punho para cima, enquanto Cris coloca as mãos na cintura e revira os olhos."
+        "imagem": "./assets/clubinho/tirinha-1-o-gps-tropeiro/pagina-03.webp?v=98c76ce5",
+        "fala": "Rose: Uau! Então eles eram ótimos navegadores!",
+        "alt": "Rose, de olhos arregalados e com as mãos no rosto, fica encantada. Atrás dela, uma trilha pontilhada passa entre montanhas até uma placa de madeira."
       },
       {
         "ordem": 4,
-        "imagem": "./assets/clubinho/sapolandia-1-o-pouso-das-tropas/pagina-04.webp?v=66c6f240",
-        "fala": "Seo Nenê: Sem pressa, Dito! Foi por causa desses pousos que muitas cidades dos Campos Gerais nasceram. Nossa história tem cheiro de estrada!",
-        "alt": "Os três personagens sentados em volta de uma pequena fogueira, à noite, sob um céu estrelado. Seo Nenê segura uma cuia de chimarrão, Cris escuta atenta e Dito, já sem a capa, boceja."
+        "imagem": "./assets/clubinho/tirinha-1-o-gps-tropeiro/pagina-04.webp?v=83cafa0f",
+        "fala": "Mula: Na verdade, eu escolhia o caminho. Eles só fingiam que sabiam.",
+        "alt": "Uma mula de lenço vermelho, carregando uma bolsa de couro, dá uma piscadinha e sorri. Rose e Chico, pequenos lá atrás, ficam de boca aberta de surpresa."
       }
     ],
-    "folhaColorir": "./assets/clubinho/sapolandia-1-o-pouso-das-tropas/colorir.webp?v=ac9e10ac"
+    "folhaColorir": "./assets/clubinho/tirinha-1-o-gps-tropeiro/colorir.webp?v=ac9e10ac"
   },
   {
     "id": "sapolandia-2-o-misterio-da-bruaca",
@@ -314,5 +315,203 @@
       }
     ],
     "folhaColorir": "./assets/clubinho/sapolandia-3-o-apito-da-estacao/colorir.webp?v=b7723a60"
+  },
+  {
+    "id": "tirinha-2-tecnologia-antiga",
+    "titulo": "Tecnologia antiga",
+    "ordem": 3,
+    "serie": "Sapos, Mulas & Tropeiros – Tirinha 2",
+    "edicao": 2,
+    "formato": "pagina",
+    "temaHistorico": "Até a estátua do tropeiro já estava esperando por conectividade.",
+    "personagens": [
+      "a sapinha",
+      "o vovô sapo",
+      "a estátua do tropeiro"
+    ],
+    "quadros": [
+      {
+        "ordem": 1,
+        "imagem": "./assets/clubinho/tirinha-2-tecnologia-antiga/pagina-01.webp?v=d6a6646c",
+        "fala": "Sapinha: Há quanto tempo você está parada aqui?",
+        "alt": "Numa praça histórica com uma placa escrita \"Praça Histórica\", uma sapinha de laço lilás e mochila olha para cima, curiosa, para a estátua de pedra de um tropeiro de chapéu e poncho, com uma mula ao lado."
+      },
+      {
+        "ordem": 2,
+        "imagem": "./assets/clubinho/tirinha-2-tecnologia-antiga/pagina-02.webp?v=f0cae183",
+        "fala": "Vovô sapo: Ela está parada há mais de cem anos.",
+        "alt": "Um vovô sapo de óculos redondos, cabelo branco e colete marrom aponta para a estátua e explica. Um balãozinho mostra um calendário com \"100+ anos\". A sapinha escuta ao lado."
+      },
+      {
+        "ordem": 3,
+        "imagem": "./assets/clubinho/tirinha-2-tecnologia-antiga/pagina-03.webp?v=af970f84",
+        "fala": "Pisc...",
+        "alt": "O olho da estátua do tropeiro brilha e pisca (\"Pisc...\"). A sapinha e o vovô sapo levam um susto e ficam de boca aberta."
+      },
+      {
+        "ordem": 4,
+        "imagem": "./assets/clubinho/tirinha-2-tecnologia-antiga/pagina-04.webp?v=7301994e",
+        "fala": "Estátua: E eu ainda estou esperando o Wi-Fi chegar.",
+        "alt": "A estátua fala, com o sinal de Wi-Fi aparecendo no céu. A sapinha e o vovô sapo, logo abaixo, dão risada."
+      }
+    ]
+  },
+  {
+    "id": "tirinha-3-museu-vivo",
+    "titulo": "Museu vivo",
+    "ordem": 4,
+    "serie": "Sapos, Mulas & Tropeiros – Tirinha 3",
+    "edicao": 3,
+    "formato": "pagina",
+    "temaHistorico": "Objetos autênticos também têm histórias para contar.",
+    "personagens": [
+      "a sapinha",
+      "o guia do museu",
+      "a mala de viagem"
+    ],
+    "quadros": [
+      {
+        "ordem": 1,
+        "imagem": "./assets/clubinho/tirinha-3-museu-vivo/pagina-01.webp?v=0c19ff2b",
+        "fala": "Sapinha: Tudo aqui é original?",
+        "alt": "Num museu, a sapinha de laço lilás e casaco lilás olha uma vitrine com objetos antigos dos tropeiros: um chifre, um pilão, um estribo de ferro e um mapa antigo."
+      },
+      {
+        "ordem": 2,
+        "imagem": "./assets/clubinho/tirinha-3-museu-vivo/pagina-02.webp?v=dff00351",
+        "fala": "Guia do museu: Sim! São objetos autênticos dos tropeiros.",
+        "alt": "O guia do museu, um homem de barba, colete e crachá, mostra animado uma sela de couro e uma mala de viagem antiga, cada uma com sua plaquinha. A sapinha olha atenta."
+      },
+      {
+        "ordem": 3,
+        "imagem": "./assets/clubinho/tirinha-3-museu-vivo/pagina-03.webp?v=23a62f20",
+        "fala": "Trrr... trrr...",
+        "alt": "A mala de viagem antiga começa a tremer sozinha (\"Trrr... trrr...\"). O guia levanta as mãos assustado e a sapinha coloca as mãos no rosto."
+      },
+      {
+        "ordem": 4,
+        "imagem": "./assets/clubinho/tirinha-3-museu-vivo/pagina-04.webp?v=48d7c65a",
+        "fala": "Mala de viagem: Autêntica mesmo! Nunca me deram aposentadoria!",
+        "alt": "A mala se abre, ganha olhos e uma boca sorridente e fala, com uma luz amarela saindo de dentro. A sapinha e o guia ficam espantados."
+      }
+    ]
+  },
+  {
+    "id": "tirinha-4-a-mula-inteligente",
+    "titulo": "A mula inteligente",
+    "ordem": 5,
+    "serie": "Sapos, Mulas & Tropeiros – Tirinha 4",
+    "edicao": 4,
+    "formato": "pagina",
+    "temaHistorico": "Nem toda carga aparece nas costas.",
+    "personagens": [
+      "o sapinho",
+      "a Mula"
+    ],
+    "quadros": [
+      {
+        "ordem": 1,
+        "imagem": "./assets/clubinho/tirinha-4-a-mula-inteligente/pagina-01.webp?v=5e82e49c",
+        "fala": "Sapinho: Você levava tudo aquilo?",
+        "alt": "Numa rua de terra de uma cidade antiga, com uma igreja ao fundo, um sapinho de lenço lilás no pescoço olha para uma mula carregada de fardos, caixas e cobertores."
+      },
+      {
+        "ordem": 2,
+        "imagem": "./assets/clubinho/tirinha-4-a-mula-inteligente/pagina-02.webp?v=abf02bee",
+        "fala": "Mula: Sal, roupas e ferramentas.",
+        "alt": "A mula sorri e conta o que carregava. Ao lado aparecem três desenhos: um saco de sal, uma pilha de roupas dobradas e uma caixa de ferramentas."
+      },
+      {
+        "ordem": 3,
+        "imagem": "./assets/clubinho/tirinha-4-a-mula-inteligente/pagina-03.webp?v=93c22baa",
+        "fala": "Sapinho: Então você também carregava muita responsabilidade.",
+        "alt": "O sapinho levanta o dedo, animado. Entre ele e a mula aparecem o saco de sal, as roupas, as ferramentas e uma prancheta com uma lista de tarefas marcada."
+      },
+      {
+        "ordem": 4,
+        "imagem": "./assets/clubinho/tirinha-4-a-mula-inteligente/pagina-04.webp?v=e5cb60f8",
+        "fala": "Mula: E ainda carregava as ideias do tropeiro. Essas eram as mais pesadas.",
+        "alt": "A mula, com cara de cansada e um sorriso de lado, imagina numa nuvem lilás a silhueta do tropeiro, uma lâmpada, mapas e anotações: as ideias do tropeiro."
+      }
+    ]
+  },
+  {
+    "id": "tirinha-5-viagem-no-tempo",
+    "titulo": "Viagem no tempo",
+    "ordem": 6,
+    "serie": "Sapos, Mulas & Tropeiros – Tirinha 5",
+    "edicao": 5,
+    "formato": "pagina",
+    "temaHistorico": "Uma viagem histórica... quase perfeita.",
+    "personagens": [
+      "a sapinha",
+      "o sapo cientista"
+    ],
+    "quadros": [
+      {
+        "ordem": 1,
+        "imagem": "./assets/clubinho/tirinha-5-viagem-no-tempo/pagina-01.webp?v=c38e0d70",
+        "fala": "Sapinha: Eu gostaria de voltar à época dos tropeiros!",
+        "alt": "A sapinha de laço vermelho e mochila aponta animada para um mapa antigo com desenhos de tropeiros e mulas, numa sala com livros e um lampião."
+      },
+      {
+        "ordem": 2,
+        "imagem": "./assets/clubinho/tirinha-5-viagem-no-tempo/pagina-02.webp?v=a8147a7b",
+        "fala": "Sapo cientista: Eu posso ajudar!",
+        "alt": "Um sapo cientista de óculos grandes e jaleco branco levanta o dedo, sorrindo, em seu laboratório com livros, um frasco lilás e um relógio na parede."
+      },
+      {
+        "ordem": 3,
+        "imagem": "./assets/clubinho/tirinha-5-viagem-no-tempo/pagina-03.webp?v=8c262e17",
+        "fala": "Clic!",
+        "alt": "A mão do cientista aperta o botão vermelho de uma máquina do tempo cheia de fios, com um relógio marcando 00:00 (\"Clic!\")."
+      },
+      {
+        "ordem": 4,
+        "imagem": "./assets/clubinho/tirinha-5-viagem-no-tempo/pagina-04.webp?v=11ba928c",
+        "fala": "Sapinha: Estragou!\nSapo cientista: Com o meu orçamento, foi o máximo que deu.",
+        "alt": "Diante do prédio do museu, com uma plaquinha \"5 min antes\", a sapinha cruza os braços, emburrada. O cientista aparece numa tela brilhante, sem graça."
+      }
+    ]
+  },
+  {
+    "id": "tirinha-6-o-grande-segredo",
+    "titulo": "O grande segredo",
+    "ordem": 7,
+    "serie": "Sapos, Mulas & Tropeiros – Tirinha 6",
+    "edicao": 6,
+    "formato": "pagina",
+    "temaHistorico": "A verdadeira estratégia por trás das longas viagens dos tropeiros.",
+    "personagens": [
+      "a sapinha",
+      "o sapo tropeiro",
+      "a Mula"
+    ],
+    "quadros": [
+      {
+        "ordem": 1,
+        "imagem": "./assets/clubinho/tirinha-6-o-grande-segredo/pagina-01.webp?v=4ad22907",
+        "fala": "Sapinha: Qual era o segredo dos tropeiros para viajar tanto?",
+        "alt": "Numa estrada de terra que leva a uma capelinha no alto do morro, a sapinha de lenço lilás apoia o rosto nas mãos e pergunta, curiosa, a um sapo tropeiro de chapéu, colete e cajado."
+      },
+      {
+        "ordem": 2,
+        "imagem": "./assets/clubinho/tirinha-6-o-grande-segredo/pagina-02.webp?v=64416f82",
+        "fala": "Sapo tropeiro: Era uma combinação de três coisas: coragem, resistência e planejamento.",
+        "alt": "O sapo tropeiro sorri e mostra três dedos. Ao lado aparecem três desenhos: um coração, um escudo e um mapa."
+      },
+      {
+        "ordem": 3,
+        "imagem": "./assets/clubinho/tirinha-6-o-grande-segredo/pagina-03.webp?v=5a69c254",
+        "fala": "",
+        "alt": "Uma mula carregada aparece de repente atrás deles. A sapinha e o sapo tropeiro olham para ela, surpresos."
+      },
+      {
+        "ordem": 4,
+        "imagem": "./assets/clubinho/tirinha-6-o-grande-segredo/pagina-04.webp?v=82eb8df1",
+        "fala": "Mula: Eles sentavam. Eu caminhava.",
+        "alt": "A mula passa caminhando com a carga nas costas, com cara de quem sabe das coisas."
+      }
+    ]
   }
 ]
