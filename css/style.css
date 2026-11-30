@@ -1181,6 +1181,61 @@ html.modal-aberto {
   text-align: center;
 }
 
+/* ---------- Revistas de página inteira ("formato": "pagina") ---------- */
+/* A página aparece inteira, em pé, na proporção do papel (A5), sem cortes */
+.leitor--paginas .quadro__arte {
+  aspect-ratio: 1049 / 1489;
+  width: min(100%, calc(82vh * 0.7045));
+  max-height: none;
+}
+
+.leitor--paginas .quadro__figura {
+  border-width: 1px;
+}
+
+/* A página já tem o próprio número impresso */
+.leitor--paginas .quadro__numero {
+  display: none;
+}
+
+/* Transcrição: uma linha por balão, com quem fala em negrito */
+.quadro__linha {
+  margin: 0 0 0.5rem;
+}
+
+.quadro__linha:last-child {
+  margin-bottom: 0;
+}
+
+.quadro__ampliar {
+  margin-top: 0.25rem;
+}
+
+.quadro__ampliar::after {
+  content: " ↗";
+  white-space: pre;
+}
+
+.leitor__creditos {
+  max-width: 34rem;
+  margin: 0.75rem auto 0;
+  font-size: 0.875rem;
+  font-style: italic;
+  color: var(--cor-texto-secundario);
+}
+
+/* Revista completa em PDF */
+.revista {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1.5px solid var(--cor-texto);
+  text-align: center;
+}
+
+.revista__tamanho {
+  font-weight: 400;
+}
+
 /* ---------- Folha para colorir ---------- */
 .colorir {
   margin-top: 3rem;

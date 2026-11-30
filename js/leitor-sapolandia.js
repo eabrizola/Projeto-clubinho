@@ -70,12 +70,39 @@
     try { localStorage.setItem(chave, valor); } catch (erro) { /* ignora */ }
   }
 
-  /** Histórias válidas, da edição 1 em diante. */
+  /**
+   * Histórias válidas. Quem tem o campo "ordem" vem primeiro (ex.: a revista em
+   * destaque); depois, as demais pela edição.
+   */
   function prepararHistorias(lista) {
+    const ordem = (h) => (Number.isFinite(Number(h.ordem)) ? Number(h.ordem) : 1000);
     return lista
       .filter((historia) => historia && typeof historia === 'object')
       .slice()
-      .sort((a, b) => (Number(a.edicao) || 0) - (Number(b.edicao) || 0));
+      .sort((a, b) => ordem(a) - ordem(b) || (Number(a.edicao) || 0) - (Number(b.edicao) || 0));
+  }
+
+  /** Rótulo acima do título: o nome da série (se houver) ou "Edição N". */
+  function rotuloEdicao(historia) {
+    if (historia.serie) return historia.serie;
+    return 'Edição ' + (historia.edicao || '?');
+  }
+
+  /**
+   * Revistas de página inteira usam "formato": "pagina" no JSON.
+   * Aí o leitor fala em "página" em vez de "quadro".
+   */
+  function ehRevista(historia) {
+    return historia && historia.formato === 'pagina';
+  }
+
+  function unidade(historia, plural) {
+    if (ehRevista(historia)) return plural ? 'páginas' : 'página';
+    return plural ? 'quadros' : 'quadro';
+  }
+
+  function maiuscula(texto) {
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
   }
 
   /** Quadros na ordem do campo "ordem" (quadros sem "ordem" vão para o fim). */
@@ -99,9 +126,11 @@
    * "sapolandia-ed01-o-pouso-das-tropas-colorir.pdf"
    */
   function nomeArquivoPdf(historia) {
-    const titulo = String(historia.titulo || 'historia')
+    const simplificar = (texto) => String(texto)
       .normalize('NFD').replace(/[̀-ͯ]/g, '')   // remove acentos
       .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    const titulo = simplificar(historia.titulo || 'historia');
+    if (historia.serie) return simplificar(historia.serie) + '-' + titulo + '-colorir.pdf';
     const edicao = String(historia.edicao || 0).padStart(2, '0');
     return 'sapolandia-ed' + edicao + '-' + titulo + '-colorir.pdf';
   }
@@ -134,7 +163,7 @@
 
     const botoesHistoria = historias.map((historia, posicao) => {
       const botao = criar('button', { type: 'button', classe: 'historia-opcao' }, [
-        criar('span', { classe: 'historia-opcao__edicao', texto: 'Edição ' + (historia.edicao || '?') }),
+        criar('span', { classe: 'historia-opcao__edicao', texto: rotuloEdicao(historia) }),
         criar('span', { classe: 'historia-opcao__titulo', texto: historia.titulo || 'História sem título' })
       ]);
       botao.addEventListener('click', () => selecionarHistoria(posicao, true));
@@ -165,6 +194,7 @@
 
     // Radios nativos: o leitor de tela anuncia "1 de 2, selecionado" e as setas já funcionam
     const radiosModo = {};
+    const rotulosModo = {};   // textos mudam para revistas ("Página por página" / "Revista completa")
     function opcaoModo(valor, rotulo) {
       const idOpcao = id + '-modo-' + valor;
       const radio = criar('input', {
@@ -178,7 +208,8 @@
         if (radio.checked) definirModo(valor, true);
       });
       radiosModo[valor] = radio;
-      return [radio, criar('label', { for: idOpcao, classe: 'segmentado__rotulo', texto: rotulo })];
+      rotulosModo[valor] = criar('label', { for: idOpcao, classe: 'segmentado__rotulo', texto: rotulo });
+      return [radio, rotulosModo[valor]];
     }
 
     const seletorModo = criar('fieldset', { classe: 'segmentado' }, [
@@ -194,7 +225,8 @@
       type: 'button',
       classe: 'botao botao--secundario alternar-falas',
       'aria-pressed': 'true'
-    }, [criar('span', { classe: 'alternar-falas__caixa', 'aria-hidden': 'true' }), 'Mostrar falas']);
+    }, [criar('span', { classe: 'alternar-falas__caixa', 'aria-hidden': 'true' }), criar('span', { classe: 'alternar-falas__rotulo', texto: 'Mostrar falas' })]);
+    const rotuloFalas = botaoFalas.querySelector('.alternar-falas__rotulo');
     botaoFalas.addEventListener('click', () => {
       estado.falas = !estado.falas;
       salvarPreferencia(CHAVE_FALAS, estado.falas ? 'sim' : 'nao');
@@ -254,19 +286,25 @@
     // Anúncio para leitores de tela: número do quadro, descrição da cena e fala
     const anuncio = criar('div', { classe: 'somente-leitor', 'aria-live': 'polite', 'aria-atomic': 'true' });
 
-    /* ---------- 6. Folha para colorir ---------- */
+    /* ---------- 6. Créditos, revista completa e folha para colorir ---------- */
+
+    const creditos = criar('p', { classe: 'leitor__creditos' });
+
+    // Revista completa em PDF (campo "pdf" no JSON), para ler no papel ou imprimir as atividades
+    const revista = criar('section', { classe: 'revista', 'aria-labelledby': id + '-revista' });
 
     const colorir = criar('section', { classe: 'colorir', 'aria-labelledby': id + '-colorir' });
 
     /* ---------- Estrutura final ---------- */
 
     const palco = criar('section', { classe: 'leitor__palco', 'aria-labelledby': id + '-titulo' }, [
-      criar('header', { classe: 'leitor__cabecalho' }, [edicao, titulo, tema, blocoPersonagens]),
+      criar('header', { classe: 'leitor__cabecalho' }, [edicao, titulo, tema, blocoPersonagens, creditos]),
       controles,
       area,
       navegacao,
       dica,
       anuncio,
+      revista,
       colorir
     ]);
 
@@ -283,9 +321,25 @@
        Comportamento
        ====================================================================== */
 
-    /** Cria o item <li> de um quadro, com imagem, aviso de erro e fala. */
+    /**
+     * Legenda com as falas. Cada linha do campo "fala" (separada por \n) vira um
+     * parágrafo, com o nome de quem fala em negrito ("Seo Jonas: ...").
+     */
+    function criarFalas(textoFala) {
+      const linhas = String(textoFala || '').split('\n').map((l) => l.trim()).filter(Boolean);
+      if (!linhas.length) return null;
+      return criar('figcaption', { classe: 'quadro__fala' }, linhas.map((linha) => {
+        const fala = separarFala(linha);
+        return criar('p', { classe: 'quadro__linha' }, [
+          fala.falante ? criar('strong', { classe: 'quadro__falante', texto: fala.falante + ': ' }) : null,
+          fala.texto
+        ]);
+      }));
+    }
+
+    /** Cria o item <li> de um quadro (ou página), com imagem, aviso de erro e fala. */
     function criarQuadro(quadro, posicao) {
-      const fala = separarFala(quadro.fala);
+      const nomeUnidade = maiuscula(unidade(estado.historia));
       const descricao = quadro.alt && String(quadro.alt).trim();
 
       // Aviso mostrado quando a ilustração ainda não existe. Inclui a descrição da
@@ -309,7 +363,7 @@
         const imagem = criar('img', {
           classe: 'quadro__imagem',
           src: quadro.imagem,
-          alt: descricao || ('Quadro ' + posicao + ' da história'),
+          alt: descricao || (nomeUnidade + ' ' + posicao + ' da história'),
           loading: 'lazy',
           decoding: 'async'
         });
@@ -323,19 +377,41 @@
         mostrarAviso();
       }
 
+      // Revista: link para abrir a página em tamanho real (no celular, o texto da arte é pequeno)
+      const ampliar = ehRevista(estado.historia) && quadro.imagem
+        ? criar('a', {
+          classe: 'botao botao--secundario quadro__ampliar',
+          href: quadro.imagem,
+          target: '_blank',
+          rel: 'noopener'
+        }, ['Ampliar página', criar('span', { classe: 'somente-leitor', texto: ' ' + posicao + ' (abre em nova aba)' })])
+        : null;
+
       return criar('li', { classe: 'quadro', 'data-posicao': String(posicao) }, [
         criar('figure', { classe: 'quadro__figura' }, [
           // Número visual; o leitor de tela já ouve a posição pela lista e pelo anúncio
           criar('span', { classe: 'quadro__numero', 'aria-hidden': 'true', texto: String(posicao) }),
           arte,
-          fala.texto
-            ? criar('figcaption', { classe: 'quadro__fala' }, [
-              fala.falante ? criar('strong', { classe: 'quadro__falante', texto: fala.falante + ': ' }) : null,
-              fala.texto
-            ])
-            : null
-        ])
+          criarFalas(quadro.fala)
+        ]),
+        ampliar
       ]);
+    }
+
+    /** Seção "Revista completa": botão de download do PDF, se houver. */
+    function atualizarRevista(historia) {
+      revista.hidden = !historia.pdf;
+      if (!historia.pdf) { revista.replaceChildren(); return; }
+      revista.replaceChildren(
+        criar('h3', { classe: 'colorir__titulo', id: id + '-revista', texto: 'Revista completa' }),
+        criar('p', { classe: 'colorir__status', texto: 'Quer ler no papel ou fazer as atividades com lápis? Baixe a revista inteira em PDF.' }),
+        criar('div', { classe: 'colorir__acoes' }, [
+          criar('a', { classe: 'botao', href: historia.pdf, download: true }, [
+            'Baixar a revista em PDF',
+            historia.pdfTamanho ? criar('span', { classe: 'revista__tamanho', texto: ' (' + historia.pdfTamanho + ')' }) : null
+          ])
+        ])
+      );
     }
 
     /** Troca a história exibida. */
@@ -351,8 +427,21 @@
         else botao.removeAttribute('aria-current');
       });
 
-      edicao.textContent = 'Edição ' + (historia.edicao || '?');
+      edicao.textContent = rotuloEdicao(historia);
       titulo.textContent = historia.titulo || 'História sem título';
+
+      // Revista de página inteira: proporção de página, rótulos "página" e texto oculto por padrão
+      const revistaAtiva = ehRevista(historia);
+      raiz.classList.toggle('leitor--paginas', revistaAtiva);
+      rotuloFalas.textContent = revistaAtiva ? 'Mostrar texto da página' : 'Mostrar falas';
+      rotulosModo[MODO_QUADRO].textContent = revistaAtiva ? 'Página por página' : 'Quadro a quadro';
+      rotulosModo[MODO_COMPLETA].textContent = revistaAtiva ? 'Revista completa' : 'Tira completa';
+      dica.textContent = 'Dica: use as setas ← → do teclado ou deslize o dedo sobre a ' +
+        (revistaAtiva ? 'página.' : 'imagem.');
+      navegacao.setAttribute('aria-label', 'Navegação entre ' + unidade(historia, true));
+
+      creditos.textContent = historia.creditos || '';
+      creditos.hidden = !historia.creditos;
 
       tema.replaceChildren();
       tema.hidden = !historia.temaHistorico;
@@ -366,22 +455,23 @@
         criar('li', { classe: 'personagem-selo', texto: nome })
       ));
 
-      area.setAttribute('aria-label', 'Quadros da história ' + titulo.textContent);
+      area.setAttribute('aria-label', maiuscula(unidade(historia, true)) + ' da história ' + titulo.textContent);
 
       if (estado.quadros.length) {
         listaQuadros.replaceChildren(...estado.quadros.map((quadro, i) => criarQuadro(quadro, i + 1)));
       } else {
         listaQuadros.replaceChildren(criar('li', { classe: 'quadro quadro--vazio' }, [
-          criar('p', { texto: 'Os quadros desta história ainda estão sendo preparados.' })
+          criar('p', { texto: 'As ' + unidade(historia, true) + ' desta história ainda estão sendo preparadas.' })
         ]));
       }
 
+      atualizarRevista(historia);
       atualizarFolhaColorir(historia);
       atualizarModo();
 
       if (focar) {
         titulo.focus();
-        anunciar('História aberta: ' + titulo.textContent + '. ' + estado.quadros.length + ' quadros.');
+        anunciar('História aberta: ' + titulo.textContent + '. ' + estado.quadros.length + ' ' + unidade(historia, true) + '.');
       }
     }
 
@@ -400,9 +490,10 @@
       botaoAnterior.setAttribute('aria-disabled', String(primeiro || !total));
       botaoProximo.setAttribute('aria-disabled', String(ultimo || !total));
 
+      const nome = maiuscula(unidade(estado.historia));
       progressoTexto.textContent = total
-        ? 'Quadro ' + (estado.indice + 1) + ' de ' + total + (ultimo && total > 1 ? ' · Fim da história!' : '')
-        : 'Sem quadros';
+        ? nome + ' ' + (estado.indice + 1) + ' de ' + total + (ultimo && total > 1 ? ' · Fim da história!' : '')
+        : 'Sem ' + unidade(estado.historia, true);
       barraPreenchida.style.width = total ? ((estado.indice + 1) / total) * 100 + '%' : '0';
 
       if (anunciarMudanca) anunciarQuadroAtual();
@@ -420,9 +511,9 @@
     function anunciarQuadroAtual() {
       const quadro = estado.quadros[estado.indice];
       if (!quadro) return;
-      const partes = ['Quadro ' + (estado.indice + 1) + ' de ' + estado.quadros.length + '.'];
+      const partes = [maiuscula(unidade(estado.historia)) + ' ' + (estado.indice + 1) + ' de ' + estado.quadros.length + '.'];
       if (quadro.alt) partes.push('Cena: ' + quadro.alt);
-      if (estado.falas && quadro.fala) partes.push('Fala: ' + quadro.fala);
+      if (estado.falas && quadro.fala) partes.push('Texto: ' + String(quadro.fala).replace(/\n/g, ' '));
       if (estado.indice === estado.quadros.length - 1) partes.push('Fim da história.');
       anunciar(partes.join(' '));
     }
@@ -438,9 +529,10 @@
       estado.modo = modo;
       if (salvar) salvarPreferencia(CHAVE_MODO, modo);
       atualizarModo();
+      const nome = unidade(estado.historia);
       anunciar(modo === MODO_QUADRO
-        ? 'Modo quadro a quadro. Quadro ' + (estado.indice + 1) + ' de ' + estado.quadros.length + '.'
-        : 'Modo tira completa. Todos os ' + estado.quadros.length + ' quadros estão na tela.');
+        ? 'Modo um por vez. ' + maiuscula(nome) + ' ' + (estado.indice + 1) + ' de ' + estado.quadros.length + '.'
+        : 'Modo completo. Todas as ' + estado.quadros.length + ' ' + unidade(estado.historia, true) + ' estão na tela.');
     }
 
     function atualizarModo() {
@@ -546,7 +638,7 @@
         try {
           const blob = window.PdfFolha.gerar({
             imagem: imagem,
-            titulo: 'Sapolândia – Edição ' + (historia.edicao || '?') + ': ' + (historia.titulo || ''),
+            titulo: (historia.serie || 'Sapolândia – Edição ' + (historia.edicao || '?')) + ': ' + (historia.titulo || ''),
             rodape: 'Folha para colorir · Clubinho da Cultura · Secretaria Municipal de Cultura de Castro (PR)'
           });
           window.PdfFolha.baixar(blob, nomeArquivoPdf(historia));
