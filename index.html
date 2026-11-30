@@ -12,7 +12,7 @@
   <!-- Todos os caminhos começam com "./" (relativos a esta página): assim o app
        funciona tanto em http://localhost:8000/ quanto em https://usuario.github.io/repositorio/ -->
   <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#1B5E20">
+  <meta name="theme-color" content="#FFFFFF">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,18 +24,33 @@
   <!-- Link para pular direto ao conteúdo (usuários de teclado e leitores de tela) -->
   <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
-  <!-- ===== Cabeçalho institucional ===== -->
-  <header class="cabecalho" role="banner">
-    <div class="cabecalho__marca">
-      <p class="cabecalho__titulo">Cultura Castro</p>
-      <p class="cabecalho__subtitulo">Secretaria Municipal de Cultura</p>
-    </div>
+  <!-- ===== Coluna lateral (computador) / faixa do topo (celular) =====
+       Logo, navegação em texto e ajuste de fonte, no estilo de portfólio editorial. -->
+  <header class="lateral" role="banner">
+    <a class="logo" href="#jornalzinho">
+      <img class="logo__imagem" src="./img/logo.svg" width="380" height="190"
+           alt="Cultura Castro – Secretaria Municipal de Cultura de Castro. Ir para o início">
+    </a>
 
-    <!-- Controles de tamanho de fonte -->
-    <div class="fonte" role="group" aria-label="Ajustar tamanho do texto">
-      <button type="button" class="botao-fonte" id="fonte-diminuir" aria-label="Diminuir tamanho do texto">A−</button>
-      <button type="button" class="botao-fonte" id="fonte-padrao" aria-label="Tamanho de texto padrão">A</button>
-      <button type="button" class="botao-fonte" id="fonte-aumentar" aria-label="Aumentar tamanho do texto">A+</button>
+    <!-- Navegação principal (padrão ARIA de abas): links de texto, item ativo em vermelho -->
+    <nav class="menu" aria-label="Seções do aplicativo">
+      <div class="menu__abas" role="tablist" aria-label="Seções">
+        <button type="button" class="aba" role="tab" id="aba-jornalzinho" aria-controls="painel-jornalzinho" aria-selected="true" data-aba="jornalzinho">Jornalzinho</button>
+        <button type="button" class="aba" role="tab" id="aba-eventos" aria-controls="painel-eventos" aria-selected="false" tabindex="-1" data-aba="eventos">Eventos</button>
+        <button type="button" class="aba" role="tab" id="aba-galeria" aria-controls="painel-galeria" aria-selected="false" tabindex="-1" data-aba="galeria">Galeria</button>
+        <button type="button" class="aba" role="tab" id="aba-clubinho" aria-controls="painel-clubinho" aria-selected="false" tabindex="-1" data-aba="clubinho">Clubinho</button>
+      </div>
+    </nav>
+
+    <!-- Itens secundários em itálico: ajuste de fonte e assinatura institucional -->
+    <div class="menu__secundario">
+      <div class="fonte" role="group" aria-labelledby="fonte-rotulo">
+        <span class="fonte__rotulo" id="fonte-rotulo">Texto</span>
+        <button type="button" class="botao-fonte" id="fonte-diminuir" aria-label="Diminuir tamanho do texto">A−</button>
+        <button type="button" class="botao-fonte" id="fonte-padrao" aria-label="Tamanho de texto padrão">A</button>
+        <button type="button" class="botao-fonte" id="fonte-aumentar" aria-label="Aumentar tamanho do texto">A+</button>
+      </div>
+      <p class="assinatura">Secretaria Municipal de Cultura<br>Castro, Paraná</p>
     </div>
   </header>
 
@@ -52,25 +67,25 @@
 
     <section id="painel-jornalzinho" class="painel" role="tabpanel" aria-labelledby="aba-jornalzinho" tabindex="0">
       <h1 class="painel__titulo">Jornalzinho</h1>
-      <p class="painel__descricao">Notícias da cultura em Castro.</p>
+      <p class="painel__descricao">Notícias da cultura em Castro</p>
       <div class="lista" id="lista-noticias" aria-busy="true"></div>
     </section>
 
     <section id="painel-eventos" class="painel" role="tabpanel" aria-labelledby="aba-eventos" tabindex="0" hidden>
       <h1 class="painel__titulo">Eventos</h1>
-      <p class="painel__descricao">Agenda cultural da cidade.</p>
+      <p class="painel__descricao">Agenda cultural da cidade</p>
       <div class="lista" id="lista-eventos" aria-busy="true"></div>
     </section>
 
     <section id="painel-galeria" class="painel" role="tabpanel" aria-labelledby="aba-galeria" tabindex="0" hidden>
       <h1 class="painel__titulo">Galeria</h1>
-      <p class="painel__descricao">Fotos de eventos e do patrimônio cultural.</p>
+      <p class="painel__descricao">Fotos de eventos e do patrimônio cultural</p>
       <div id="lista-galeria" aria-busy="true"></div>
     </section>
 
     <section id="painel-clubinho" class="painel painel--clubinho" role="tabpanel" aria-labelledby="aba-clubinho" tabindex="0" hidden>
       <h1 class="painel__titulo">Clubinho de Sapolândia</h1>
-      <p class="painel__descricao">O cantinho das crianças com os sapinhos de Sapolândia!</p>
+      <p class="painel__descricao">O cantinho das crianças com os sapinhos de Sapolândia</p>
       <div id="conteudo-clubinho" aria-busy="true"></div>
     </section>
 
@@ -78,29 +93,6 @@
       <p class="mensagem">Para usar o aplicativo, ative o JavaScript no seu navegador.</p>
     </noscript>
   </main>
-
-  <!-- ===== Barra de navegação inferior fixa (padrão ARIA de abas) ===== -->
-  <nav class="navegacao" aria-label="Seções do aplicativo">
-    <div class="navegacao__abas" role="tablist" aria-label="Seções">
-      <button type="button" class="aba" role="tab" id="aba-jornalzinho" aria-controls="painel-jornalzinho" aria-selected="true" data-aba="jornalzinho">
-        <!-- Ícones SVG são decorativos: o texto visível já nomeia a aba -->
-        <svg class="aba__icone" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 4h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V4zm2 3v2h9V7H6zm0 4v2h9v-2H6zm0 4v2h6v-2H6zm13-7h2v10a2 2 0 0 1-2 2V8z"/></svg>
-        <span class="aba__rotulo">Jornalzinho</span>
-      </button>
-      <button type="button" class="aba" role="tab" id="aba-eventos" aria-controls="painel-eventos" aria-selected="false" tabindex="-1" data-aba="eventos">
-        <svg class="aba__icone" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2zm12 8H5v9h14v-9zM7 12h4v4H7v-4z"/></svg>
-        <span class="aba__rotulo">Eventos</span>
-      </button>
-      <button type="button" class="aba" role="tab" id="aba-galeria" aria-controls="painel-galeria" aria-selected="false" tabindex="-1" data-aba="galeria">
-        <svg class="aba__icone" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 4h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 13h16l-5-7-4 5-3-3-4 5zM8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>
-        <span class="aba__rotulo">Galeria</span>
-      </button>
-      <button type="button" class="aba" role="tab" id="aba-clubinho" aria-controls="painel-clubinho" aria-selected="false" tabindex="-1" data-aba="clubinho">
-        <svg class="aba__icone" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7.5 3a3 3 0 0 1 2.9 2.2 9 9 0 0 1 3.2 0A3 3 0 1 1 18 8.4 7 7 0 0 1 20 13c0 4-3.6 7-8 7s-8-3-8-7a7 7 0 0 1 2-4.6A3 3 0 0 1 7.5 3zm0 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm9 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM8 13a4 4 0 0 0 8 0h-2a2 2 0 0 1-4 0H8z"/></svg>
-        <span class="aba__rotulo">Clubinho</span>
-      </button>
-    </div>
-  </nav>
 
   <!-- Scripts com defer rodam na ordem: os módulos (galeria e leitor) precisam existir antes do app.js -->
   <script src="./js/galeria.js" defer></script>

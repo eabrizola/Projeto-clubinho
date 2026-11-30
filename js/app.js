@@ -433,15 +433,18 @@
     });
   });
 
-  // Teclado: setas, Home e End movem entre as abas (padrão WAI-ARIA)
+  // Teclado: setas, Home e End movem entre as abas (padrão WAI-ARIA).
+  // A lista é vertical no computador e horizontal no celular: aceitamos os dois pares de setas.
   document.querySelector('[role="tablist"]').addEventListener('keydown', (evento) => {
     const atual = abas.indexOf(document.activeElement);
     if (atual === -1) return;
 
     let proxima = null;
     switch (evento.key) {
-      case 'ArrowRight': proxima = (atual + 1) % abas.length; break;
-      case 'ArrowLeft': proxima = (atual - 1 + abas.length) % abas.length; break;
+      case 'ArrowRight':
+      case 'ArrowDown': proxima = (atual + 1) % abas.length; break;
+      case 'ArrowLeft':
+      case 'ArrowUp': proxima = (atual - 1 + abas.length) % abas.length; break;
       case 'Home': proxima = 0; break;
       case 'End': proxima = abas.length - 1; break;
       default: return;
