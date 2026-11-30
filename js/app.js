@@ -2,7 +2,8 @@
  * Cultura Castro - Lógica principal do aplicativo (JavaScript puro)
  *
  * Responsabilidades:
- *  1. Navegação por abas (padrão ARIA "tabs", com suporte a teclado e #hash na URL)
+ *  1. Navegação por abas (padrão ARIA "tabs", com suporte a teclado e #hash na URL),
+ *     começando pela tela inicial em blocos coloridos
  *  2. Carregamento dos dados JSON de /data/ (sob demanda, na primeira visita a cada aba)
  *  3. Renderização segura do conteúdo (sem innerHTML com dados externos, evitando XSS)
  *  4. Ajuste de tamanho de fonte (salvo no aparelho)
@@ -561,7 +562,9 @@
     }
 
     window.scrollTo(0, 0);
-    document.title = abaAlvo.textContent.trim() + ' - Cultura Castro';
+    document.title = abaAlvo.dataset.aba === 'inicio'
+      ? 'Cultura Castro - Secretaria Municipal de Cultura'
+      : abaAlvo.textContent.trim() + ' - Cultura Castro';
     carregarAba(abaAlvo.dataset.aba);
   }
 
@@ -593,14 +596,27 @@
     ativarAba(abas[proxima].dataset.aba, { focar: true });
   });
 
+  // Blocos da tela inicial e logo: abrem a seção e levam o foco ao título dela
+  document.querySelectorAll('[data-ir]').forEach((link) => {
+    link.addEventListener('click', (evento) => {
+      evento.preventDefault();
+      const destino = link.dataset.ir;
+      ativarAba(destino);
+      const aba = abas.find((item) => item.dataset.aba === destino);
+      const titulo = document.querySelector('#painel-' + destino + ' .painel__titulo');
+      if (titulo) titulo.focus({ preventScroll: true });
+      else if (aba) anunciar('Seção ' + aba.textContent.trim());
+    });
+  });
+
   // Botão "voltar" do navegador / links com #hash
   window.addEventListener('hashchange', () => {
     ativarAba(location.hash.slice(1), { atualizarUrl: false });
   });
 
   /* ---------- Celular: deslizar o dedo para os lados troca de seção ----------
-     Esquerda → próxima seção; direita → anterior (sem dar a volta do Clubinho
-     para o Jornalzinho). O gesto é ignorado onde o dedo já tem outra função:
+     Esquerda → próxima seção; direita → anterior (sem dar a volta de
+     Sapolândia para o Início). O gesto é ignorado onde o dedo já tem outra função:
      leitor de tirinhas, janelas abertas (notícia, foto, tela cheia), campos de
      formulário e faixas que rolam para o lado. Também é ignorado com zoom. */
   const DESLIZE_SECAO_MINIMO = 70;     // px na horizontal
@@ -720,6 +736,42 @@
   window.addEventListener('offline', atualizarConexao);
 
   /* ======================================================================
+     Convite para instalar o app (tela inicial)
+     ====================================================================== */
+
+  const convite = document.getElementById('convite');
+  const botaoInstalar = document.getElementById('botao-instalar');
+  const dicaInstalar = document.getElementById('dica-instalar');
+  let pedidoInstalacao = null;
+
+  const jaInstalado = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    window.navigator.standalone === true;
+
+  if (jaInstalado()) convite.hidden = true;
+
+  // Chrome/Edge/Android: guarda o pedido de instalação para usar no botão
+  window.addEventListener('beforeinstallprompt', (evento) => {
+    evento.preventDefault();
+    pedidoInstalacao = evento;
+    botaoInstalar.hidden = false;
+    dicaInstalar.hidden = true;
+  });
+
+  botaoInstalar.addEventListener('click', async () => {
+    if (!pedidoInstalacao) return;
+    pedidoInstalacao.prompt();
+    try { await pedidoInstalacao.userChoice; } catch (erro) { /* ignora */ }
+    pedidoInstalacao = null;
+    botaoInstalar.hidden = true;
+    dicaInstalar.hidden = false;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    convite.hidden = true;
+    anunciar('Aplicativo instalado.');
+  });
+
+  /* ======================================================================
      Service Worker
      ====================================================================== */
 
@@ -738,5 +790,5 @@
 
   aplicarFonte(false);
   atualizarConexao();
-  ativarAba(location.hash.slice(1) || 'jornalzinho', { atualizarUrl: Boolean(location.hash) });
+  ativarAba(location.hash.slice(1) || 'inicio', { atualizarUrl: Boolean(location.hash) });
 })();

@@ -16,7 +16,7 @@
  * usuários recebam os arquivos novos (o cache antigo é apagado na ativação).
  */
 
-const VERSAO = 'v12';
+const VERSAO = 'v13';
 
 // Endereços absolutos calculados a partir do escopo do Service Worker
 // (ex.: "https://usuario.github.io/repositorio/"). Nada depende da raiz do domínio.
@@ -39,9 +39,18 @@ const ARQUIVOS_ESTATICOS = [
   './js/app.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './img/logo.svg',
+  './img/roda.png',
   './img/placeholder.svg',
-  './img/sapo.svg'
+  './img/turma/capivara.webp',
+  './img/turma/capivara-boia.webp',
+  './img/turma/capitao.webp',
+  './img/turma/seo-nene.webp',
+  './img/turma/turminha-logo.webp',
+  './fonts/bebas-neue.woff2',
+  './fonts/poppins-400.woff2',
+  './fonts/poppins-400-italico.woff2',
+  './fonts/poppins-600.woff2',
+  './fonts/poppins-700.woff2'
 ];
 
 // Dados iniciais: também salvos na instalação, para que o primeiro uso offline tenha conteúdo.

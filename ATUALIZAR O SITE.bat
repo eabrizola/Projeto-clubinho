@@ -8,6 +8,9 @@ rem    3) pergunta se voce quer publicar (Git: add, commit e push).
 rem ==========================================================================
 chcp 65001 >nul
 set PYTHONIOENCODING=utf-8
+rem Sem "pager" no Git: a lista de arquivos aparece direto (antes, apertar "s" nela criava um arquivo "s")
+set GIT_PAGER=
+set PAGER=
 cd /d "%~dp0"
 
 echo.
@@ -44,7 +47,7 @@ if not errorlevel 1 (
 )
 
 echo  Arquivos que mudaram:
-"%GIT%" diff --cached --stat
+"%GIT%" --no-pager diff --cached --stat
 echo.
 choice /C SN /M " Publicar estas mudancas no site agora"
 if errorlevel 2 (

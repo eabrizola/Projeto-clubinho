@@ -1,40 +1,94 @@
 /* ==========================================================================
    Cultura Castro - Folha de estilos (mobile-first)
    --------------------------------------------------------------------------
-   Linguagem visual de portfólio editorial de ilustração:
-     - fundo branco, muito respiro, nada de sombras ou cantos arredondados;
-     - logotipo em letras de marcador sobre mancha amarela;
-     - navegação em texto simples: item ativo em vermelho e sublinhado;
-     - títulos de seção pequenos, em maiúsculas, centralizados;
-     - as imagens são as protagonistas (sem molduras).
+   Linguagem visual de aplicativo (inspirada na arte de divulgação do app):
+     - fundo branco, blocos coloridos de cantos bem arredondados;
+     - cada seção tem a sua cor: Jornalzinho (azul-marinho), Agenda (vermelho),
+       Galeria (azul-claro) e Sapolândia (creme com magenta);
+     - títulos grandes em letra condensada (Bebas Neue), textos em Poppins;
+     - personagens da Turminha da Cultura ilustrando cada seção.
 
-   Contrastes (WCAG AA exige 4.5:1 para texto normal):
-     - Texto #1A1A1A sobre branco ............ 17.4:1
-     - Texto secundário #595959 sobre branco .. 7.0:1  (6.4:1 sobre #F4F4F4)
-     - Vermelho #C62828 sobre branco .......... 5.6:1  (texto ativo e links)
-     - Texto #1A1A1A sobre amarelo #F4D03F .... 12.6:1
-     - Bordas de controles #1A1A1A / #767676 .. 17.4:1 / 4.5:1 (mínimo 3:1)
-   Nunca dependemos só da cor: o item ativo também é sublinhado.
+   Contrastes (WCAG AA: 4.5:1 texto normal, 3:1 texto grande/negrito ≥ 18.7px):
+     - Texto #1B1F3B sobre branco ................. 16.1:1
+     - Texto secundário #555A6E sobre branco ....... 7.0:1
+     - Branco sobre marinho #0B2A8F ............... 12.0:1
+     - Branco sobre vermelho #D0191B ............... 5.6:1
+     - Branco sobre azul #0072B5 (faixa Galeria) ... 5.2:1
+     - Branco sobre azul-claro #0091D5 (bloco) ..... 3.4:1 (só rótulo grande em negrito)
+     - Magenta #A3174C sobre creme #FFEACB ......... 6.6:1
+     - Marinho sobre amarelo #F7C600 ............... 8.0:1
+   Nunca dependemos só da cor: a aba ativa também fica preenchida e em negrito.
    Todas as medidas de texto usam rem, para acompanhar o ajuste de fonte.
    ========================================================================== */
 
+/* ---------- Fontes (arquivos locais, funcionam offline; licença SIL OFL) ---------- */
+@font-face {
+  font-family: "Bebas Neue";
+  src: url("../fonts/bebas-neue.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("../fonts/poppins-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("../fonts/poppins-400-italico.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("../fonts/poppins-600.woff2") format("woff2");
+  font-weight: 500 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("../fonts/poppins-700.woff2") format("woff2");
+  font-weight: 700 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ---------- Variáveis de tema ---------- */
 :root {
+  --marinho: #0B2A8F;
+  --marinho-claro: #1D3FB0;
+  --vermelho: #D0191B;
+  --azul: #0091D5;                  /* bloco Galeria (rótulo grande) */
+  --azul-escuro: #0072B5;           /* faixa Galeria e filtros (texto normal) */
+  --creme: #FFEACB;
+  --magenta: #A3174C;
+  --amarelo: #F7C600;
+
   --cor-fundo: #FFFFFF;
-  --cor-fundo-alt: #F4F4F4;        /* áreas de imagem ausente, molduras de quadro */
-  --cor-texto: #1A1A1A;
-  --cor-texto-secundario: #595959;
-  --cor-destaque: #C62828;          /* vermelho: item ativo, links ao passar o mouse */
-  --cor-amarelo: #F4D03F;           /* amarelo do logo: destaques decorativos */
-  --cor-borda: #767676;             /* bordas de componentes (4.5:1) */
-  --cor-linha: #DADADA;             /* filetes decorativos entre seções */
+  --cor-fundo-alt: #F1F3F9;         /* áreas de imagem ausente, pílulas inativas */
+  --cor-texto: #1B1F3B;
+  --cor-texto-secundario: #555A6E;
+  --cor-destaque: var(--vermelho);
+  --cor-amarelo: var(--amarelo);
+  --cor-borda: #767B8E;             /* bordas de componentes (4.5:1) */
+  --cor-linha: #E1E5F0;             /* filetes e contornos decorativos */
   --cor-foco: #0B57D0;              /* azul: contorno de foco do teclado */
   --cor-erro: #B71C1C;
 
-  /* Fontes do próprio aparelho (sem download externo): sans-serif humanista e limpa */
-  --fonte: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte: "Poppins", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --fonte-titulo: "Bebas Neue", "Arial Narrow", Impact, sans-serif;
+  --raio: 1.25rem;                  /* cantos arredondados dos blocos e cartões */
   --toque-minimo: 48px;             /* área mínima de toque (WCAG 2.5.5) */
-  --largura-lateral: 16rem;         /* coluna da navegação no computador */
+  --largura: 68rem;
   --espaco: 1rem;
 
   font-size: 100%;                  /* alterado pelo app.js no ajuste de fonte */
@@ -56,7 +110,7 @@ body {
 body {
   margin: 0;
   font-family: var(--fonte);
-  font-size: 1.0625rem;
+  font-size: 1rem;
   line-height: 1.6;
   color: var(--cor-texto);
   background: var(--cor-fundo);
@@ -71,12 +125,12 @@ img {
 
 h1, h2, h3 {
   margin: 0 0 0.5rem;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25;
 }
 
 a {
-  color: var(--cor-texto);
+  color: var(--marinho);
   text-underline-offset: 0.2em;
 }
 
@@ -111,10 +165,10 @@ a:hover {
   top: -100px;
   z-index: 100;
   padding: 0.75rem 1rem;
-  background: var(--cor-fundo);
-  color: var(--cor-texto);
+  border-radius: 999px;
+  background: var(--marinho);
+  color: #FFFFFF;
   font-weight: 600;
-  border: 2px solid var(--cor-texto);
 }
 
 .pular-conteudo:focus {
@@ -126,141 +180,159 @@ a:hover {
 }
 
 /* ==========================================================================
-   Coluna lateral / faixa do topo
+   Topo: logo, ajuste de fonte e abas
    ========================================================================== */
-
-/* Celular: faixa branca fixa no topo com logo, ajuste de fonte e abas em texto */
-.lateral {
+.topo {
   position: sticky;
   top: 0;
   z-index: 10;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-areas:
-    "logo   secundario"
-    "menu   menu";
-  align-items: center;
-  column-gap: 0.75rem;
-  padding: 0.75rem var(--espaco) 0;
-  padding-top: calc(0.75rem + env(safe-area-inset-top));
-  background: var(--cor-fundo);
+  padding: 0.5rem var(--espaco) 0.5rem;
+  padding-top: calc(0.5rem + env(safe-area-inset-top));
+  background: rgba(255, 255, 255, 0.97);
   border-bottom: 1px solid var(--cor-linha);
 }
 
-.logo {
-  grid-area: logo;
-  display: block;
-  width: 7.5rem;
-}
-
-.logo__imagem {
-  width: 100%;
-  height: auto;
-}
-
-.logo:hover .logo__imagem {
-  transform: rotate(-2deg);        /* pequeno "balanço" de mão livre */
-}
-
-/* Abas em texto simples */
-.menu {
-  grid-area: menu;
-}
-
-.menu__abas {
+.topo__linha {
   display: flex;
-  gap: 0.25rem;
-  margin: 0.25rem -0.5rem 0;
-  overflow-x: auto;                /* com fonte ampliada, rola para o lado em vez de quebrar */
-  scrollbar-width: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
-.aba {
-  flex-shrink: 0;
+/* Logo: roda colorida + CULTURA (marinho) CASTRO (vermelho) */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   min-height: var(--toque-minimo);
-  min-width: var(--toque-minimo);
-  padding: 0 0.5rem;
-  border: 0;
-  background: none;
-  color: var(--cor-texto);
-  font: inherit;
-  font-size: 1.0625rem;
-  text-align: left;
-  cursor: pointer;
+  text-decoration: none;
 }
 
-.aba:hover {
-  color: var(--cor-destaque);
+.logo__roda {
+  width: 2.5rem;
+  height: auto;
+  transition: transform 0.4s ease;
 }
 
-/* Aba ativa: vermelho + sublinhado (forma e cor) */
-.aba[aria-selected="true"] {
-  color: var(--cor-destaque);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.3em;
+.logo:hover .logo__roda {
+  transform: rotate(-30deg);
 }
 
-/* Itens secundários (fonte e assinatura) em itálico, menores */
-.menu__secundario {
-  grid-area: secundario;
-  justify-self: end;
+.logo__texto {
+  font-family: var(--fonte-titulo);
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  padding-top: 0.15em;              /* compensa o desenho alto da Bebas Neue */
 }
 
+.logo__cultura {
+  color: var(--marinho);
+}
+
+.logo__castro {
+  color: var(--vermelho);
+}
+
+/* Ajuste de fonte: três botões redondos discretos */
 .fonte {
   display: flex;
   align-items: center;
-  gap: 0.125rem;
+  gap: 0;
 }
 
 .fonte__rotulo {
+  display: none;
   margin-right: 0.25rem;
-  font-size: 0.875rem;
-  font-style: italic;
+  font-size: 0.8125rem;
   color: var(--cor-texto-secundario);
 }
 
 .botao-fonte {
-  min-width: var(--toque-minimo);
+  min-width: 2.75rem;
   min-height: var(--toque-minimo);
   padding: 0 0.25rem;
   border: 0;
+  border-radius: 999px;
   background: none;
-  color: var(--cor-texto);
+  color: var(--marinho);
   font: inherit;
   font-size: 0.9375rem;
-  font-style: italic;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .botao-fonte:hover {
-  color: var(--cor-destaque);
-  text-decoration: underline;
+  background: var(--cor-fundo-alt);
 }
 
-/* Desativado: tracejado embaixo, sem perder o contraste do texto */
 .botao-fonte:disabled {
-  color: var(--cor-texto-secundario);
+  color: var(--cor-borda);
   text-decoration: line-through;
   cursor: not-allowed;
 }
 
-/* Assinatura institucional: só aparece na coluna lateral do computador */
-.assinatura {
+/* Abas em "pílulas"; a ativa ganha a cor da sua seção */
+.menu__abas {
+  display: flex;
+  gap: 0.375rem;
+  margin: 0.25rem calc(-1 * var(--espaco)) 0;
+  padding: 0.125rem var(--espaco) 0.25rem;
+  overflow-x: auto;                /* com fonte ampliada, rola para o lado em vez de quebrar */
+  scrollbar-width: none;
+}
+
+.menu__abas::-webkit-scrollbar {
   display: none;
-  margin: 1.5rem 0 0;
-  font-size: 0.875rem;
-  font-style: italic;
-  line-height: 1.5;
-  color: var(--cor-texto-secundario);
+}
+
+.aba {
+  flex-shrink: 0;
+  min-height: 2.75rem;
+  min-width: var(--toque-minimo);
+  padding: 0 1rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--cor-fundo-alt);
+  color: var(--marinho);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.aba:hover {
+  border-color: var(--marinho);
+}
+
+.aba[aria-selected="true"] {
+  background: var(--marinho);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.aba[data-aba="eventos"][aria-selected="true"] {
+  background: var(--vermelho);
+}
+
+.aba[data-aba="galeria"][aria-selected="true"] {
+  background: var(--azul-escuro);
+}
+
+.aba[data-aba="clubinho"][aria-selected="true"] {
+  background: var(--creme);
+  border-color: var(--magenta);
+  color: var(--magenta);
 }
 
 /* ---------- Aviso offline ---------- */
 .aviso-offline {
   padding: 0.75rem var(--espaco);
-  background: var(--cor-amarelo);  /* texto #1A1A1A: 12.6:1 */
-  color: var(--cor-texto);
+  background: var(--amarelo);
+  color: var(--marinho);
   font-size: 0.9375rem;
+  font-weight: 600;
   text-align: center;
 }
 
@@ -268,58 +340,325 @@ a:hover {
    Área de conteúdo
    ========================================================================== */
 .conteudo {
-  max-width: 64rem;
+  max-width: var(--largura);
   margin: 0 auto;
-  padding: 2rem var(--espaco) 4rem;
-  padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  padding: 1.25rem var(--espaco) 3rem;
 }
 
 .conteudo:focus {
   outline: none;
 }
 
-/* Título de seção: pequeno, maiúsculo, centralizado (como rótulo de catálogo) */
-.painel__titulo {
-  margin: 0 0 0.25rem;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+/* Rodapé institucional */
+.rodape {
+  padding: 1.5rem var(--espaco);
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  background: var(--marinho);
+  color: #FFFFFF;
+  font-size: 0.875rem;
   text-align: center;
-  color: var(--cor-texto-secundario);
+}
+
+.rodape p {
+  margin: 0;
+}
+
+/* ==========================================================================
+   Início: blocos coloridos
+   ========================================================================== */
+.blocos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "jornal  jornal"
+    "agenda  galeria"
+    "sapo    sapo";
+  gap: 0.875rem;
+  padding: 0;
+  margin: 0 0 1.75rem;
+  list-style: none;
+}
+
+.bloco {
+  position: relative;
+  min-height: 8.5rem;
+  border-radius: var(--raio);
+  overflow: hidden;
+  color: #FFFFFF;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bloco:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(11, 42, 143, 0.18);
+}
+
+.bloco--jornal { grid-area: jornal; background: var(--marinho); }
+.bloco--agenda { grid-area: agenda; background: var(--vermelho); min-height: 9.5rem; }
+.bloco--galeria { grid-area: galeria; background: var(--azul); min-height: 9.5rem; }
+.bloco--sapo { grid-area: sapo; background: var(--creme); color: var(--magenta); min-height: 14rem; }
+
+/* O link cobre o bloco inteiro (área de toque grande) */
+.bloco__link {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  padding: 1rem 1.125rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.bloco__link:hover {
+  color: inherit;
+}
+
+.bloco__link:focus-visible {
+  outline-offset: -5px;
+  outline-color: #FFFFFF;
+  border-radius: var(--raio);
+}
+
+.bloco--sapo .bloco__link:focus-visible {
+  outline-color: var(--marinho);
+}
+
+.bloco__rotulo {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.bloco__dica {
+  max-width: 60%;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.bloco__icone {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+
+/* Personagem "saindo" do bloco, sem interferir no toque */
+.bloco__personagem {
+  position: absolute;
+  right: 0.75rem;
+  bottom: -0.75rem;
+  height: 108%;
+  width: auto;
+  max-width: 55%;
+  object-fit: contain;
+  object-position: bottom right;
+  pointer-events: none;
+  transition: transform 0.25s ease;
+}
+
+.bloco:hover .bloco__personagem {
+  transform: rotate(-3deg) translateY(-4px);
+}
+
+/* ---------- Convite para instalar o app ---------- */
+.convite {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0 0.75rem;
+  padding: 1.5rem 1.25rem 0;
+  border-radius: var(--raio);
+  overflow: hidden;
+  background: var(--marinho);
+  color: #FFFFFF;
+}
+
+.convite__selo {
+  display: inline-block;
+  margin: 0 0 0.5rem;
+  padding: 0.125rem 0.875rem;
+  border-radius: 999px;
+  background: var(--amarelo);
+  color: var(--marinho);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.convite__titulo {
+  margin: 0 0 0.5rem;
+  font-family: var(--fonte-titulo);
+  font-size: 3.25rem;
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+}
+
+.convite__titulo span {
+  color: var(--amarelo);
+}
+
+.convite__texto {
+  grid-column: 1 / -1;
+}
+
+.convite__descricao {
+  max-width: 26rem;
+  margin: 0 0 1rem;
+}
+
+.convite__dica {
+  max-width: 26rem;
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  opacity: 0.95;
+}
+
+.convite__balao {
+  position: relative;
+  align-self: center;
+  justify-self: end;
+  max-width: 11rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 1rem;
+  background: #FFFFFF;
+  color: var(--magenta);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.convite__balao::after {
+  content: "";
+  position: absolute;
+  right: -0.5rem;
+  bottom: 0.75rem;
+  border: 0.5rem solid transparent;
+  border-left-color: #FFFFFF;
+  border-right: 0;
+}
+
+.convite__personagem {
+  width: 7.5rem;
+  margin-bottom: -0.5rem;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Faixa colorida no topo de cada seção
+   ========================================================================== */
+.faixa {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 9.5rem;
+  margin-bottom: 1.75rem;
+  padding: 1.25rem 1.25rem 1.125rem;
+  border-radius: var(--raio);
+  overflow: hidden;
+  color: #FFFFFF;
+}
+
+.faixa--jornal { background: var(--marinho); }
+.faixa--agenda { background: var(--vermelho); }
+.faixa--galeria { background: var(--azul-escuro); }
+.faixa--sapo { background: var(--creme); color: var(--magenta); }
+
+.faixa__texto {
+  position: relative;
+  z-index: 1;
+  max-width: 62%;
+}
+
+.painel__titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 3rem;
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+}
+
+.painel__titulo:focus {
+  outline: none;
 }
 
 .painel__descricao {
-  margin: 0 0 2.5rem;
-  font-style: italic;
-  text-align: center;
-  color: var(--cor-texto-secundario);
+  margin: 0.375rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.faixa__personagem {
+  position: absolute;
+  right: 0.5rem;
+  bottom: -0.75rem;
+  height: 112%;
+  width: auto;
+  max-width: 42%;
+  object-fit: contain;
+  object-position: bottom right;
+  pointer-events: none;
+}
+
+/* Capivara na boia e logo da Turminha cabem melhor centralizados */
+.faixa--galeria .faixa__personagem {
+  bottom: 0;
+  height: 100%;
+}
+
+.faixa--sapo .faixa__personagem {
+  top: 50%;
+  bottom: auto;
+  height: 85%;
+  max-width: 38%;
+  transform: translateY(-50%);
+}
+
+.faixa--sapo .painel__titulo {
+  font-size: 2.5rem;
 }
 
 /* ---------- Mensagens de carregamento / erro / vazio ---------- */
 .mensagem {
   padding: 2rem var(--espaco);
-  font-style: italic;
+  border-radius: var(--raio);
+  background: var(--cor-fundo-alt);
   text-align: center;
   color: var(--cor-texto-secundario);
 }
 
 .mensagem--erro {
-  font-style: normal;
   color: var(--cor-texto);
-  border-top: 2px solid var(--cor-erro);
-  border-bottom: 2px solid var(--cor-erro);
+  background: #FFF1F1;
+  border: 2px solid var(--cor-erro);
 }
 
 .mensagem p {
   margin: 0 0 0.75rem;
 }
 
+.mensagem p:last-child {
+  margin-bottom: 0;
+}
+
 /* ==========================================================================
    Botões
    ========================================================================== */
 
-/* Principal: caixa de traço fino, cantos retos */
+/* Principal: pílula azul-marinho */
 .botao {
   display: inline-flex;
   align-items: center;
@@ -327,13 +666,13 @@ a:hover {
   gap: 0.375rem;
   min-height: var(--toque-minimo);
   min-width: var(--toque-minimo);
-  padding: 0.5rem 1.25rem;
-  border: 1.5px solid var(--cor-texto);
-  border-radius: 0;
-  background: var(--cor-fundo);
-  color: var(--cor-texto);
+  padding: 0.5rem 1.375rem;
+  border: 2px solid var(--marinho);
+  border-radius: 999px;
+  background: var(--marinho);
+  color: #FFFFFF;
   font: inherit;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.3;
   text-align: center;
   text-decoration: none;
@@ -341,20 +680,43 @@ a:hover {
 }
 
 .botao:hover {
-  border-color: var(--cor-destaque);
-  color: var(--cor-destaque);
+  border-color: var(--marinho-claro);
+  background: var(--marinho-claro);
+  color: #FFFFFF;
 }
 
-/* Secundário: parece um link de texto sublinhado, mas com área de toque de 48px */
+/* Secundário: texto sublinhado, com área de toque de 48px */
 .botao--secundario {
-  padding: 0.5rem 0.25rem;
+  padding: 0.5rem 0.5rem;
   border-color: transparent;
+  background: transparent;
+  color: var(--marinho);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
 .botao--secundario:hover {
   border-color: transparent;
+  background: var(--cor-fundo-alt);
+  color: var(--marinho);
+}
+
+/* Claro: pílula branca sobre fundos escuros (convite) */
+.botao--claro {
+  border-color: #FFFFFF;
+  background: #FFFFFF;
+  color: var(--marinho);
+  font-weight: 700;
+}
+
+.botao--claro:hover {
+  border-color: var(--amarelo);
+  background: var(--amarelo);
+  color: var(--marinho);
+}
+
+.botao--claro:focus-visible {
+  outline-color: var(--amarelo);
 }
 
 /* Indisponível (primeiro/último quadro ou foto): tracejado e cinza, continua focável */
@@ -362,45 +724,56 @@ a:hover {
 .botao[aria-disabled="true"]:hover {
   border-style: dashed;
   border-color: var(--cor-borda);
+  background: var(--cor-fundo-alt);
   color: var(--cor-texto-secundario);
   cursor: not-allowed;
 }
 
 /* ==========================================================================
-   Jornalzinho e Eventos: listas editoriais
+   Jornalzinho e Agenda: cartões arredondados
    ========================================================================== */
 .lista {
   display: grid;
-  gap: 3rem;
+  gap: 1.25rem;
 }
 
-/* Cartão sem moldura: imagem grande e texto logo abaixo */
 .cartao {
-  background: none;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--cor-linha);
+  border-radius: var(--raio);
+  overflow: hidden;
+  background: var(--cor-fundo);
+  box-shadow: 0 4px 14px rgba(11, 42, 143, 0.06);
 }
 
 /* Imagem de capa: cover (miniatura) */
 .cartao__imagem {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
   background: var(--cor-fundo-alt);
 }
 
 .cartao__corpo {
-  padding: 1rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  flex: 1;
+  padding: 1rem 1.25rem 1.125rem;
 }
 
 .cartao__titulo {
-  margin-bottom: 0.375rem;
-  font-size: 1.375rem;
-  font-weight: 600;
+  margin-bottom: 0.25rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--marinho);
 }
 
 .cartao__meta {
-  margin: 0 0 0.75rem;
-  font-size: 0.9375rem;
-  font-style: italic;
+  margin: 0 0 0.625rem;
+  font-size: 0.875rem;
   color: var(--cor-texto-secundario);
 }
 
@@ -408,19 +781,28 @@ a:hover {
   margin: 0 0 0.75rem;
 }
 
-/* Etiqueta de categoria: rótulo pequeno em maiúsculas (sem "pílula") */
+/* Etiquetas (categoria, gratuito): pílulas */
 .etiqueta {
   display: inline-block;
-  margin: 0 0.75rem 0.375rem 0;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
+  margin: 0 0.375rem 0.5rem 0;
+  padding: 0.125rem 0.75rem;
+  border-radius: 999px;
+  background: var(--cor-fundo-alt);
+  color: var(--marinho);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--cor-texto-secundario);
 }
 
 .etiqueta--gratuito {
-  color: var(--cor-destaque);
+  background: var(--amarelo);
+  color: var(--marinho);
+}
+
+/* Etiquetas lado a lado no topo do cartão; o resto ocupa a linha inteira */
+.cartao__corpo > :not(.etiqueta):not(.botao) {
+  flex-basis: 100%;
 }
 
 /* Notícia: imagem e título abrem a leitura ampliada com clique/toque */
@@ -434,7 +816,7 @@ a:hover {
 }
 
 .cartao__abrir-imagem:hover .cartao__imagem {
-  opacity: 0.88;
+  opacity: 0.9;
 }
 
 .cartao__titulo--clicavel {
@@ -445,9 +827,19 @@ a:hover {
   color: var(--cor-destaque);
 }
 
-/* "Ler notícia": link de texto com seta */
+/* "Ler notícia": pílula com seta, no pé do cartão */
 .cartao__ler {
-  margin-left: -0.25rem;
+  padding: 0.5rem 1.25rem;
+  border-color: var(--marinho);
+  background: var(--marinho);
+  color: #FFFFFF;
+  text-decoration: none;
+}
+
+.cartao__ler:hover {
+  border-color: var(--marinho-claro);
+  background: var(--marinho-claro);
+  color: #FFFFFF;
 }
 
 .cartao__ler::after {
@@ -455,18 +847,31 @@ a:hover {
   white-space: pre;
 }
 
+/* Agenda: botões e destaques em vermelho */
+#lista-eventos .cartao__titulo {
+  color: var(--cor-texto);
+}
+
+#lista-eventos .botao--secundario {
+  color: var(--vermelho);
+}
+
 /* Dados do evento (data, horário, local) */
 .evento__dados {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 0.125rem 1rem;
-  margin: 0 0 0.75rem;
+  width: 100%;
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.875rem;
+  background: #FFF3F3;
 }
 
 .evento__dados dt {
-  font-size: 0.9375rem;
-  font-style: italic;
-  color: var(--cor-texto-secundario);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--vermelho);
 }
 
 .evento__dados dd {
@@ -487,50 +892,47 @@ img.imagem--reserva {
 .filtros {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0 0.5rem;
-  margin-bottom: 0.25rem;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
 }
 
 .filtro {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  min-height: var(--toque-minimo);
+  min-height: 2.75rem;
   min-width: var(--toque-minimo);
-  padding: 0 0.375rem;
-  border: 0;
-  background: none;
-  color: var(--cor-texto);
+  padding: 0 1rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--cor-fundo-alt);
+  color: var(--marinho);
   font: inherit;
   font-size: 0.9375rem;
+  font-weight: 600;
   line-height: 1.3;
   cursor: pointer;
 }
 
 .filtro:hover {
-  color: var(--cor-destaque);
+  border-color: var(--azul-escuro);
 }
 
-/* Filtro ativo: vermelho + sublinhado */
+/* Filtro ativo: preenchido em azul */
 .filtro[aria-pressed="true"] {
-  color: var(--cor-destaque);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.3em;
+  background: var(--azul-escuro);
+  color: #FFFFFF;
 }
 
 .filtro__quantidade {
   font-size: 0.8125rem;
-  color: var(--cor-texto-secundario);
+  font-weight: 400;
 }
 
 /* Contador discreto de fotos visíveis */
 .galeria__contador {
-  margin: 0 0 2rem;
+  margin: 0 0 1.25rem;
   font-size: 0.875rem;
-  font-style: italic;
-  text-align: center;
   color: var(--cor-texto-secundario);
 }
 
@@ -565,6 +967,7 @@ img.imagem--reserva {
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
+  border-radius: 1rem;
   background: var(--cor-fundo-alt);
 }
 
@@ -583,13 +986,12 @@ img.imagem--reserva {
 }
 
 .galeria__evento {
-  font-weight: 600;
-  color: var(--cor-texto);
+  font-weight: 700;
+  color: var(--marinho);
 }
 
 .galeria__data,
 .galeria__credito {
-  font-style: italic;
   color: var(--cor-texto-secundario);
 }
 
@@ -599,6 +1001,7 @@ img.imagem--reserva {
 
 /* ---------- Foto indisponível (arquivo ausente): sem ícone quebrado ---------- */
 .foto-indisponivel {
+  border-radius: 1rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -632,13 +1035,14 @@ html.modal-aberto {
   max-height: 100%;
   padding: 0;
   border: 0;
+  border-radius: var(--raio);
   background: var(--cor-fundo);
   color: var(--cor-texto);
 }
 
 /* Fundo quase branco, como numa galeria de arte */
 .modal::backdrop {
-  background: rgba(255, 255, 255, 0.97);
+  background: rgba(11, 42, 143, 0.85);
 }
 
 /* Modo simples (navegadores sem showModal): ocupa a tela */
@@ -670,7 +1074,8 @@ html.modal-aberto {
 .modal__titulo {
   margin: 0;
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--marinho);
 }
 
 .modal__titulo:focus {
@@ -680,7 +1085,6 @@ html.modal-aberto {
 .modal__data {
   margin: 0.125rem 0 0;
   font-size: 0.9375rem;
-  font-style: italic;
   color: var(--cor-texto-secundario);
 }
 
@@ -807,31 +1211,28 @@ html.modal-aberto {
 
 /* Apresentação em mancha amarela "desenhada à mão", como o logo */
 .clubinho__apresentacao {
-  max-width: 36rem;
-  margin: 0 auto 2.5rem;
-  padding: 1.25rem 1.5rem;
-  border: 1.5px solid var(--cor-texto);
-  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
-  background: var(--cor-amarelo);          /* texto #1A1A1A: 12.6:1 */
-  font-size: 1.125rem;
-  text-align: center;
+  margin: 0 0 1.75rem;
+  padding: 1rem 1.25rem;
+  border-left: 6px solid var(--amarelo);
+  border-radius: 0.875rem;
+  background: #FFF8E6;
+  font-size: 1.0625rem;
 }
 
 .clubinho__subtitulo {
-  margin: 0 0 1rem;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-align: center;
-  color: var(--cor-texto-secundario);
+  margin: 0 0 0.75rem;
+  font-family: var(--fonte-titulo);
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--magenta);
 }
 
 /* ---------- Escolha da história: lista editorial ---------- */
 .historias {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-  gap: 0.5rem 1.5rem;
+  gap: 0.75rem;
   padding: 0;
   margin: 0 0 3rem;
   list-style: none;
@@ -845,50 +1246,54 @@ html.modal-aberto {
   width: 100%;
   height: 100%;
   min-height: var(--toque-minimo);
-  padding: 0.75rem 0;
-  border: 0;
-  border-top: 1.5px solid var(--cor-texto);
-  background: none;
+  padding: 0.875rem 1rem;
+  border: 2px solid transparent;
+  border-radius: 1rem;
+  background: var(--creme);
   color: var(--cor-texto);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.historia-opcao:hover .historia-opcao__titulo {
-  color: var(--cor-destaque);
+.historia-opcao:hover {
+  border-color: var(--magenta);
 }
 
 .historia-opcao__edicao {
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--cor-texto-secundario);
+  color: var(--magenta);
 }
 
 .historia-opcao__titulo {
-  font-size: 1.125rem;
-  font-weight: 600;
+  font-size: 1.0625rem;
+  font-weight: 700;
   line-height: 1.3;
 }
 
 /* História aberta: título vermelho sublinhado + "lendo agora" em itálico */
 .historia-opcao[aria-current="true"] {
-  border-top-color: var(--cor-destaque);
-  border-top-width: 3px;
+  border-color: var(--magenta);
+  background: var(--magenta);
+  color: #FFFFFF;
 }
 
-.historia-opcao[aria-current="true"] .historia-opcao__titulo {
-  color: var(--cor-destaque);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+.historia-opcao[aria-current="true"] .historia-opcao__edicao {
+  color: #FFFFFF;
 }
 
 .historia-opcao[aria-current="true"]::after {
   content: "lendo agora";
-  font-size: 0.875rem;
-  font-style: italic;
-  color: var(--cor-texto-secundario);
+  margin-top: 0.25rem;
+  padding: 0 0.625rem;
+  border-radius: 999px;
+  background: var(--amarelo);
+  color: var(--marinho);
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 /* ---------- Palco: cabeçalho da história ---------- */
@@ -904,16 +1309,21 @@ html.modal-aberto {
 
 .leitor__edicao {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--cor-texto-secundario);
+  color: var(--magenta);
 }
 
 .leitor__titulo {
   margin: 0.25rem 0 0.75rem;
-  font-size: 2rem;
-  font-weight: 600;
+  font-family: var(--fonte-titulo);
+  font-size: 2.75rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--magenta);
 }
 
 .leitor__tema {
@@ -996,10 +1406,10 @@ html.modal-aberto {
 
 /* Opção escolhida: vermelho + sublinhado */
 .segmentado__radio:checked + .segmentado__rotulo {
-  color: var(--cor-destaque);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.3em;
+  border-radius: 999px;
+  background: var(--magenta);
+  color: #FFFFFF;
+  font-weight: 700;
 }
 
 /* Foco do teclado aparece no rótulo visível */
@@ -1046,6 +1456,8 @@ html.modal-aberto {
 .quadro__figura {
   position: relative;
   margin: 0;
+  border-radius: 0.75rem;
+  overflow: hidden;
   border: 2.5px solid var(--cor-texto);
   background: var(--cor-fundo);
 }
@@ -1167,7 +1579,8 @@ html.modal-aberto {
 /* Barra fina: trilho cinza, preenchimento vermelho */
 .leitor__barra {
   display: block;
-  height: 3px;
+  height: 6px;
+  border-radius: 999px;
   background: var(--cor-linha);
   overflow: hidden;
 }
@@ -1175,7 +1588,7 @@ html.modal-aberto {
 .leitor__barra-preenchida {
   display: block;
   height: 100%;
-  background: var(--cor-destaque);
+  background: var(--magenta);
   transition: width 0.2s ease;
 }
 
@@ -1401,11 +1814,11 @@ html.modal-aberto {
 }
 
 .colorir__titulo {
-  font-size: 0.9375rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cor-texto-secundario);
+  font-family: var(--fonte-titulo);
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--magenta);
 }
 
 .colorir__status {
@@ -1435,18 +1848,25 @@ html.modal-aberto {
   color: var(--cor-texto-secundario);
 }
 
+
 /* ==========================================================================
    Telas maiores
    ========================================================================== */
+@media (min-width: 30rem) {
+  .fonte__rotulo {
+    display: inline;
+  }
+}
+
 @media (min-width: 40rem) {
   .lista {
     grid-template-columns: repeat(2, 1fr);
-    gap: 3.5rem 2.5rem;
+    gap: 1.5rem;
   }
 
   .galeria {
     grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-    gap: 2.5rem 2rem;
+    gap: 1.5rem;
   }
 
   .modal__caixa {
@@ -1457,55 +1877,114 @@ html.modal-aberto {
     margin: 0.5rem -2rem -1.5rem;
     padding: 0.75rem 2rem;
   }
+
+  .faixa {
+    min-height: 12rem;
+    padding: 1.75rem 2rem 1.5rem;
+  }
+
+  .painel__titulo,
+  .faixa--sapo .painel__titulo {
+    font-size: 4rem;
+  }
+
+  .painel__descricao {
+    font-size: 1.0625rem;
+  }
+
+  .convite {
+    padding: 2rem 2rem 0;
+  }
+
+  .convite__titulo {
+    font-size: 4.25rem;
+  }
+
+  .convite__personagem {
+    width: 10rem;
+  }
 }
 
-/* Computador: coluna lateral fixa à esquerda, conteúdo à direita */
+/* Computador: topo em uma linha só; blocos lado a lado */
 @media (min-width: 60rem) {
-  .lateral {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: var(--largura-lateral);
-    display: block;
-    padding: 3rem 2rem 2rem 3rem;
-    border-bottom: 0;
-    overflow-y: auto;
+  .topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-left: max(var(--espaco), calc((100% - var(--largura)) / 2 + var(--espaco)));
+    padding-right: max(var(--espaco), calc((100% - var(--largura)) / 2 + var(--espaco)));
+  }
+
+  .topo__linha {
+    display: contents;
   }
 
   .logo {
-    width: 11rem;
-    margin-bottom: 2.5rem;
+    order: 1;
+  }
+
+  .menu {
+    order: 2;
+    flex: 1;
   }
 
   .menu__abas {
-    flex-direction: column;
-    gap: 0;
-    margin: 0 0 2rem -0.5rem;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
     overflow: visible;
   }
 
-  .aba {
-    width: 100%;                   /* lista vertical: cada item ocupa a largura da coluna (48px de altura) */
-  }
-
-  .menu__secundario {
-    justify-self: auto;
-  }
-
   .fonte {
-    margin-left: -0.25rem;
-  }
-
-  .assinatura {
-    display: block;
+    order: 3;
   }
 
   .conteudo {
-    margin-left: var(--largura-lateral);
-    margin-right: auto;
-    max-width: 66rem;
-    padding: 3.5rem 3rem 5rem;
+    padding: 2rem var(--espaco) 4rem;
+  }
+
+  .blocos {
+    grid-template-columns: 1fr 1fr 1.15fr;
+    grid-template-areas:
+      "jornal jornal sapo"
+      "agenda galeria sapo";
+    gap: 1.25rem;
+  }
+
+  .bloco--jornal { min-height: 12rem; }
+  .bloco--agenda,
+  .bloco--galeria { min-height: 12rem; }
+
+  .bloco__rotulo {
+    font-size: 1.625rem;
+  }
+
+  .bloco--sapo .bloco__personagem {
+    top: 1.25rem;
+    bottom: auto;
+    right: 1.25rem;
+    height: 68%;
+    max-width: 75%;
+    object-position: top right;
+  }
+
+  .convite {
+    grid-template-columns: 1fr auto auto;
+    padding: 2.5rem 3rem 0;
+  }
+
+  .convite__texto {
+    grid-column: auto;
+    padding-bottom: 2.5rem;
+  }
+
+  .convite__personagem {
+    width: 12rem;
+  }
+
+  .lista {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
@@ -1538,7 +2017,9 @@ html.modal-aberto {
     scroll-behavior: auto !important;
   }
 
-  .logo:hover .logo__imagem {
+  .logo:hover .logo__roda,
+  .bloco:hover,
+  .bloco:hover .bloco__personagem {
     transform: none;
   }
 }
@@ -1549,5 +2030,11 @@ html.modal-aberto {
   .filtro[aria-pressed="true"],
   .segmentado__radio:checked + .segmentado__rotulo {
     outline: 2px solid CanvasText;
+  }
+
+  .bloco,
+  .faixa,
+  .cartao {
+    border: 2px solid CanvasText;
   }
 }

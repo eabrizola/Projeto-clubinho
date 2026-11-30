@@ -5,3 +5,6 @@
 
 # Cache do Python
 __pycache__/
+
+# Imagens de referencia e rascunhos de arte: ficam so no computador, nao vao para o site
+/REFERENCIAS/
