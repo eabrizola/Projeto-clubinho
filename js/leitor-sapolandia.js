@@ -33,6 +33,9 @@
   // Garante ids únicos se o leitor for montado mais de uma vez (ex.: ao voltar a conexão)
   let contadorInstancias = 0;
 
+  // Janela de tela cheia atual (removida se o leitor for montado de novo)
+  let telaCheiaAtual = null;
+
   /* ======================================================================
      Utilitários
      ====================================================================== */
@@ -233,7 +236,11 @@
       aplicarFalas();
     });
 
-    const controles = criar('div', { classe: 'leitor__controles' }, [seletorModo, botaoFalas]);
+    // Abre a leitura em tela cheia na página/quadro atual
+    const botaoTelaCheia = criar('button', { type: 'button', classe: 'botao tela-cheia__abrir' }, ['Ler em tela cheia']);
+    botaoTelaCheia.addEventListener('click', () => abrirTelaCheia());
+
+    const controles = criar('div', { classe: 'leitor__controles' }, [seletorModo, botaoFalas, botaoTelaCheia]);
 
     /* ---------- 4. Área dos quadros ---------- */
 
@@ -652,6 +659,176 @@
         }
       }, 30);
     }
+
+    /* ======================================================================
+       Leitura em tela cheia
+       - <dialog> que cobre a tela toda, fundo escuro, página inteira (contain);
+       - "Fechar" no canto superior esquerdo; Esc também fecha;
+       - Anterior/Próxima, setas ← →, toque nas bordas da página e deslizar;
+       - botão "Texto" mostra a transcrição por cima da arte;
+       - usa a Fullscreen API quando o aparelho permite (some a barra do navegador).
+       ====================================================================== */
+    if (telaCheiaAtual) telaCheiaAtual.remove();
+
+    const tcFechar = criar('button', { type: 'button', classe: 'botao tela-cheia__fechar' }, [
+      criar('span', { 'aria-hidden': 'true', texto: '✕' }), 'Fechar'
+    ]);
+    const tcPosicao = criar('p', { classe: 'tela-cheia__posicao' });
+    const tcBotaoTexto = criar('button', { type: 'button', classe: 'botao tela-cheia__botao-texto', 'aria-pressed': 'false' }, ['Texto']);
+    const tcImagem = criar('img', { classe: 'tela-cheia__imagem', alt: '', decoding: 'async' });
+    const tcAviso = criar('p', { classe: 'tela-cheia__aviso', hidden: true });
+    const tcTexto = criar('div', { classe: 'tela-cheia__texto', id: id + '-tc-texto', hidden: true });
+    const tcPalco = criar('div', { classe: 'tela-cheia__palco' }, [tcImagem, tcAviso, tcTexto]);
+    const tcAnterior = criar('button', { type: 'button', classe: 'botao tela-cheia__nav' }, [
+      criar('span', { 'aria-hidden': 'true', texto: '◀' }), 'Anterior'
+    ]);
+    const tcProxima = criar('button', { type: 'button', classe: 'botao tela-cheia__nav' }, [
+      'Próxima', criar('span', { 'aria-hidden': 'true', texto: '▶' })
+    ]);
+    const tcAnuncio = criar('div', { classe: 'somente-leitor', 'aria-live': 'polite', 'aria-atomic': 'true' });
+    tcBotaoTexto.setAttribute('aria-controls', tcTexto.id);
+
+    const telaCheia = criar('dialog', { classe: 'tela-cheia', 'aria-label': 'Leitura em tela cheia' }, [
+      criar('div', { classe: 'tela-cheia__barra' }, [tcFechar, tcPosicao, tcBotaoTexto]),
+      tcPalco,
+      criar('div', { classe: 'tela-cheia__rodape', role: 'group', 'aria-label': 'Navegação' }, [tcAnterior, tcProxima]),
+      tcAnuncio
+    ]);
+    document.body.append(telaCheia);
+    telaCheiaAtual = telaCheia;
+    const suportaDialogTC = typeof telaCheia.showModal === 'function';
+    if (!suportaDialogTC) telaCheia.classList.add('tela-cheia--simples');
+
+    /** Desenha a página/quadro atual na tela cheia. */
+    function mostrarTelaCheia(anunciarMudanca) {
+      const total = estado.quadros.length;
+      const quadro = estado.quadros[estado.indice];
+      if (!quadro) return;
+      const nome = maiuscula(unidade(estado.historia));
+      const descricao = quadro.alt && String(quadro.alt).trim();
+
+      tcPosicao.textContent = nome + ' ' + (estado.indice + 1) + ' de ' + total;
+
+      // Imagem (com aviso discreto se o arquivo ainda não existir)
+      tcAviso.hidden = true;
+      tcImagem.hidden = !quadro.imagem;
+      tcImagem.onerror = () => {
+        tcImagem.hidden = true;
+        tcAviso.hidden = false;
+        tcAviso.textContent = 'Ilustração em preparação.' + (descricao ? ' Imagine a cena: ' + descricao : '');
+      };
+      if (quadro.imagem) {
+        tcImagem.src = quadro.imagem;
+        tcImagem.alt = descricao || (nome + ' ' + (estado.indice + 1));
+      } else {
+        tcImagem.onerror();
+      }
+
+      // Transcrição (reaproveita o mesmo formato da legenda do leitor)
+      const falas = criarFalas(quadro.fala);
+      tcTexto.replaceChildren(...(falas
+        ? Array.from(falas.childNodes)        // só os parágrafos (sem o <figcaption>)
+        : [criar('p', { texto: 'Esta ' + unidade(estado.historia) + ' não tem texto.' })]));
+
+      tcAnterior.setAttribute('aria-disabled', String(estado.indice === 0));
+      tcProxima.setAttribute('aria-disabled', String(estado.indice === total - 1));
+
+      // Pré-carrega a próxima imagem para a troca ser instantânea
+      const proximo = estado.quadros[estado.indice + 1];
+      if (proximo && proximo.imagem) new Image().src = proximo.imagem;
+
+      if (anunciarMudanca) {
+        const partes = [tcPosicao.textContent + '.'];
+        if (descricao) partes.push('Cena: ' + descricao);
+        if (estado.indice === total - 1) partes.push('Fim da história.');
+        tcAnuncio.textContent = '';
+        window.setTimeout(() => { tcAnuncio.textContent = partes.join(' '); }, 50);
+      }
+    }
+
+    function navegarTelaCheia(passo) {
+      const novo = estado.indice + passo;
+      if (novo < 0 || novo >= estado.quadros.length) return;
+      mostrarQuadro(novo, false);       // mantém o leitor sincronizado por trás
+      mostrarTelaCheia(true);
+    }
+
+    function abrirTelaCheia() {
+      if (!estado.quadros.length) return;
+      mostrarTelaCheia(false);
+      document.documentElement.classList.add('modal-aberto');
+      if (suportaDialogTC) telaCheia.showModal();
+      else telaCheia.setAttribute('open', '');
+      tcFechar.focus();
+      // Tela cheia de verdade, quando o navegador permite (no iPhone, fica só a janela)
+      const doc = document.documentElement;
+      if (doc.requestFullscreen && !document.fullscreenElement) {
+        doc.requestFullscreen({ navigationUI: 'hide' }).catch(() => { /* sem permissão: segue em janela */ });
+      }
+    }
+
+    function fecharTelaCheia() {
+      if (suportaDialogTC) {
+        if (telaCheia.open) telaCheia.close();      // dispara "close" → aoFecharTelaCheia
+      } else if (telaCheia.hasAttribute('open')) {
+        telaCheia.removeAttribute('open');
+        aoFecharTelaCheia();
+      }
+    }
+
+    function aoFecharTelaCheia() {
+      document.documentElement.classList.remove('modal-aberto');
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      // Volta para o leitor na mesma página em que parou
+      if (estado.modo === MODO_QUADRO) area.scrollIntoView({ block: 'nearest' });
+      else if (listaQuadros.children[estado.indice]) listaQuadros.children[estado.indice].scrollIntoView({ block: 'start' });
+      botaoTelaCheia.focus({ preventScroll: true });
+    }
+
+    tcFechar.addEventListener('click', fecharTelaCheia);
+    tcAnterior.addEventListener('click', () => navegarTelaCheia(-1));
+    tcProxima.addEventListener('click', () => navegarTelaCheia(1));
+    telaCheia.addEventListener('close', aoFecharTelaCheia);
+
+    tcBotaoTexto.addEventListener('click', () => {
+      const mostrar = tcTexto.hidden;
+      tcTexto.hidden = !mostrar;
+      tcBotaoTexto.setAttribute('aria-pressed', String(mostrar));
+    });
+
+    // Esc com a tela cheia do navegador ativa: o navegador sai do modo; fechamos junto
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && telaCheia.isConnected && telaCheia.open) fecharTelaCheia();
+    });
+
+    telaCheia.addEventListener('keydown', (evento) => {
+      if (evento.altKey || evento.ctrlKey || evento.metaKey) return;
+      if (evento.key === 'ArrowRight') { evento.preventDefault(); navegarTelaCheia(1); }
+      else if (evento.key === 'ArrowLeft') { evento.preventDefault(); navegarTelaCheia(-1); }
+      else if (evento.key === 'Escape' && !suportaDialogTC) { evento.preventDefault(); fecharTelaCheia(); }
+    });
+
+    // Toque nas bordas da página: 30% da esquerda volta, 30% da direita avança
+    tcPalco.addEventListener('click', (evento) => {
+      if (evento.target.closest('.tela-cheia__texto')) return;
+      const caixa = tcPalco.getBoundingClientRect();
+      const x = (evento.clientX - caixa.left) / caixa.width;
+      if (x < 0.3) navegarTelaCheia(-1);
+      else if (x > 0.7) navegarTelaCheia(1);
+    });
+
+    // Deslizar o dedo para os lados troca de página
+    let toqueTC = null;
+    tcPalco.addEventListener('touchstart', (evento) => {
+      toqueTC = evento.touches.length === 1 ? { x: evento.touches[0].clientX, y: evento.touches[0].clientY } : null;
+    }, { passive: true });
+    tcPalco.addEventListener('touchend', (evento) => {
+      if (!toqueTC) return;
+      const dx = evento.changedTouches[0].clientX - toqueTC.x;
+      const dy = evento.changedTouches[0].clientY - toqueTC.y;
+      toqueTC = null;
+      if (Math.abs(dx) >= DESLIZE_MINIMO && Math.abs(dx) > Math.abs(dy) * 1.5) navegarTelaCheia(dx < 0 ? 1 : -1);
+    }, { passive: true });
 
     /* ---------- Teclado: setas trocam de quadro com o foco dentro do leitor ---------- */
     palco.addEventListener('keydown', (evento) => {
