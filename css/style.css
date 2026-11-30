@@ -47,6 +47,12 @@
   box-sizing: border-box;
 }
 
+/* O deslize lateral troca de seção: não deixa o navegador tratá-lo como "voltar página" */
+html,
+body {
+  overscroll-behavior-x: none;
+}
+
 body {
   margin: 0;
   font-family: var(--fonte);
@@ -1501,6 +1507,25 @@ html.modal-aberto {
     max-width: 66rem;
     padding: 3.5rem 3rem 5rem;
   }
+}
+
+/* ---------- Troca de seção pelo deslize do dedo (celular) ---------- */
+.painel--vindo-da-direita {
+  animation: painel-entra-direita 0.22s ease-out;
+}
+
+.painel--vindo-da-esquerda {
+  animation: painel-entra-esquerda 0.22s ease-out;
+}
+
+@keyframes painel-entra-direita {
+  from { opacity: 0.4; transform: translateX(2.5rem); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes painel-entra-esquerda {
+  from { opacity: 0.4; transform: translateX(-2.5rem); }
+  to { opacity: 1; transform: none; }
 }
 
 /* ---------- Preferência por menos movimento ---------- */

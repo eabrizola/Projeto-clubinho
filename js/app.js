@@ -553,6 +553,8 @@
       document.getElementById(aba.getAttribute('aria-controls')).hidden = !ativa;
     });
 
+    // No celular, com fonte ampliada, a faixa de abas rola para o lado: mantém a ativa à vista
+    abaAlvo.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     if (config.focar) abaAlvo.focus();
     if (config.atualizarUrl && location.hash !== '#' + abaAlvo.dataset.aba) {
       history.replaceState(null, '', '#' + abaAlvo.dataset.aba);
@@ -595,6 +597,65 @@
   window.addEventListener('hashchange', () => {
     ativarAba(location.hash.slice(1), { atualizarUrl: false });
   });
+
+  /* ---------- Celular: deslizar o dedo para os lados troca de seção ----------
+     Esquerda → próxima seção; direita → anterior (sem dar a volta do Clubinho
+     para o Jornalzinho). O gesto é ignorado onde o dedo já tem outra função:
+     leitor de tirinhas, janelas abertas (notícia, foto, tela cheia), campos de
+     formulário e faixas que rolam para o lado. Também é ignorado com zoom. */
+  const DESLIZE_SECAO_MINIMO = 70;     // px na horizontal
+  const DESLIZE_SECAO_TEMPO = 800;     // ms: gesto rápido, não um arrastar lento
+  const BORDA_LIVRE = 24;              // px junto às bordas da tela
+  const ZONAS_SEM_DESLIZE = '.leitor__area, dialog, .modal, .tela-cheia, input, textarea, select, [data-sem-deslize]';
+  let toqueSecao = null;
+
+  function rolaParaOsLados(elemento, limite) {
+    for (let el = elemento; el && el !== limite; el = el.parentElement) {
+      if (el.scrollWidth > el.clientWidth + 1) {
+        const overflowX = getComputedStyle(el).overflowX;
+        if (overflowX === 'auto' || overflowX === 'scroll') return true;
+      }
+    }
+    return false;
+  }
+
+  const areaConteudo = document.getElementById('conteudo');
+  areaConteudo.addEventListener('touchstart', (evento) => {
+    toqueSecao = null;
+    if (evento.touches.length !== 1) return;
+    if (window.visualViewport && window.visualViewport.scale > 1.05) return;
+    const alvo = evento.target;
+    if (!(alvo instanceof Element) || alvo.closest(ZONAS_SEM_DESLIZE)) return;
+    if (rolaParaOsLados(alvo, areaConteudo)) return;
+    const toque = evento.touches[0];
+    // Bordas da tela ficam livres para o gesto de "voltar" do próprio celular
+    if (toque.clientX < BORDA_LIVRE || toque.clientX > window.innerWidth - BORDA_LIVRE) return;
+    toqueSecao = { x: toque.clientX, y: toque.clientY, tempo: Date.now() };
+  }, { passive: true });
+
+  areaConteudo.addEventListener('touchcancel', () => { toqueSecao = null; }, { passive: true });
+
+  areaConteudo.addEventListener('touchend', (evento) => {
+    if (!toqueSecao) return;
+    const toque = evento.changedTouches[0];
+    const dx = toque.clientX - toqueSecao.x;
+    const dy = toque.clientY - toqueSecao.y;
+    const duracao = Date.now() - toqueSecao.tempo;
+    toqueSecao = null;
+    // Só gesto claramente horizontal, para não atrapalhar a rolagem da página
+    if (duracao > DESLIZE_SECAO_TEMPO || Math.abs(dx) < DESLIZE_SECAO_MINIMO || Math.abs(dx) < Math.abs(dy) * 2) return;
+
+    const atual = abas.findIndex((aba) => aba.getAttribute('aria-selected') === 'true');
+    const destino = atual + (dx < 0 ? 1 : -1);
+    if (atual === -1 || destino < 0 || destino >= abas.length) return;
+
+    ativarAba(abas[destino].dataset.aba);
+    const painel = document.getElementById(abas[destino].getAttribute('aria-controls'));
+    painel.classList.remove('painel--vindo-da-direita', 'painel--vindo-da-esquerda');
+    void painel.offsetWidth;   // reinicia a animação se o mesmo painel for repetido
+    painel.classList.add(dx < 0 ? 'painel--vindo-da-direita' : 'painel--vindo-da-esquerda');
+    anunciar('Seção ' + abas[destino].textContent.trim());
+  }, { passive: true });
 
   /* ======================================================================
      Ajuste de tamanho de fonte
