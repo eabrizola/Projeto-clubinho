@@ -3,6 +3,11 @@
 Aplicativo web (PWA) com **Jornalzinho**, **Eventos**, **Galeria** e o **Clubinho de Sapolândia**.
 Feito só com HTML5, CSS3, JavaScript puro e JSON: não há framework, `npm` nem etapa de build.
 
+- **Site publicado:** <https://eabrizola.github.io/Projeto-clubinho/>
+- **Repositório:** <https://github.com/eabrizola/Projeto-clubinho>
+
+No celular, abra o site e use **"Adicionar à tela inicial"** (ou **"Instalar app"**) para usar como aplicativo.
+
 ## Estrutura
 
 ```
@@ -48,21 +53,21 @@ Depois acesse **http://localhost:8000/** no navegador. Para parar o servidor, us
    git config --global user.email "seu-email@exemplo.com"
    ```
 
-3. No site do GitHub, crie um repositório **vazio** (sem README, sem .gitignore),
-   por exemplo `cultura-castro`. Copie o endereço que aparece, no formato
-   `https://github.com/USUARIO/cultura-castro.git`.
+3. No site do GitHub, crie um repositório **vazio** (sem README, sem .gitignore).
+   Este projeto usa o repositório `Projeto-clubinho`, de endereço
+   `https://github.com/eabrizola/Projeto-clubinho.git`.
 
 ### 2. Enviar os arquivos
 
-No terminal, entre na pasta do projeto e rode **um comando por vez**,
-trocando `USUARIO` e `cultura-castro` pelos seus dados:
+No terminal, entre na pasta do projeto e rode **um comando por vez**.
+Para outro repositório, troque o endereço do `git remote add origin`:
 
 ```
 git init
 git add .
 git commit -m "Primeira versão do app Cultura Castro"
 git branch -M main
-git remote add origin https://github.com/USUARIO/cultura-castro.git
+git remote add origin https://github.com/eabrizola/Projeto-clubinho.git
 git push -u origin main
 ```
 
@@ -74,7 +79,8 @@ Na primeira vez, o Git pede para entrar na conta do GitHub (uma janela do navega
 2. Em **Build and deployment** → **Source**, escolha **Deploy from a branch**.
 3. Em **Branch**, selecione **main** e a pasta **/ (root)**. Clique em **Save**.
 4. Aguarde de 1 a 3 minutos e recarregue a página. O endereço aparece no topo,
-   no formato **https://USUARIO.github.io/cultura-castro/**.
+   no formato `https://USUARIO.github.io/REPOSITORIO/`. Neste projeto, é
+   **https://eabrizola.github.io/Projeto-clubinho/**.
 
 O GitHub Pages já usa HTTPS, que é obrigatório para o Service Worker e para instalar o app no celular.
 
