@@ -417,37 +417,36 @@ a:hover {
   color: var(--cor-destaque);
 }
 
-/* "Ler mais" com <details>: nativo e acessível */
-.ler-mais summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--toque-minimo);
-  color: var(--cor-texto);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+/* Notícia: imagem e título abrem a leitura ampliada com clique/toque */
+.cartao__abrir-imagem {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.cartao__abrir-imagem:hover .cartao__imagem {
+  opacity: 0.88;
+}
+
+.cartao__titulo--clicavel {
   cursor: pointer;
-  list-style: none;
 }
 
-.ler-mais summary::-webkit-details-marker {
-  display: none;
-}
-
-.ler-mais summary::after {
-  content: " +";
-  white-space: pre;
-}
-
-.ler-mais[open] summary::after {
-  content: " −";
-}
-
-.ler-mais summary:hover {
+.cartao__titulo--clicavel:hover {
   color: var(--cor-destaque);
 }
 
-.ler-mais p {
-  margin: 0.5rem 0 0;
+/* "Ler notícia": link de texto com seta */
+.cartao__ler {
+  margin-left: -0.25rem;
+}
+
+.cartao__ler::after {
+  content: " →";
+  white-space: pre;
 }
 
 /* Dados do evento (data, horário, local) */
@@ -724,6 +723,65 @@ html.modal-aberto {
   font-style: italic;
   color: var(--cor-texto-secundario);
   text-align: center;
+}
+
+/* ---------- Leitura da notícia (mesmo <dialog> da galeria, versão de texto) ---------- */
+.modal--noticia {
+  max-width: 48rem;
+}
+
+.modal__barra {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.modal__cabecalho-noticia {
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+
+.modal__etiqueta {
+  margin: 0 0 0.25rem;
+}
+
+.modal__titulo--noticia {
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+/* Foto da notícia inteira (contain), sem altura fixa */
+.modal__moldura--noticia {
+  height: auto;
+  max-height: 55vh;
+  margin-bottom: 1.5rem;
+}
+
+.modal__moldura--noticia .modal__foto {
+  height: auto;
+  max-height: 55vh;
+}
+
+/* Texto em coluna confortável de leitura */
+.modal__texto {
+  max-width: 38rem;
+  margin: 0 auto;
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+
+.modal__texto p {
+  margin: 0 0 1rem;
+}
+
+/* Navegação presa ao pé da janela enquanto se lê um texto longo */
+.modal--noticia .modal__navegacao {
+  position: sticky;
+  bottom: 0;
+  margin: 0.5rem -1rem -1rem;
+  padding: 0.5rem 1rem;
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--cor-linha);
+  background: var(--cor-fundo);
 }
 
 /* Celular deitado / telas baixas: foto ocupa mais espaço */
@@ -1182,6 +1240,11 @@ html.modal-aberto {
 
   .modal__caixa {
     padding: 1.5rem 2rem;
+  }
+
+  .modal--noticia .modal__navegacao {
+    margin: 0.5rem -2rem -1.5rem;
+    padding: 0.75rem 2rem;
   }
 }
 

@@ -281,37 +281,175 @@
     const itens = listaDe(dados).slice().sort((a, b) => String(b.data).localeCompare(String(a.data)));
     if (!itens.length) return mostrarMensagem(conteiner, 'Nenhuma notícia publicada ainda.');
 
-    const cartoes = itens.map((noticia) => {
-      const idTitulo = 'noticia-' + noticia.id;
-      const corpo = [
-        noticia.categoria ? criar('span', { classe: 'etiqueta', texto: noticia.categoria }) : null,
-        criar('h2', { classe: 'cartao__titulo', id: idTitulo, texto: noticia.titulo }),
-        criar('p', { classe: 'cartao__meta' }, [
-          'Publicado em ',
-          criar('time', { datetime: noticia.data, texto: formatarData(noticia.data) })
-        ]),
-        criar('p', { classe: 'cartao__texto', texto: noticia.resumo })
-      ];
+    // Janela de leitura (como a visualização ampliada da Galeria)
+    const abrirNoticia = montarLeitorNoticias(itens);
 
-      // Texto completo fica recolhido em <details> ("Ler mais")
-      const conteudo = noticia.conteudo || noticia.texto;
-      if (conteudo) {
-        corpo.push(criar('details', { classe: 'ler-mais' }, [
-          criar('summary', {}, [
-            'Ler mais',
-            criar('span', { classe: 'somente-leitor', texto: ': ' + noticia.titulo })
-          ]),
-          ...conteudo.split('\n\n').map((paragrafo) => criar('p', { texto: paragrafo }))
-        ]));
+    const cartoes = itens.map((noticia, indice) => {
+      const idTitulo = 'noticia-' + noticia.id;
+
+      // Botão principal (teclado e leitor de tela): abre a notícia completa
+      const botaoLer = criar('button', { type: 'button', classe: 'botao botao--secundario cartao__ler' }, [
+        'Ler notícia',
+        criar('span', { classe: 'somente-leitor', texto: ': ' + noticia.titulo })
+      ]);
+      botaoLer.addEventListener('click', () => abrirNoticia(indice, botaoLer));
+
+      // Imagem e título também abrem com clique/toque (atalho para mouse e dedo;
+      // fora da ordem do Tab para não repetir o mesmo destino três vezes)
+      const abrirPeloCartao = () => abrirNoticia(indice, botaoLer);
+
+      const titulo = criar('h2', { classe: 'cartao__titulo cartao__titulo--clicavel', id: idTitulo, texto: noticia.titulo });
+      titulo.addEventListener('click', abrirPeloCartao);
+
+      let imagem = null;
+      if (noticia.imagem) {
+        imagem = criar('button', {
+          type: 'button',
+          classe: 'cartao__abrir-imagem',
+          tabindex: '-1',
+          'aria-hidden': 'true'
+        }, [criarImagem(noticia.imagem, '', 'cartao__imagem')]);
+        imagem.addEventListener('click', abrirPeloCartao);
       }
 
       return criar('article', { classe: 'cartao', 'aria-labelledby': idTitulo }, [
-        noticia.imagem ? criarImagem(noticia.imagem, noticia.alt, 'cartao__imagem') : null,
-        criar('div', { classe: 'cartao__corpo' }, corpo)
+        imagem,
+        criar('div', { classe: 'cartao__corpo' }, [
+          noticia.categoria ? criar('span', { classe: 'etiqueta', texto: noticia.categoria }) : null,
+          titulo,
+          criar('p', { classe: 'cartao__meta' }, [
+            'Publicado em ',
+            criar('time', { datetime: noticia.data, texto: formatarData(noticia.data) })
+          ]),
+          criar('p', { classe: 'cartao__texto', texto: noticia.resumo }),
+          botaoLer
+        ])
       ]);
     });
 
     conteiner.replaceChildren(...cartoes);
+  }
+
+  /* ----------------------------------------------------------------------
+     Leitura da notícia em janela ampliada (<dialog>), no padrão da Galeria:
+     - Anterior / Próxima / Fechar (48x48px), Esc fecha, ← → navegam;
+     - foco vai para o título ao abrir e volta para quem abriu ao fechar.
+     ---------------------------------------------------------------------- */
+  let modalNoticias = null;   // só um por vez (o app pode redesenhar a aba ao voltar a conexão)
+
+  function montarLeitorNoticias(noticias) {
+    if (modalNoticias) modalNoticias.remove();
+
+    const estado = { indice: 0, origem: null };
+
+    const etiqueta = criar('p', { classe: 'etiqueta modal__etiqueta' });
+    const titulo = criar('h2', { classe: 'modal__titulo modal__titulo--noticia', id: 'noticia-modal-titulo', tabindex: '-1' });
+    const data = criar('p', { classe: 'modal__data' });
+    const moldura = criar('div', { classe: 'modal__moldura modal__moldura--noticia' });
+    const texto = criar('div', { classe: 'modal__texto' });
+    const posicao = criar('p', { classe: 'modal__posicao', 'aria-live': 'polite', 'aria-atomic': 'true' });
+
+    const botaoFechar = criar('button', { type: 'button', classe: 'botao botao--secundario modal__fechar' }, [
+      criar('span', { 'aria-hidden': 'true', texto: '✕' }), 'Fechar'
+    ]);
+    const botaoAnterior = criar('button', { type: 'button', classe: 'botao modal__nav' }, [
+      criar('span', { 'aria-hidden': 'true', texto: '◀' }), 'Anterior'
+    ]);
+    const botaoProxima = criar('button', { type: 'button', classe: 'botao modal__nav' }, [
+      'Próxima', criar('span', { 'aria-hidden': 'true', texto: '▶' })
+    ]);
+
+    const modal = criar('dialog', { classe: 'modal modal--noticia', 'aria-labelledby': titulo.id }, [
+      criar('div', { classe: 'modal__caixa' }, [
+        criar('div', { classe: 'modal__barra' }, [botaoFechar]),
+        criar('article', { classe: 'modal__artigo' }, [
+          criar('header', { classe: 'modal__cabecalho-noticia' }, [etiqueta, titulo, data]),
+          moldura,
+          texto
+        ]),
+        criar('div', { classe: 'modal__navegacao', role: 'group', 'aria-label': 'Navegar entre as notícias' }, [
+          botaoAnterior, posicao, botaoProxima
+        ])
+      ])
+    ]);
+    document.body.append(modal);
+    modalNoticias = modal;
+
+    const suportaDialog = typeof modal.showModal === 'function';
+    if (!suportaDialog) modal.classList.add('modal--simples');
+
+    function mostrar(indice, anunciarMudanca) {
+      const total = noticias.length;
+      estado.indice = Math.max(0, Math.min(indice, total - 1));
+      const noticia = noticias[estado.indice];
+
+      etiqueta.textContent = noticia.categoria || '';
+      etiqueta.hidden = !noticia.categoria;
+      titulo.textContent = noticia.titulo;
+      data.replaceChildren('Publicado em ', criar('time', { datetime: noticia.data, texto: formatarData(noticia.data) }));
+
+      // Imagem inteira (contain), com a imagem reserva se o arquivo ainda não existir
+      moldura.hidden = !noticia.imagem;
+      moldura.replaceChildren(noticia.imagem ? criarImagem(noticia.imagem, noticia.alt || '', 'modal__foto') : '');
+
+      // Texto completo: parágrafos separados por linha em branco no JSON
+      const conteudo = noticia.conteudo || noticia.texto || noticia.resumo || '';
+      texto.replaceChildren(...conteudo.split('\n\n').map((paragrafo) => criar('p', { texto: paragrafo })));
+
+      botaoAnterior.setAttribute('aria-disabled', String(estado.indice === 0));
+      botaoProxima.setAttribute('aria-disabled', String(estado.indice === total - 1));
+      posicao.textContent = 'Notícia ' + (estado.indice + 1) + ' de ' + total;
+
+      modal.scrollTop = 0;   // cada notícia começa do topo
+      // Ao trocar de notícia, o foco vai para o novo título: o leitor de tela o lê
+      // (o restante da página fica inerte com o modal aberto, por isso não usamos #anuncio)
+      if (anunciarMudanca) titulo.focus();
+    }
+
+    function navegar(passo) {
+      const novo = estado.indice + passo;
+      if (novo < 0 || novo >= noticias.length) return;
+      mostrar(novo, true);
+    }
+
+    function abrir(indice, origem) {
+      estado.origem = origem;
+      mostrar(indice, false);
+      document.documentElement.classList.add('modal-aberto');
+      if (suportaDialog) modal.showModal();
+      else modal.setAttribute('open', '');
+      titulo.focus();
+    }
+
+    function fechar() {
+      if (suportaDialog) {
+        if (modal.open) modal.close();
+      } else {
+        modal.removeAttribute('open');
+        aoFechar();
+      }
+    }
+
+    function aoFechar() {
+      document.documentElement.classList.remove('modal-aberto');
+      if (estado.origem && estado.origem.isConnected) estado.origem.focus();
+    }
+
+    botaoFechar.addEventListener('click', fechar);
+    botaoAnterior.addEventListener('click', () => navegar(-1));
+    botaoProxima.addEventListener('click', () => navegar(1));
+    modal.addEventListener('close', aoFechar);
+    modal.addEventListener('click', (evento) => {
+      if (evento.target === modal) fechar();   // clique no fundo fecha
+    });
+    modal.addEventListener('keydown', (evento) => {
+      if (evento.altKey || evento.ctrlKey || evento.metaKey) return;
+      if (evento.key === 'ArrowRight') { evento.preventDefault(); navegar(1); }
+      else if (evento.key === 'ArrowLeft') { evento.preventDefault(); navegar(-1); }
+      else if (evento.key === 'Escape' && !suportaDialog) { evento.preventDefault(); fechar(); }
+    });
+
+    return abrir;
   }
 
   /** Aba "Eventos": somente eventos futuros, em ordem cronológica. */
