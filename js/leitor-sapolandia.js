@@ -646,7 +646,7 @@
           const blob = window.PdfFolha.gerar({
             imagem: imagem,
             titulo: (historia.serie || 'Sapolândia – Edição ' + (historia.edicao || '?')) + ': ' + (historia.titulo || ''),
-            rodape: 'Folha para colorir · Clubinho da Cultura · Secretaria Municipal de Cultura de Castro (PR)'
+            rodape: 'Folha para colorir · Turminha da Cultura'
           });
           window.PdfFolha.baixar(blob, nomeArquivoPdf(historia));
           status.textContent = 'PDF pronto! Procure o arquivo na pasta de downloads e imprima em folha A4.';

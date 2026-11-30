@@ -169,7 +169,7 @@
     objeto(7, () => escrever('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'));
     objeto(8, () => escrever(
       '<< /Title (' + textoPdf(titulo || 'Folha para colorir') + ')' +
-      ' /Producer (Cultura Castro - Secretaria Municipal de Cultura de Castro) >>'
+      ' /Producer (Turminha da Cultura) >>'
     ));
 
     // Tabela de referências: cada linha tem exatamente 20 bytes

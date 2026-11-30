@@ -449,7 +449,7 @@ def gerar_clubinho():
                         Image.open(destino / f'{prefixo}-{i:02d}.webp').convert('RGB').save(buffer, 'JPEG', quality=82, optimize=True)
                         folha = novo.new_page(width=pagina.rect.width, height=pagina.rect.height)
                         folha.insert_image(folha.rect, stream=buffer.getvalue())
-                    novo.set_metadata({'title': titulo, 'author': info.get('autor', ''), 'subject': 'Secretaria Municipal de Cultura de Castro (PR)'})
+                    novo.set_metadata({'title': titulo, 'author': info.get('autor', ''), 'subject': 'Turminha da Cultura'})
                     novo.save(leve, garbage=4, deflate=True)
                 arquivos_gerados.add(leve.resolve())
                 pdf_download = leve

@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Turminha da Cultura - Secretaria Municipal de Cultura de Castro",
+  "name": "Turminha da Cultura",
   "short_name": "Turminha",
-  "description": "Notícias, agenda de eventos, galeria de fotos e Sapolândia para a criançada da Secretaria Municipal de Cultura de Castro (PR).",
+  "description": "Notícias, agenda de eventos, galeria de fotos e Sapolândia para a criançada de Castro (PR).",
   "lang": "pt-BR",
   "dir": "ltr",
   "start_url": "./",
