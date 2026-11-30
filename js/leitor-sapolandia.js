@@ -94,6 +94,18 @@
     return partes ? { falante: partes[1], texto: partes[2] } : { falante: '', texto: texto };
   }
 
+  /**
+   * Nome do arquivo PDF, sem acentos nem espaços:
+   * "sapolandia-ed01-o-pouso-das-tropas-colorir.pdf"
+   */
+  function nomeArquivoPdf(historia) {
+    const titulo = String(historia.titulo || 'historia')
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')   // remove acentos
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    const edicao = String(historia.edicao || 0).padStart(2, '0');
+    return 'sapolandia-ed' + edicao + '-' + titulo + '-colorir.pdf';
+  }
+
   /* ======================================================================
      Montagem do leitor
      ====================================================================== */
@@ -476,22 +488,29 @@
 
       previa.addEventListener('load', () => {
         if (verificacao !== verificacaoAtual) return; // usuário já trocou de história
-        status.textContent = 'Pronta! Imprima e pinte do seu jeito.';
-        const nomeHistoria = criar('span', { classe: 'somente-leitor', texto: ': ' + (historia.titulo || '') });
+        status.textContent = 'Pronta! Baixe em PDF, imprima em folha A4 e pinte do seu jeito.';
+        const nomeHistoria = () => criar('span', { classe: 'somente-leitor', texto: ': ' + (historia.titulo || '') });
+
+        // Botão principal: gera o PDF no próprio aparelho (js/pdf-folha.js)
+        const rotuloPdf = criar('span', { texto: 'Baixar em PDF' });
+        const botaoPdf = criar('button', { type: 'button', classe: 'botao colorir__pdf' }, [rotuloPdf, nomeHistoria()]);
+        botaoPdf.addEventListener('click', () => baixarPdf(historia, previa, botaoPdf, rotuloPdf, status));
+
         colorir.append(
           previa,
           criar('div', { classe: 'colorir__acoes' }, [
+            botaoPdf,
             criar('a', {
-              classe: 'botao',
+              classe: 'botao botao--secundario',
               href: historia.folhaColorir,
               target: '_blank',
               rel: 'noopener'
-            }, ['Ver folha', nomeHistoria.cloneNode(true), criar('span', { classe: 'somente-leitor', texto: ' (abre em nova aba)' })]),
+            }, ['Ver folha', nomeHistoria(), criar('span', { classe: 'somente-leitor', texto: ' (abre em nova aba)' })]),
             criar('a', {
               classe: 'botao botao--secundario',
               href: historia.folhaColorir,
               download: true
-            }, ['Baixar folha', nomeHistoria])
+            }, ['Baixar imagem', nomeHistoria()])
           ])
         );
       }, { once: true });
@@ -505,6 +524,41 @@
       }, { once: true });
 
       previa.src = historia.folhaColorir;
+    }
+
+    /**
+     * Gera e baixa o PDF da folha para colorir.
+     * O botão fica "ocupado" (aria-disabled) enquanto o PDF é montado, e o
+     * resultado é anunciado na linha de status (role="status").
+     */
+    function baixarPdf(historia, imagem, botao, rotulo, status) {
+      if (botao.getAttribute('aria-disabled') === 'true') return;
+      if (!window.PdfFolha) {
+        status.textContent = 'Não foi possível gerar o PDF agora. Use o botão "Baixar imagem".';
+        return;
+      }
+
+      botao.setAttribute('aria-disabled', 'true');
+      rotulo.textContent = 'Gerando PDF…';
+
+      // Pequena pausa para a tela mostrar "Gerando PDF…" antes do trabalho pesado
+      window.setTimeout(() => {
+        try {
+          const blob = window.PdfFolha.gerar({
+            imagem: imagem,
+            titulo: 'Sapolândia – Edição ' + (historia.edicao || '?') + ': ' + (historia.titulo || ''),
+            rodape: 'Folha para colorir · Clubinho da Cultura · Secretaria Municipal de Cultura de Castro (PR)'
+          });
+          window.PdfFolha.baixar(blob, nomeArquivoPdf(historia));
+          status.textContent = 'PDF pronto! Procure o arquivo na pasta de downloads e imprima em folha A4.';
+        } catch (erro) {
+          console.error('Erro ao gerar o PDF da folha para colorir:', erro);
+          status.textContent = 'Não foi possível gerar o PDF agora. Use o botão "Baixar imagem".';
+        } finally {
+          botao.removeAttribute('aria-disabled');
+          rotulo.textContent = 'Baixar em PDF';
+        }
+      }, 30);
     }
 
     /* ---------- Teclado: setas trocam de quadro com o foco dentro do leitor ---------- */
