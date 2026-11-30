@@ -563,8 +563,8 @@
 
     window.scrollTo(0, 0);
     document.title = abaAlvo.dataset.aba === 'inicio'
-      ? 'Cultura Castro - Secretaria Municipal de Cultura'
-      : abaAlvo.textContent.trim() + ' - Cultura Castro';
+      ? 'Turminha da Cultura - Secretaria Municipal de Cultura de Castro'
+      : abaAlvo.textContent.trim() + ' - Turminha da Cultura';
     carregarAba(abaAlvo.dataset.aba);
   }
 

@@ -5,7 +5,7 @@
   <!-- viewport-fit=cover permite usar as áreas seguras (notch) em celulares modernos.
        NÃO bloqueamos o zoom (sem maximum-scale/user-scalable=no) por acessibilidade. -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Cultura Castro - Secretaria Municipal de Cultura</title>
+  <title>Turminha da Cultura - Secretaria Municipal de Cultura de Castro</title>
   <meta name="description" content="Aplicativo da Secretaria Municipal de Cultura de Castro (PR): notícias, agenda de eventos, galeria de fotos e Sapolândia para a criançada.">
 
   <!-- Configurações de PWA -->
@@ -16,7 +16,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Cultura Castro">
+  <meta name="apple-mobile-web-app-title" content="Turminha da Cultura">
 
   <!-- Fontes do próprio site (funcionam offline) -->
   <link rel="preload" href="./fonts/bebas-neue.woff2" as="font" type="font/woff2" crossorigin>
@@ -30,9 +30,8 @@
   <!-- ===== Topo: logo, ajuste de fonte e abas em "pílulas" coloridas ===== -->
   <header class="topo" role="banner">
     <div class="topo__linha">
-      <a class="logo" href="#inicio" data-ir="inicio" aria-label="Cultura Castro – ir para o início">
-        <img class="logo__roda" src="./img/roda.png" width="304" height="327" alt="">
-        <span class="logo__texto" aria-hidden="true"><span class="logo__cultura">Cultura</span> <span class="logo__castro">Castro</span></span>
+      <a class="logo" href="#inicio" data-ir="inicio">
+        <img class="logo__imagem" src="./img/turminha-letreiro.webp" width="750" height="311" alt="Turminha da Cultura – ir para o início">
       </a>
 
       <div class="fonte" role="group" aria-labelledby="fonte-rotulo">
@@ -68,7 +67,7 @@
 
     <!-- Início: blocos coloridos que levam a cada seção -->
     <section id="painel-inicio" class="painel painel--inicio" role="tabpanel" aria-labelledby="aba-inicio" tabindex="0">
-      <h1 class="somente-leitor">Cultura Castro – início</h1>
+      <h1 class="somente-leitor">Turminha da Cultura – início</h1>
 
       <ul class="blocos">
         <li class="bloco bloco--jornal">
@@ -102,7 +101,7 @@
       <aside class="convite" id="convite" aria-labelledby="convite-titulo">
         <div class="convite__texto">
           <p class="convite__selo">Chegou o app!</p>
-          <h2 class="convite__titulo" id="convite-titulo">Cultura <span>Castro</span></h2>
+          <h2 class="convite__titulo" id="convite-titulo">Turminha <span>da Cultura</span></h2>
           <p class="convite__descricao">Notícias, agenda de eventos, galeria de fotos e muito mais, direto no seu celular.</p>
           <button type="button" class="botao botao--claro" id="botao-instalar" hidden>Toque aqui e instale já</button>
           <p class="convite__dica" id="dica-instalar">Para instalar, abra o menu do navegador e toque em <strong>“Adicionar à tela inicial”</strong>.</p>

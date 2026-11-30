@@ -199,40 +199,23 @@ a:hover {
   gap: 0.5rem;
 }
 
-/* Logo: roda colorida + CULTURA (marinho) CASTRO (vermelho) */
+/* Logo: letreiro da Turminha da Cultura */
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
   min-height: var(--toque-minimo);
+  padding: 0.125rem 0;
   text-decoration: none;
 }
 
-.logo__roda {
-  width: 2.5rem;
+.logo__imagem {
+  width: 8.5rem;
   height: auto;
-  transition: transform 0.4s ease;
+  transition: transform 0.3s ease;
 }
 
-.logo:hover .logo__roda {
-  transform: rotate(-30deg);
-}
-
-.logo__texto {
-  font-family: var(--fonte-titulo);
-  font-size: 2rem;
-  line-height: 1;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  padding-top: 0.15em;              /* compensa o desenho alto da Bebas Neue */
-}
-
-.logo__cultura {
-  color: var(--marinho);
-}
-
-.logo__castro {
-  color: var(--vermelho);
+.logo:hover .logo__imagem {
+  transform: rotate(-3deg) scale(1.04);
 }
 
 /* Ajuste de fonte: três botões redondos discretos */
@@ -1924,6 +1907,10 @@ html.modal-aberto {
     order: 1;
   }
 
+  .logo__imagem {
+    width: 10rem;
+  }
+
   .menu {
     order: 2;
     flex: 1;
@@ -2017,7 +2004,7 @@ html.modal-aberto {
     scroll-behavior: auto !important;
   }
 
-  .logo:hover .logo__roda,
+  .logo:hover .logo__imagem,
   .bloco:hover,
   .bloco:hover .bloco__personagem {
     transform: none;
