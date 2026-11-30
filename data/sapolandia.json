@@ -194,6 +194,7 @@
     "titulo": "Como os Tropeiros encontravam o caminhos antes do GPS",
     "ordem": 102,
     "edicao": 1,
+    "formato": "pagina",
     "temaHistorico": "Tropeirismo: Brincadeira sobre os caminhos.",
     "personagens": [
       "Rose",
@@ -203,25 +204,25 @@
     "quadros": [
       {
         "ordem": 1,
-        "imagem": "./assets/clubinho/sapolandia-1-o-pouso-das-tropas/quadro-01.webp?v=1764c392",
+        "imagem": "./assets/clubinho/sapolandia-1-o-pouso-das-tropas/pagina-01.webp?v=e34fa9f8",
         "fala": "Cris: Seo Nenê, por que tem tanta estátua de mula e tropeiro aqui em Castro?",
         "alt": "Às margens de um rio, a sapinha Cris, de laço amarelo na cabeça e mochila nas costas, aponta curiosa para uma estátua de tropeiro com chapéu de abas largas. Ao lado dela, Seo Nenê, um sapo idoso de bigode branco e bengala, sorri."
       },
       {
         "ordem": 2,
-        "imagem": "",
+        "imagem": "./assets/clubinho/sapolandia-1-o-pouso-das-tropas/pagina-02.webp?v=b26d82ab",
         "fala": "Seo Nenê: Há muito tempo, os tropeiros viajavam meses com suas mulas. Aqui, perto do Rio Iapó, eles paravam para descansar. Era o pouso!",
         "alt": "Quadro em tons de sépia mostrando o passado: uma fila de mulas carregadas com cestos e sacos atravessa um campo aberto de grama baixa, guiada por sapos tropeiros de chapéu e poncho. Ao fundo, um rio e algumas casinhas."
       },
       {
         "ordem": 3,
-        "imagem": "",
+        "imagem": "./assets/clubinho/sapolandia-1-o-pouso-das-tropas/pagina-03.webp?v=b7cbd66e",
         "fala": "Dito “Super”: Meses viajando? Eu chegaria em um pulo só! Super-salto!",
         "alt": "Dito “Super”, um sapinho de capa vermelha amarrada no pescoço, salta alto no ar com o punho para cima, enquanto Cris coloca as mãos na cintura e revira os olhos."
       },
       {
         "ordem": 4,
-        "imagem": "",
+        "imagem": "./assets/clubinho/sapolandia-1-o-pouso-das-tropas/pagina-04.webp?v=66c6f240",
         "fala": "Seo Nenê: Sem pressa, Dito! Foi por causa desses pousos que muitas cidades dos Campos Gerais nasceram. Nossa história tem cheiro de estrada!",
         "alt": "Os três personagens sentados em volta de uma pequena fogueira, à noite, sob um céu estrelado. Seo Nenê segura uma cuia de chimarrão, Cris escuta atenta e Dito, já sem a capa, boceja."
       }
