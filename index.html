@@ -6,7 +6,7 @@
        NÃO bloqueamos o zoom (sem maximum-scale/user-scalable=no) por acessibilidade. -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Cultura Castro - Secretaria Municipal de Cultura</title>
-  <meta name="description" content="Aplicativo da Secretaria Municipal de Cultura de Castro (PR): notícias, agenda de eventos, galeria de fotos e o Clubinho de Sapolândia.">
+  <meta name="description" content="Aplicativo da Secretaria Municipal de Cultura de Castro (PR): notícias, agenda de eventos, galeria de fotos e Sapolândia para a criançada.">
 
   <!-- Configurações de PWA -->
   <!-- Todos os caminhos começam com "./" (relativos a esta página): assim o app
@@ -18,40 +18,41 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Cultura Castro">
 
+  <!-- Fontes do próprio site (funcionam offline) -->
+  <link rel="preload" href="./fonts/bebas-neue.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
   <!-- Link para pular direto ao conteúdo (usuários de teclado e leitores de tela) -->
   <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
 
-  <!-- ===== Coluna lateral (computador) / faixa do topo (celular) =====
-       Logo, navegação em texto e ajuste de fonte, no estilo de portfólio editorial. -->
-  <header class="lateral" role="banner">
-    <a class="logo" href="#jornalzinho">
-      <img class="logo__imagem" src="./img/logo.svg" width="380" height="190"
-           alt="Cultura Castro – Secretaria Municipal de Cultura de Castro. Ir para o início">
-    </a>
+  <!-- ===== Topo: logo, ajuste de fonte e abas em "pílulas" coloridas ===== -->
+  <header class="topo" role="banner">
+    <div class="topo__linha">
+      <a class="logo" href="#inicio" data-ir="inicio" aria-label="Cultura Castro – ir para o início">
+        <img class="logo__roda" src="./img/roda.png" width="304" height="327" alt="">
+        <span class="logo__texto" aria-hidden="true"><span class="logo__cultura">Cultura</span> <span class="logo__castro">Castro</span></span>
+      </a>
 
-    <!-- Navegação principal (padrão ARIA de abas): links de texto, item ativo em vermelho -->
-    <nav class="menu" aria-label="Seções do aplicativo">
-      <div class="menu__abas" role="tablist" aria-label="Seções">
-        <button type="button" class="aba" role="tab" id="aba-jornalzinho" aria-controls="painel-jornalzinho" aria-selected="true" data-aba="jornalzinho">Jornalzinho</button>
-        <button type="button" class="aba" role="tab" id="aba-eventos" aria-controls="painel-eventos" aria-selected="false" tabindex="-1" data-aba="eventos">Eventos</button>
-        <button type="button" class="aba" role="tab" id="aba-galeria" aria-controls="painel-galeria" aria-selected="false" tabindex="-1" data-aba="galeria">Galeria</button>
-        <button type="button" class="aba" role="tab" id="aba-clubinho" aria-controls="painel-clubinho" aria-selected="false" tabindex="-1" data-aba="clubinho">Clubinho</button>
-      </div>
-    </nav>
-
-    <!-- Itens secundários em itálico: ajuste de fonte e assinatura institucional -->
-    <div class="menu__secundario">
       <div class="fonte" role="group" aria-labelledby="fonte-rotulo">
         <span class="fonte__rotulo" id="fonte-rotulo">Texto</span>
         <button type="button" class="botao-fonte" id="fonte-diminuir" aria-label="Diminuir tamanho do texto">A−</button>
         <button type="button" class="botao-fonte" id="fonte-padrao" aria-label="Tamanho de texto padrão">A</button>
         <button type="button" class="botao-fonte" id="fonte-aumentar" aria-label="Aumentar tamanho do texto">A+</button>
       </div>
-      <p class="assinatura">Secretaria Municipal de Cultura<br>Castro, Paraná</p>
     </div>
+
+    <!-- Navegação principal (padrão ARIA de abas) -->
+    <nav class="menu" aria-label="Seções do aplicativo">
+      <div class="menu__abas" role="tablist" aria-label="Seções">
+        <button type="button" class="aba" role="tab" id="aba-inicio" aria-controls="painel-inicio" aria-selected="true" data-aba="inicio">Início</button>
+        <button type="button" class="aba" role="tab" id="aba-jornalzinho" aria-controls="painel-jornalzinho" aria-selected="false" tabindex="-1" data-aba="jornalzinho">Jornalzinho</button>
+        <button type="button" class="aba" role="tab" id="aba-eventos" aria-controls="painel-eventos" aria-selected="false" tabindex="-1" data-aba="eventos">Agenda</button>
+        <button type="button" class="aba" role="tab" id="aba-galeria" aria-controls="painel-galeria" aria-selected="false" tabindex="-1" data-aba="galeria">Galeria</button>
+        <button type="button" class="aba" role="tab" id="aba-clubinho" aria-controls="painel-clubinho" aria-selected="false" tabindex="-1" data-aba="clubinho">Sapolândia</button>
+      </div>
+    </nav>
   </header>
 
   <!-- Aviso de modo offline (exibido pelo app.js quando não há conexão) -->
@@ -65,27 +66,93 @@
   <!-- ===== Conteúdo principal: uma seção (painel) por aba ===== -->
   <main id="conteudo" class="conteudo" tabindex="-1">
 
-    <section id="painel-jornalzinho" class="painel" role="tabpanel" aria-labelledby="aba-jornalzinho" tabindex="0">
-      <h1 class="painel__titulo">Jornalzinho</h1>
-      <p class="painel__descricao">Notícias da cultura em Castro</p>
+    <!-- Início: blocos coloridos que levam a cada seção -->
+    <section id="painel-inicio" class="painel painel--inicio" role="tabpanel" aria-labelledby="aba-inicio" tabindex="0">
+      <h1 class="somente-leitor">Cultura Castro – início</h1>
+
+      <ul class="blocos">
+        <li class="bloco bloco--jornal">
+          <a class="bloco__link" href="#jornalzinho" data-ir="jornalzinho">
+            <span class="bloco__rotulo">Jornalzinho</span>
+            <span class="bloco__dica">Notícias da cultura</span>
+          </a>
+        </li>
+        <li class="bloco bloco--agenda">
+          <a class="bloco__link" href="#eventos" data-ir="eventos">
+            <svg class="bloco__icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+            <span class="bloco__rotulo">Agenda</span>
+          </a>
+        </li>
+        <li class="bloco bloco--galeria">
+          <a class="bloco__link" href="#galeria" data-ir="galeria">
+            <svg class="bloco__icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="15" rx="3"/><path d="M8 6l1.5-3h5L16 6"/><circle cx="12" cy="13.5" r="4"/></svg>
+            <span class="bloco__rotulo">Galeria</span>
+          </a>
+        </li>
+        <li class="bloco bloco--sapo">
+          <a class="bloco__link" href="#clubinho" data-ir="clubinho">
+            <span class="bloco__rotulo">Sapolândia</span>
+            <span class="bloco__dica">Historinhas para a criançada</span>
+          </a>
+          <img class="bloco__personagem" src="./img/turma/capivara.webp" width="508" height="720" alt="">
+        </li>
+      </ul>
+
+      <!-- Convite para instalar o app (some quando já está instalado) -->
+      <aside class="convite" id="convite" aria-labelledby="convite-titulo">
+        <div class="convite__texto">
+          <p class="convite__selo">Chegou o app!</p>
+          <h2 class="convite__titulo" id="convite-titulo">Cultura <span>Castro</span></h2>
+          <p class="convite__descricao">Notícias, agenda de eventos, galeria de fotos e muito mais, direto no seu celular.</p>
+          <button type="button" class="botao botao--claro" id="botao-instalar" hidden>Toque aqui e instale já</button>
+          <p class="convite__dica" id="dica-instalar">Para instalar, abra o menu do navegador e toque em <strong>“Adicionar à tela inicial”</strong>.</p>
+        </div>
+        <div class="convite__balao" aria-hidden="true">Tem Sapolândia pra criançada!</div>
+        <img class="convite__personagem" src="./img/turma/seo-nene.webp" width="431" height="720" alt="">
+      </aside>
+    </section>
+
+    <section id="painel-jornalzinho" class="painel" role="tabpanel" aria-labelledby="aba-jornalzinho" tabindex="0" hidden>
+      <header class="faixa faixa--jornal">
+        <div class="faixa__texto">
+          <h1 class="painel__titulo" tabindex="-1">Jornalzinho</h1>
+          <p class="painel__descricao">Notícias da cultura em Castro</p>
+        </div>
+        <img class="faixa__personagem" src="./img/turma/seo-nene.webp" width="431" height="720" alt="">
+      </header>
       <div class="lista" id="lista-noticias" aria-busy="true"></div>
     </section>
 
     <section id="painel-eventos" class="painel" role="tabpanel" aria-labelledby="aba-eventos" tabindex="0" hidden>
-      <h1 class="painel__titulo">Eventos</h1>
-      <p class="painel__descricao">Agenda cultural da cidade</p>
+      <header class="faixa faixa--agenda">
+        <div class="faixa__texto">
+          <h1 class="painel__titulo" tabindex="-1">Agenda</h1>
+          <p class="painel__descricao">Os próximos eventos culturais da cidade</p>
+        </div>
+        <img class="faixa__personagem" src="./img/turma/capitao.webp" width="689" height="640" alt="">
+      </header>
       <div class="lista" id="lista-eventos" aria-busy="true"></div>
     </section>
 
     <section id="painel-galeria" class="painel" role="tabpanel" aria-labelledby="aba-galeria" tabindex="0" hidden>
-      <h1 class="painel__titulo">Galeria</h1>
-      <p class="painel__descricao">Fotos de eventos e do patrimônio cultural</p>
+      <header class="faixa faixa--galeria">
+        <div class="faixa__texto">
+          <h1 class="painel__titulo" tabindex="-1">Galeria</h1>
+          <p class="painel__descricao">Fotos de eventos e do patrimônio cultural</p>
+        </div>
+        <img class="faixa__personagem" src="./img/turma/capivara-boia.webp" width="720" height="640" alt="">
+      </header>
       <div id="lista-galeria" aria-busy="true"></div>
     </section>
 
     <section id="painel-clubinho" class="painel painel--clubinho" role="tabpanel" aria-labelledby="aba-clubinho" tabindex="0" hidden>
-      <h1 class="painel__titulo">Clubinho de Sapolândia</h1>
-      <p class="painel__descricao">O cantinho das crianças com os sapinhos de Sapolândia</p>
+      <header class="faixa faixa--sapo">
+        <div class="faixa__texto">
+          <h1 class="painel__titulo" tabindex="-1">Sapolândia</h1>
+          <p class="painel__descricao">O cantinho das crianças com a Turminha da Cultura</p>
+        </div>
+        <img class="faixa__personagem" src="./img/turma/turminha-logo.webp" width="667" height="560" alt="">
+      </header>
       <div id="conteudo-clubinho" aria-busy="true"></div>
     </section>
 
@@ -93,6 +160,10 @@
       <p class="mensagem">Para usar o aplicativo, ative o JavaScript no seu navegador.</p>
     </noscript>
   </main>
+
+  <footer class="rodape">
+    <p>Secretaria Municipal de Cultura · Castro, Paraná</p>
+  </footer>
 
   <!-- Scripts com defer rodam na ordem: os módulos (galeria e leitor) precisam existir antes do app.js -->
   <script src="./js/galeria.js" defer></script>

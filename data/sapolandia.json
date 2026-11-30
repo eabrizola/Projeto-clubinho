@@ -191,19 +191,19 @@
   },
   {
     "id": "sapolandia-1-o-pouso-das-tropas",
-    "titulo": "O pouso das tropas",
+    "titulo": "Como os Tropeiros encontravam o caminhos antes do GPS",
     "ordem": 102,
     "edicao": 1,
-    "temaHistorico": "Tropeirismo: Castro como ponto de pouso das tropas que levavam mulas e gado do Sul até a feira de Sorocaba.",
+    "temaHistorico": "Tropeirismo: Brincadeira sobre os caminhos.",
     "personagens": [
-      "Cris",
-      "Seo Nenê",
+      "Rose",
+      "Chico",
       "Dito “Super”"
     ],
     "quadros": [
       {
         "ordem": 1,
-        "imagem": "",
+        "imagem": "./assets/clubinho/sapolandia-1-o-pouso-das-tropas/quadro-01.webp?v=1764c392",
         "fala": "Cris: Seo Nenê, por que tem tanta estátua de mula e tropeiro aqui em Castro?",
         "alt": "Às margens de um rio, a sapinha Cris, de laço amarelo na cabeça e mochila nas costas, aponta curiosa para uma estátua de tropeiro com chapéu de abas largas. Ao lado dela, Seo Nenê, um sapo idoso de bigode branco e bengala, sorri."
       },
