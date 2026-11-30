@@ -1,4 +1,7 @@
-# PDF original da revista (33 MB, feito no Canva): fica só no computador.
-# O site usa as páginas convertidas em .webp e a versão leve em
-# assets/turminha/tropeirismo/turminha-da-cultura-tropeirismo.pdf
-/Turminha da Cultura*.pdf
+# Arquivos de origem (PDFs originais, fotos grandes, textos): ficam só no computador
+# (a pasta está no OneDrive, então tem cópia de segurança). O site usa apenas o que o
+# gerador cria em data/ e assets/.
+/conteudo/
+
+# Cache do Python
+__pycache__/

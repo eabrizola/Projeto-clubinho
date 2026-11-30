@@ -84,22 +84,27 @@ Na primeira vez, o Git pede para entrar na conta do GitHub (uma janela do navega
 
 O GitHub Pages já usa HTTPS, que é obrigatório para o Service Worker e para instalar o app no celular.
 
-## Atualizar o conteúdo depois
+## Atualizar o conteúdo (sem programar)
 
-1. Edite os arquivos em `data/` (notícias, eventos, galeria, Sapolândia) e coloque as
-   imagens em `assets/`, com os mesmos nomes citados nos JSON.
-2. Confira o JSON: aspas retas `"` nos campos, vírgula entre itens e **nenhuma vírgula
-   depois do último item**. Um validador como <https://jsonlint.com> ajuda.
-3. Envie as mudanças:
+1. Coloque os arquivos na pasta **`conteudo/`**, cada um na sua seção:
+   - `conteudo/jornalzinho/`: um `.txt` por notícia (+ foto com o mesmo nome);
+   - `conteudo/eventos/`: um `.txt` por evento;
+   - `conteudo/galeria/`: uma pasta por evento (`2026-12-12 Nome do evento`) com as fotos;
+   - `conteudo/clubinho/`: uma pasta por revista/tirinha, com o PDF ou as imagens.
 
-   ```
-   git add .
-   git commit -m "Atualiza agenda de dezembro"
-   git push
-   ```
+   O passo a passo, com exemplos, está em **`conteudo/COMO USAR.txt`**. Cada pasta tem um
+   arquivo `_MODELO` para copiar.
+2. Dê **dois cliques em `ATUALIZAR O SITE.bat`**. Ele converte fotos e PDFs, gera os
+   arquivos de `data/` e `assets/`, mostra um relatório e pergunta se pode publicar.
+3. Responda **S** para publicar (ele faz o `git add`, `commit` e `push`).
+
+Não edite `data/` nem `assets/noticias`, `assets/galeria` e `assets/clubinho` à mão: o
+gerador (`ferramentas/gerar_conteudo.py`) recria esses arquivos a cada execução.
+A pasta `conteudo/` não vai para o GitHub (fica no computador e no OneDrive).
 
 Os JSON são buscados primeiro na internet (**Network-First**), então as mudanças em `data/`
-aparecem para todos sem mais nada a fazer.
+aparecem para todos sem mais nada a fazer. As imagens geradas levam um `?v=` no endereço,
+então uma foto trocada também é atualizada nos celulares.
 
 **Mudou HTML, CSS, JS ou ícones?** Aumente a versão no início do `sw.js`
 (por exemplo, `const VERSAO = 'v6';` para `'v7'`). Esses arquivos ficam guardados no aparelho

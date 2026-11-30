@@ -1,294 +1,317 @@
 [
   {
-    "id": "turminha-tropeirismo",
+    "id": "turminha-da-cultura-tropeirismo",
+    "titulo": "Tropeirismo",
     "ordem": 1,
     "serie": "Turminha da Cultura",
-    "titulo": "Tropeirismo",
     "edicao": 1,
     "formato": "pagina",
     "temaHistorico": "O Tropeirismo e o Caminho de Viamão: como as tropas de mulas cruzavam o Sul até a Feira de Sorocaba e como o Pouso do Iapó deu origem a Castro.",
-    "personagens": ["Chico", "Seo Jonas", "Cris", "Nhô Nenê", "Capy"],
+    "personagens": [
+      "Chico",
+      "Seo Jonas",
+      "Cris",
+      "Nhô Nenê",
+      "Capy"
+    ],
     "creditos": "Texto e projeto gráfico: Elton Brizola. Direção-geral: Ronie Cardoso Filho. Colaboradores: Henrique Serra Marcondes e Caroline Freitas de Oliveira.",
-    "pdf": "./assets/turminha/tropeirismo/turminha-da-cultura-tropeirismo.pdf",
+    "pdf": "./assets/clubinho/turminha-da-cultura-tropeirismo/turminha-da-cultura-tropeirismo.pdf?v=d8c55752",
     "pdfTamanho": "5,6 MB",
     "quadros": [
       {
         "ordem": 1,
-        "imagem": "./assets/turminha/tropeirismo/pagina-01.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-01.webp?v=cca50435",
         "fala": "Turminha da Cultura: Tropeirismo",
         "alt": "Capa da revista Turminha da Cultura, edição Tropeirismo. O título aparece em grandes letras vermelhas sobre um céu azul, com um sapinho de chapéu espiando entre as letras. Embaixo, numa estrada de terra entre araucárias, duas mulas carregam cestos e bruacas. Uma faixa laranja diz: Tropeirismo."
       },
       {
         "ordem": 2,
-        "imagem": "./assets/turminha/tropeirismo/pagina-02.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-02.webp?v=fd677732",
         "fala": "",
         "alt": "Página de abertura em degradê laranja e amarelo. No canto, o tropeiro Chico, um sapo de chapéu de abas largas e pala vermelho sobre os ombros, está de pé olhando para o leitor."
       },
       {
         "ordem": 3,
-        "imagem": "./assets/turminha/tropeirismo/pagina-03.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-03.webp?v=7bc4add1",
         "fala": "Expediente: direção-geral, Ronie Cardoso Filho; texto e projeto gráfico, Elton Brizola; colaboradores, Henrique Serra Marcondes e Caroline Freitas de Oliveira.\nTurminha da Cultura: Bem-vindos à Turminha da Cultura! Puxe uma vitória-régia, acomode-se na beira do Rio Iapó e prepare-se para dar grandes saltos pela história e cultura da nossa amada cidade de Castro! Nós somos um bando de sapinhos muito curiosos. Tem o Seo Jonas (o jornalista que adora história), o Cris (que, cansado da lida, vive a contar histórias) e o Nhô Nenê (um velho pescador do Rio Iapó). Juntos, vamos guiar vocês (crianças, jovens e adultos) por uma viagem inesquecível!\nPersonagens: Seo Jonas, Chico, Nhô Nenê, Cris e Capy.\nCuriosidade: Sabia que as tropas não levavam só mulas? Por aqui, saindo da região do Tibagi, também vinha muito gado e até vara de porcos pelas estradas!\nColetivos: boiada, conjunto de bois e vacas; récua, um grupo de animais de carga, incluindo mulas e burros; vara, conjunto de porcos.",
         "alt": "Página de apresentação com fundo vermelho e amarelo. Um sapo trabalha numa escrivaninha cheia de papéis, ao lado do expediente e das marcas da Secretaria Municipal de Cultura e da Prefeitura de Castro. Embaixo, retratos dos personagens: Seo Jonas lendo jornal, Chico de chapéu e pala, Nhô Nenê segurando um peixe, Cris e a capivara Capy. Num quadro verde, um tropeiro aparece ao lado de uma mula, junto da curiosidade sobre as tropas."
       },
       {
         "ordem": 4,
-        "imagem": "./assets/turminha/tropeirismo/pagina-04.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-04.webp?v=b39757ea",
         "fala": "Por esses dias, na prainha…\nUm pouco de história… Na praça…\nSeo Jonas: Nhô Chris, estava lendo aqui no jornal, cê ficou sabendo que o Museu do Tropeiro já tem quase 50 anos de existência?\nCris: É mesmo. Parando para pensar, ele foi inaugurado em 1977, uma grande criação da professora Judith Carneiro de Mello.",
         "alt": "Página em quadrinhos. No alto, à beira do rio, Nhô Nenê, o velho pescador de chapéu de palha, bigode e cesto a tiracolo, fisga um peixe que salta da água; ao lado, ele faz força com a vara envergada. Embaixo, numa praça com araucárias, Seo Jonas lê o jornal Castro City enquanto Cris, de chapéu, escuta pensativo com a mão no queixo."
       },
       {
         "ordem": 5,
-        "imagem": "./assets/turminha/tropeirismo/pagina-05.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-05.webp?v=3c0a4520",
         "fala": "— Sim! Aí que saudades da Dona Judith!\nNhô Nenê: Ouvi o papo de vocês, e gostei. Eu não sabia, e além disso, enquanto estou na prainha pescando, montes de gente vem me perguntar e eu nunca sei responder as coisas de Castro.\nNhô Nenê: Posso ouvir a história também?\nSeo Jonas: Irei adorar lhe contar algumas.\nCris: O Nhô Jonas é um craque nas coisas de Castro. Senta que lá vem história!\n— Olha o tamanho do lambari…",
         "alt": "Página em quadrinhos. Nhô Nenê passa com sua rede de pesca e ouve, ao longe, Seo Jonas e Cris conversando. Ele se aproxima animado, depois aparece surpreso e, por fim, mostra um peixe enorme enquanto pede para ouvir a história. Seo Jonas, com o jornal na mão, e Cris respondem. No canto de baixo, a capivara Capy espia."
       },
       {
         "ordem": 6,
-        "imagem": "./assets/turminha/tropeirismo/pagina-06.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-06.webp?v=87487082",
         "fala": "Quem eram os tropeiros?\nSeo Jonas: O estilo tropeiro clássico incluía o chapéu de feltro, o pala sobre os ombros e as botas de couro flexível de cano longo, que chegavam ao meio da coxa para proteger as pernas na mata.",
         "alt": "Página com o título “Quem eram os tropeiros?”. O tropeiro Chico caminha em primeiro plano com chapéu escuro, pala vermelho, laço de corda na mão e botas de couro de cano alto; mais abaixo, ele aparece sentado num tronco. Num círculo, Seo Jonas fala ao microfone como repórter."
       },
       {
         "ordem": 7,
-        "imagem": "./assets/turminha/tropeirismo/pagina-07.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-07.webp?v=fa181bbb",
         "fala": "As tropas\nTropa chucra era formada por animais selvagens das planícies platinas, que eram domados durante a viagem.\nSeo Jonas: Tropa arreada era composta por animais mansos, equipados com cangalhas para carregar mercadorias.",
         "alt": "Página com o título “As tropas”. Em cima, num campo aberto, mulas selvagens dão coices e levantam poeira: um sapo é arremessado no ar perdendo o chapéu, outro puxa uma mula pela corda e a capivara Capy foge correndo. Embaixo, numa floresta de araucárias, uma longa fila de mulas carregadas segue pela estrada guiada pelo tropeiro Chico, enquanto Seo Jonas apresenta a cena ao microfone."
       },
       {
         "ordem": 8,
-        "imagem": "./assets/turminha/tropeirismo/pagina-08.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-08.webp?v=004045f9",
         "fala": "Detalhe: colar de cincerros da madrinha.\nHavia também a madrinha, uma égua experiente das viagens. Ela sempre ia à frente, com seus guizos e cincerros, guiando a tropa.",
         "alt": "Página de quadro único. O tropeiro Chico está ao lado da madrinha, uma égua de pelo escuro com um colar de sinos no pescoço; atrás deles, uma fila de mulas carregadas some na estrada entre as araucárias. No canto, um detalhe mostra o colar de cincerros, uma correia de couro com vários sinos."
       },
       {
         "ordem": 9,
-        "imagem": "./assets/turminha/tropeirismo/pagina-09.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-09.webp?v=111d97c6",
         "fala": "Além de toda a parafernália, onde eram carregados os mantimentos e itens que os tropeiros transportavam:\nCangalhas: armação de madeira para sustentar o peso.\nCanastras: baú com chave para carregar objetos de valor.\nBruacas: grandes bolsas de couro cru para transporte de mantimentos.",
         "alt": "Página em dois quadros. Em cima, o tropeiro Chico ajeita a carga de uma mula: duas bruacas de couro presas à cangalha e vários sinos pendurados. Embaixo, sobre fundo colorido, aparecem os objetos explicados: as cangalhas de madeira em forma de forquilha, dois baús de madeira (as canastras) e as bruacas de couro cru."
       },
       {
         "ordem": 10,
-        "imagem": "./assets/turminha/tropeirismo/pagina-10.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-10.webp?v=c0582dea",
         "fala": "— Entre outros itens: ferramentas, armas…\n— É… afinal, o perigo era constante e as necessidades, imensas. Eles precisavam ser precavidos!\n— Que legal!\nAtividade: Vamos colorir?",
         "alt": "Página em duas partes. No alto, Seo Jonas, Nhô Nenê e Cris conversam numa praça com um poste antigo. Embaixo, sob o título “Vamos colorir?”, um desenho só de contorno, para pintar: o tropeiro Chico, de chapéu, lenço e pala, segura o colar de sinos da madrinha ao lado de uma mula, de uma bruaca e de uma araucária."
       },
       {
         "ordem": 11,
-        "imagem": "./assets/turminha/tropeirismo/pagina-11.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-11.webp?v=3d989dcf",
         "fala": "A aventura\nOs tropeiros percorriam o Caminho de Viamão, também conhecido como Estrada de Viamão.\nSeo Jonas: Essa trilha gigantesca ligava as pastagens do Rio Grande do Sul até o grande mercado em São Paulo.",
         "alt": "Página com o título “A aventura”. Em cima, o tropeiro Chico acena montado numa mula, numa estrada de terra ao entardecer, entre araucárias. Embaixo, Seo Jonas, sentado num banquinho lendo jornal, aponta para um mapa do Rio Grande do Sul, Santa Catarina, Paraná e São Paulo cortado pela rota dos tropeiros; no canto, uma tropa passa com suas mulas."
       },
       {
         "ordem": 12,
-        "imagem": "./assets/turminha/tropeirismo/pagina-12.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-12.webp?v=e8d4ada8",
         "fala": "O trajeto começava em Viamão, subia pelas serras, passava por Lages, em Santa Catarina, e entrava no Paraná.\nO caminho não era fácil! Além das longas distâncias, os tropeiros enfrentavam rios que transbordavam com as chuvas, matas fechadas e tempestades repentinas.",
         "alt": "Página em quatro quadros sobre as dificuldades da viagem. À esquerda, uma fila de tropeiros e mulas desce uma trilha estreita entre serras e cânions. À direita, de cima para baixo: tropeiros atravessam um rio cheio puxando as mulas pela corda; seguem por uma mata fechada e escura; e se abrigam debaixo de uma árvore durante uma tempestade com chuva forte e raios."
       },
       {
         "ordem": 13,
-        "imagem": "./assets/turminha/tropeirismo/pagina-13.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-13.webp?v=44834630",
         "fala": "A viagem terminava na famosa Feira de Sorocaba. Era um percurso cheio de perigos, mas essencial para o progresso nas vilas!\nNhô Nenê: Então podemos dizer, assim, que várias cidades de hoje surgiram dessas viagens.\nSeo Jonas: Isso mesmo!",
         "alt": "Página em quadrinhos. À esquerda, vista do alto, uma fila de mulas carregadas segue por uma estrada de terra entre araucárias. À direita, tropeiros montados chegam a uma vila com igreja, passando por bois no pasto; abaixo, um povoado de casinhas no meio do campo. No último quadro, Nhô Nenê comenta com Seo Jonas, que lê o jornal, e com Cris."
       },
       {
         "ordem": 14,
-        "imagem": "./assets/turminha/tropeirismo/pagina-14.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-14.webp?v=c6d8dec1",
         "fala": "O pouso\nDepois de caminhar léguas sob sol ou chuva, chegava o momento mais esperado: o pouso.\nMas não era só chegar e soltar os animais! Existia uma regra de respeito entre os tropeiros.\nQuando uma tropa chegava a um local de pouso, perto de um rio com pasto, ela ocupava apenas um canto.\nSe uma segunda tropa chegasse, os tropeiros da primeira ajudavam os novos companheiros a descarregar as mulas.",
         "alt": "Página com o título “O pouso”. Em cima, ao pôr do sol alaranjado entre araucárias, um acampamento de tropeiros com lonas estendidas, baús e mulas soltas no pasto, ao lado de uma placa que diz “Pouso do Iapó”. Embaixo, no campo, uma segunda tropa chega em fila e os tropeiros já acampados vão ajudar; a capivara Capy aparece entre as mulas."
       },
       {
         "ordem": 15,
-        "imagem": "./assets/turminha/tropeirismo/pagina-15.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-15.webp?v=e9bd1263",
         "fala": "Hora da bóia\nCozinhar na estrada era um desafio! A comida precisava ser prática, nutritiva e não podia estragar facilmente.\nFoi assim que nasceu a famosa culinária tropeira.\nO prato principal era o feijão tropeiro, misturado com pedaços de carne seca (charque), toucinho e muita farinha de milho ou mandioca.\nPara acompanhar, o café era essencial.",
         "alt": "Página com o título “Hora da bóia”. Dois tropeiros comem sentados perto de um caldeirão pendurado num tripé de madeira sobre o fogo, com mulas pastando ao fundo e a capivara Capy escondida no canto. Embaixo, o tropeiro Chico, sentado num tronco, aquece um bule de café na fogueira."
       },
       {
         "ordem": 16,
-        "imagem": "./assets/turminha/tropeirismo/pagina-16.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-16.webp?v=4ecd1a3a",
         "fala": "Mas como fazer café sem filtros modernos?\nOs tropeiros usavam um truque:\nDepois de ferver o pó na água, mergulhavam um tição em brasa dentro do bule. O calor do tição fazia o pó assentar rapidamente no fundo, deixando o café limpinho no topo!",
         "alt": "Página em dois quadros. Em cima, o tropeiro Chico, sentado num tronco, olha para o bule de café no fogo, ao lado de duas canecas. Embaixo, de perto, ele segura com uma pinça um tição em brasa, um pedaço de lenha queimando, sobre o bule fumegante."
       },
       {
         "ordem": 17,
-        "imagem": "./assets/turminha/tropeirismo/pagina-17.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-17.webp?v=e2375fc0",
         "fala": "Antes da ronda, os tropeiros reuniam-se em volta da fogueira. Era o momento de lazer.\nAlguém puxava a viola e as modas começavam a ser cantadas.\nAli, contavam-se causos de viagens passadas, histórias de mulas valentes e lendas da região.\nA música ajudava a espantar a saudade da família e a fortalecer a amizade entre os peões.\nEra debaixo do céu estrelado dos Campos Gerais que a cultura paranaense se tornava mais forte, entre o som das cordas da viola e o estalar da lenha no fogo.",
         "alt": "Página noturna. Em volta de uma fogueira, um sapo de chapéu toca viola sorrindo, enquanto Seo Jonas, sentado num tronco, conta causos gesticulando. Embaixo, o céu dos Campos Gerais está cheio de estrelas sobre a silhueta das araucárias."
       },
       {
         "ordem": 18,
-        "imagem": "./assets/turminha/tropeirismo/pagina-18.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-18.webp?v=e5df5cab",
         "fala": "De pouso a vila: a saga de Castro\nSeo Jonas: Uma das terras desses Campos Gerais ficou famosa como o Pouso do Iapó.\nAqui, a parada era obrigatória para descansar os animais e atravessar o Rio Iapó.",
         "alt": "Página com o título “De pouso a vila: a saga de Castro”. Em cima, Seo Jonas acena sorridente na cidade atual, ao lado de Cris e Nhô Nenê; à direita, a placa “Pouso do Iapó” no campo antigo. Embaixo, um rancho coberto de palha à beira do Rio Iapó, com tropeiros, mulas, uma fogueira e sacos de mantimentos."
       },
       {
         "ordem": 19,
-        "imagem": "./assets/turminha/tropeirismo/pagina-19.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-19.webp?v=30778dca",
         "fala": "Com o tempo, o pequeno pouso foi se tornando vila e, tão logo, cidade.\nE não devemos nos esquecer da tão importante rota dos tropeiros, da qual Castro se originou!",
         "alt": "Página em dois quadros. Em cima, a antiga vila: uma rua de terra com casinhas coloniais, uma igreja e uma cruz de madeira, por onde passam moradores a pé e a cavalo. Embaixo, uma família de sapos com roupas elegantes caminha em direção a uma igreja de duas torres, entre carros antigos e palmeiras, enquanto um sapo de chapéu observa em primeiro plano e a capivara Capy espia."
       },
       {
         "ordem": 20,
-        "imagem": "./assets/turminha/tropeirismo/pagina-20.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-20.webp?v=680d4741",
         "fala": "A feira de Sorocaba\n— Uau!!\n— Que legal!\nSeo Jonas: E olha que eu nem contei sobre a feira…\n— Então conta!\nSeo Jonas: Então…\nImagine um lugar barulhento, cheio de gente de todos os cantos e milhares de mulas.\nEssa era a Feira de Sorocaba! Ela acontecia todos os anos, principalmente entre abril e junho.",
         "alt": "Página com o título “A feira de Sorocaba”. Em cima, Cris brinca com um cavalinho de pau ao lado de Nhô Nenê, e Seo Jonas, de pé, se prepara para contar sobre a feira. Embaixo, uma praça movimentada diante de uma igreja e casarões: barracas, sacos de mercadorias, mulas carregadas e muitos sapos comprando e vendendo."
       },
       {
         "ordem": 21,
-        "imagem": "./assets/turminha/tropeirismo/pagina-21.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-21.webp?v=f027824d",
         "fala": "Mas não era apenas um lugar para vender animais. Como os tropeiros passavam meses na estrada, eles aproveitavam a feira para tudo.\nIam ao dentista, compravam ferramentas com os mascates, encomendavam joias com os ourives e até cortavam o cabelo.\nEra o maior evento econômico da época e o destino final de muitos meses de suor e poeira!",
         "alt": "Página em quatro quadros sobre a feira: um barbeiro corta o cabelo de um tropeiro; um dentista examina a boca de um tropeiro sentado numa cadeira; um ferreiro de avental martela uma peça na bigorna, entre vendedores de cenoura e de sal; e, numa rua movimentada, tropeiros negociam sacos de mercadorias com mascates."
       },
       {
         "ordem": 22,
-        "imagem": "./assets/turminha/tropeirismo/pagina-22.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-22.webp?v=ad62cc75",
         "fala": "Seo Jonas: Essa foi a nossa história do Tropeirismo. E fim!\nNhô Nenê: Mas agora que estava ficando bom?!\nCris: A história do Tropeirismo é linda, cheia de desafios e superações.\n— Ainda tem tanta coisa que eu queria saber.\nCris: Preciso ir! Tchau para vocês!\nNhô Nenê: A Dona Judith, de quem eu vi vocês comentando, quem era?!\nSeo Jonas: Calma, esse foi apenas o início de nossas histórias.",
         "alt": "Página de despedida. Em cima, Seo Jonas acena ao lado de Nhô Nenê, e Cris dança com um cavalinho de pau. Embaixo, na praça, Cris vai embora acenando com o cavalinho, enquanto Nhô Nenê, sentado, pergunta curioso e Seo Jonas acena em primeiro plano."
       },
       {
         "ordem": 23,
-        "imagem": "./assets/turminha/tropeirismo/pagina-23.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-23.webp?v=eb6a5c24",
         "fala": "Seo Jonas: E tudo isso e um pouco mais você poderá ver de primeira mão no Museu do Tropeiro, em Castro. Venha fazer uma visita!\nMuseu do Tropeiro: Praça Sant’Ana do Iapó, 11, Centro, Castro (PR), CEP 84165-490.\nCódigo QR: aponte a câmera do seu celular e fique por dentro de tudo o que acontece na cultura de Castro.\nSeo Jonas: E sobre a Dona Judith, nos aguardem nos próximos números: prometo contar a história dela e de mais alguns ilustres castrenses.\nDesafio: Quantas vezes aparece a Capy durante a história? Resposta: ____\nCapy: Aposto que você nem me notou! Se não notou, volte e me diga quantas vezes eu apareço durante a história.",
         "alt": "Página final da história. Seo Jonas, de braços abertos sobre fundo amarelo, convida para visitar o Museu do Tropeiro; ao lado, o endereço do museu e um código QR. Num canto, um sapo fala ao telefone numa escrivaninha. Embaixo, no quadro “Desafio”, o tropeiro Chico e a capivara Capy desafiam o leitor."
       },
       {
         "ordem": 24,
-        "imagem": "./assets/turminha/tropeirismo/pagina-24.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-24.webp?v=9adfc29a",
         "fala": "Caça-palavras\nPistas: T _ _ P _ I R O (homem que conduzia as tropas); C _ S _ _ O (cidade paranaense nascida de um pouso); I _ P _ (rio que deu nome ao antigo pouso); _ U L A S (principais animais de carga das tropas); V I _ _ Ã O (famoso caminho que ligava o Sul ao Sudeste); P _ U S O (local de parada e descanso dos viajantes); S O _ _ C A _ A (destino final de muitas feiras de animais); M _ S _ U (instituição que preserva essa história em Castro); A _ _ I E I _ O (aquele que cuida da arreadura dos animais); P A _ A _ Á (estado onde se desenvolveu parte da rota).\nLinha 1: O C F Q U V N T Z V G V\nLinha 2: X J A E B U Z P A F I I\nLinha 3: G T S S T O Z O R G J A\nLinha 4: I U R Y T D P U R C S M\nLinha 5: M Q S O M R L S I K K Ã\nLinha 6: I Z X O P U O O E V N O\nLinha 7: P H Q I R E K N I X M W\nLinha 8: S A W D H O I M R Z U E\nLinha 9: K S R I A W C R O H L A\nLinha 10: B U C A A H L A O L A L\nLinha 11: F W X Q N P L P B U S Z\nLinha 12: C Y J V P Á Ó E U A P C",
         "alt": "Página de atividade “Caça-palavras”, com uma lista de dez pistas e uma grade de letras de 12 por 12 sobre fundo amarelo. Um sapo detetive de capa e lupa observa no alto; a palavra Tropeiro já aparece riscada em vermelho na diagonal, como exemplo. Embaixo, Cris espia."
       },
       {
         "ordem": 25,
-        "imagem": "./assets/turminha/tropeirismo/pagina-25.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-25.webp?v=c6591eff",
         "fala": "Desafio na trilha!\nAtividade: Ajude o tropeiro Chico a guiar sua tropa de Viamão até o Pouso do Iapó, onde está o “X” vermelho. Cuidado para não cair no rio alagado ou perder o rastro na floresta!\nCuriosidade: Você sabia que a mula é o resultado do cruzamento entre um jumento e uma égua? Por conta dessa mistura genética, quase todas as mulas são estéreis, não conseguindo gerar filhotes. E que a famosa “mula madrinha”, que liderava o bando, não era uma mula: tratava-se de uma égua escolhida a dedo. O verdadeiro motivo da liderança era mais afetivo: os animais seguiam o som porque enxergavam aquela égua como uma figura materna, marchando firme atrás dela por pura confiança e instinto de rebanho.",
         "alt": "Página de atividade “Desafio na trilha!”: um labirinto ilustrado visto de cima, com trilhas de terra entre matas, rios, pontes e casinhas, e um X vermelho marcando o Pouso do Iapó. O tropeiro Chico e sua mula esperam no canto. Embaixo, Seo Jonas pula de alegria ao lado de um quadro de curiosidade."
       },
       {
         "ordem": 26,
-        "imagem": "./assets/turminha/tropeirismo/pagina-26.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-26.webp?v=cff2d1ab",
         "fala": "Respostas: Desafio: a Capy aparece 7 vezes! Caça-palavras: tropeiro, Castro, Iapó, mulas, Viamão, pouso, Sorocaba, museu, arrieiro e Paraná.\nGlossário: Pala, vestimenta tradicional de diversas partes da América do Sul, comum entre andinos e gaúchos tradicionais. Chucra, adjetivo que descreve algo ou alguém indomado, selvagem ou rústico; aqui, refere-se a animais não domesticados. Tição, pedaço de madeira ou lenha parcialmente queimado, que permanece em brasa. Ronda, patrulha ou inspeção; sinônimo de vigia. Causos, narrativas populares e orais, típicas da cultura brasileira, especialmente caipira e mineira. Ourives, artesão especializado em criar, consertar ou reformar joias e objetos preciosos, principalmente de ouro e prata. Mascates, ambulantes que viajavam por diversas regiões vendendo mercadorias, como tecidos, joias, utensílios domésticos e miudezas.\nTirinha “Dia tranquilo…”: Às vezes, só às vezes, um super-herói não precisa fazer nada!",
         "alt": "Página de respostas e glossário. À esquerda, as soluções do desafio, do caça-palavras e do labirinto em miniatura, e o glossário com as palavras difíceis da revista; a capivara Capy descansa numa boia de flamingo. À direita, a tirinha “Dia tranquilo…”, em três quadros: um pequeno super-herói de máscara e capa sai voando, cruza o céu e aterrissa dentro de casa, espalhando folhas pelo chão."
       },
       {
         "ordem": 27,
-        "imagem": "./assets/turminha/tropeirismo/pagina-27.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-27.webp?v=067bbda5",
         "fala": "",
         "alt": "Página de encerramento em degradê laranja: o tropeiro Chico, de costas, com chapéu e pala, vai embora caminhando para fora da página."
       },
       {
         "ordem": 28,
-        "imagem": "./assets/turminha/tropeirismo/pagina-28.webp",
+        "imagem": "./assets/clubinho/turminha-da-cultura-tropeirismo/pagina-28.webp?v=7437966b",
         "fala": "Turminha da Cultura: Secretaria Municipal de Cultura e Prefeitura de Castro.",
         "alt": "Contracapa da revista: o título Turminha da Cultura, com um sapinho espiando entre as letras, e o tropeiro Chico sentado num tronco ao lado da fogueira, com um bule de café e uma caneca. Na faixa de baixo, as marcas da Secretaria Municipal de Cultura e da Prefeitura de Castro."
       }
     ],
-    "folhaColorir": "./assets/turminha/tropeirismo/colorir.webp"
+    "folhaColorir": "./assets/clubinho/turminha-da-cultura-tropeirismo/colorir.webp?v=ea887e9c"
   },
   {
-    "id": "sapolandia-001",
+    "id": "sapolandia-1-o-pouso-das-tropas",
     "titulo": "O pouso das tropas",
+    "ordem": 102,
     "edicao": 1,
     "temaHistorico": "Tropeirismo: Castro como ponto de pouso das tropas que levavam mulas e gado do Sul até a feira de Sorocaba.",
-    "personagens": ["Cris", "Seo Nenê", "Dito “Super”"],
+    "personagens": [
+      "Cris",
+      "Seo Nenê",
+      "Dito “Super”"
+    ],
     "quadros": [
       {
         "ordem": 1,
-        "imagem": "./assets/sapolandia/ed01-pouso-das-tropas/quadro-01.webp",
+        "imagem": "",
         "fala": "Cris: Seo Nenê, por que tem tanta estátua de mula e tropeiro aqui em Castro?",
         "alt": "Às margens de um rio, a sapinha Cris, de laço amarelo na cabeça e mochila nas costas, aponta curiosa para uma estátua de tropeiro com chapéu de abas largas. Ao lado dela, Seo Nenê, um sapo idoso de bigode branco e bengala, sorri."
       },
       {
         "ordem": 2,
-        "imagem": "./assets/sapolandia/ed01-pouso-das-tropas/quadro-02.webp",
+        "imagem": "",
         "fala": "Seo Nenê: Há muito tempo, os tropeiros viajavam meses com suas mulas. Aqui, perto do Rio Iapó, eles paravam para descansar. Era o pouso!",
         "alt": "Quadro em tons de sépia mostrando o passado: uma fila de mulas carregadas com cestos e sacos atravessa um campo aberto de grama baixa, guiada por sapos tropeiros de chapéu e poncho. Ao fundo, um rio e algumas casinhas."
       },
       {
         "ordem": 3,
-        "imagem": "./assets/sapolandia/ed01-pouso-das-tropas/quadro-03.webp",
+        "imagem": "",
         "fala": "Dito “Super”: Meses viajando? Eu chegaria em um pulo só! Super-salto!",
         "alt": "Dito “Super”, um sapinho de capa vermelha amarrada no pescoço, salta alto no ar com o punho para cima, enquanto Cris coloca as mãos na cintura e revira os olhos."
       },
       {
         "ordem": 4,
-        "imagem": "./assets/sapolandia/ed01-pouso-das-tropas/quadro-04.webp",
+        "imagem": "",
         "fala": "Seo Nenê: Sem pressa, Dito! Foi por causa desses pousos que muitas cidades dos Campos Gerais nasceram. Nossa história tem cheiro de estrada!",
         "alt": "Os três personagens sentados em volta de uma pequena fogueira, à noite, sob um céu estrelado. Seo Nenê segura uma cuia de chimarrão, Cris escuta atenta e Dito, já sem a capa, boceja."
       }
     ],
-    "folhaColorir": "./assets/sapolandia/ed01-pouso-das-tropas/colorir.webp"
+    "folhaColorir": "./assets/clubinho/sapolandia-1-o-pouso-das-tropas/colorir.webp?v=ac9e10ac"
   },
   {
-    "id": "sapolandia-002",
+    "id": "sapolandia-2-o-misterio-da-bruaca",
     "titulo": "O mistério da bruaca",
+    "ordem": 103,
     "edicao": 2,
     "temaHistorico": "Memória e acervo: os objetos do Museu do Tropeiro e como eles contam a história de Castro.",
-    "personagens": ["Cris", "Senhor Jonas", "Dunkenfield Jones"],
+    "personagens": [
+      "Cris",
+      "Senhor Jonas",
+      "Dunkenfield Jones"
+    ],
     "quadros": [
       {
         "ordem": 1,
-        "imagem": "./assets/sapolandia/ed02-misterio-da-bruaca/quadro-01.webp",
+        "imagem": "",
         "fala": "Dunkenfield Jones: Atenção, exploradores! Um baú de couro misterioso foi encontrado no museu!",
         "alt": "Dunkenfield Jones, um sapo explorador de chapéu de aventureiro marrom, colete cheio de bolsos e lupa na mão, aponta para uma caixa de couro antiga, rachada e com tiras de fivela. Cris observa por trás dele, nas pontas dos pés."
       },
       {
         "ordem": 2,
-        "imagem": "./assets/sapolandia/ed02-misterio-da-bruaca/quadro-02.webp",
+        "imagem": "",
         "fala": "Senhor Jonas: Não é um baú, Dunkenfield. É uma bruaca! Os tropeiros penduravam duas dessas na mula para carregar mantimentos.",
         "alt": "Senhor Jonas, um sapo de óculos redondos, camisa social e crachá do museu, segura um desenho que mostra uma mula com duas caixas de couro penduradas, uma de cada lado do corpo."
       },
       {
         "ordem": 3,
-        "imagem": "./assets/sapolandia/ed02-misterio-da-bruaca/quadro-03.webp",
+        "imagem": "",
         "fala": "Cris: E o que tinha dentro? Ouro? Tesouro?",
         "alt": "Cris, de olhos arregalados e brilhando, imagina em um balão de pensamento uma bruaca aberta cheia de moedas douradas e joias."
       },
       {
         "ordem": 4,
-        "imagem": "./assets/sapolandia/ed02-misterio-da-bruaca/quadro-04.webp",
+        "imagem": "",
         "fala": "Senhor Jonas: Tinha feijão, farinha e charque. Para eles, comida na estrada era o maior tesouro! E guardar esses objetos é guardar a nossa memória.",
         "alt": "A bruaca aberta mostra sacos de pano com feijão e farinha e pedaços de carne seca. Dunkenfield Jones anota tudo em um caderninho, e Cris ri com a mão na boca."
       }
     ],
-    "folhaColorir": "./assets/sapolandia/ed02-misterio-da-bruaca/colorir.webp"
+    "folhaColorir": "./assets/clubinho/sapolandia-2-o-misterio-da-bruaca/colorir.webp?v=b2589ce8"
   },
   {
-    "id": "sapolandia-003",
+    "id": "sapolandia-3-o-apito-da-estacao",
     "titulo": "O apito da estação",
+    "ordem": 104,
     "edicao": 3,
     "temaHistorico": "A antiga estação ferroviária de Castro e a chegada do trem, que mudou o transporte de pessoas e mercadorias na região.",
-    "personagens": ["Cris", "Seo Nenê", "Senhor Jonas", "Dito “Super”", "Dunkenfield Jones"],
+    "personagens": [
+      "Cris",
+      "Seo Nenê",
+      "Senhor Jonas",
+      "Dito “Super”",
+      "Dunkenfield Jones"
+    ],
     "quadros": [
       {
         "ordem": 1,
-        "imagem": "./assets/sapolandia/ed03-apito-da-estacao/quadro-01.webp",
+        "imagem": "",
         "fala": "Dito “Super”: Achei um apito velho perto da estação! Fiiiiu!",
         "alt": "Dito “Super”, com sua capa vermelha, sopra com força um apito de metal enferrujado, de bochechas estufadas. Atrás dele aparece um prédio antigo de estação de trem, com telhado de duas águas, plataforma e relógio na fachada."
       },
       {
         "ordem": 2,
-        "imagem": "./assets/sapolandia/ed03-apito-da-estacao/quadro-02.webp",
+        "imagem": "",
         "fala": "Seo Nenê: Esse apito me lembra os tempos em que o trem parava aqui, cheio de passageiros, cartas e mercadorias!",
         "alt": "Quadro em tons de sépia mostrando o passado: uma locomotiva a vapor soltando fumaça chega à plataforma lotada de sapos com malas, chapéus e cestas. Um sapo-carregador empurra um carrinho com sacos de café."
       },
       {
         "ordem": 3,
-        "imagem": "./assets/sapolandia/ed03-apito-da-estacao/quadro-03.webp",
+        "imagem": "",
         "fala": "Senhor Jonas: Antes do trem, tudo andava no lombo das mulas. Com os trilhos, a viagem que levava semanas passou a levar dias!",
         "alt": "Quadro dividido ao meio: à esquerda, uma mula carregada caminha devagar numa estrada de terra; à direita, um trem corre sobre os trilhos. Senhor Jonas, de óculos, aparece no centro apontando para os dois lados."
       },
       {
         "ordem": 4,
-        "imagem": "./assets/sapolandia/ed03-apito-da-estacao/quadro-04.webp",
+        "imagem": "",
         "fala": "Dunkenfield Jones: Então vamos guardar o apito no museu! Uma pista do passado não pode ficar perdida!",
         "alt": "Dunkenfield Jones, de chapéu de explorador, segura o apito com as duas mãos como se fosse um troféu, enquanto Cris bate palmas e Dito faz pose de herói."
       },
       {
         "ordem": 5,
-        "imagem": "./assets/sapolandia/ed03-apito-da-estacao/quadro-05.webp",
+        "imagem": "",
         "fala": "Cris: Castro tem história nos caminhos das tropas E nos trilhos do trem. Que cidade incrível!",
         "alt": "A turma completa de Sapolândia, Cris, Seo Nenê, Senhor Jonas, Dito “Super” e Dunkenfield Jones, posa sorridente na plataforma da estação ao pôr do sol, acenando para quem está lendo."
       }
     ],
-    "folhaColorir": "./assets/sapolandia/ed03-apito-da-estacao/colorir.webp"
+    "folhaColorir": "./assets/clubinho/sapolandia-3-o-apito-da-estacao/colorir.webp?v=b7723a60"
   }
 ]

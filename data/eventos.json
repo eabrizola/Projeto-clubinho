@@ -1,52 +1,32 @@
 [
   {
-    "id": "evento-001",
+    "id": "2026-12-05-exposicao-caminhos-das-tropas",
     "titulo": "Exposição Caminhos das Tropas",
     "dataInicio": "2026-12-05",
     "horaInicio": "10:00",
     "local": "Museu do Tropeiro – Centro Histórico, Castro (PR)",
     "descricao": "Abertura da mostra com peças do acervo do Museu do Tropeiro: selas, cangalhas, mapas e fotografias que contam como as tropas de mulas ligaram o Sul do Brasil à feira de Sorocaba, passando pelos Campos Gerais. Visita mediada às 10h e às 15h. Entrada gratuita.",
     "categoria": "Exposição",
-    "linkAgenda": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Exposi%C3%A7%C3%A3o%20Caminhos%20das%20Tropas&dates=20261205T100000/20261205T170000&ctz=America/Sao_Paulo&details=Mostra%20do%20acervo%20do%20Museu%20do%20Tropeiro%20sobre%20o%20Tropeirismo%20nos%20Campos%20Gerais.%20Entrada%20gratuita.&location=Museu%20do%20Tropeiro%2C%20Castro%20-%20PR"
+    "linkAgenda": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Exposi%C3%A7%C3%A3o%20Caminhos%20das%20Tropas&dates=20261205T100000/20261205T170000&ctz=America/Sao_Paulo&details=Abertura%20da%20mostra%20com%20pe%C3%A7as%20do%20acervo%20do%20Museu%20do%20Tropeiro%3A%20selas%2C%20cangalhas%2C%20mapas%20e%20fotografias%20que%20contam%20como%20as%20tropas%20de%20mulas%20ligaram%20o%20Sul%20do%20Brasil%20%C3%A0%20feira%20de%20Sorocaba%2C%20passando%20pelos%20Campos%20Gerais.%20Visita%20mediada%20%C3%A0s%2010h%20e%20%C3%A0s%2015h.%20Entrada%20gratuita.&location=Museu%20do%20Tropeiro%20%E2%80%93%20Centro%20Hist%C3%B3rico%2C%20Castro%20%28PR%29"
   },
   {
-    "id": "evento-002",
-    "titulo": "Oficina de xilogravura: memórias de Castro",
-    "dataInicio": "2026-12-09",
-    "horaInicio": "14:00",
-    "local": "Casa da Cultura Emília Erichsen – Castro (PR)",
-    "descricao": "Primeiro encontro da oficina de verão de xilogravura. Os participantes vão criar matrizes inspiradas nos casarões, nas tropas e no Rio Iapó. Para jovens a partir de 14 anos e adultos. Gratuita, com vagas limitadas e inscrição prévia na Casa da Cultura.",
-    "categoria": "Oficina",
-    "linkAgenda": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Oficina%20de%20xilogravura%3A%20mem%C3%B3rias%20de%20Castro&dates=20261209T140000/20261209T170000&ctz=America/Sao_Paulo&details=Oficina%20gratuita%20para%20jovens%20e%20adultos.%20Vagas%20limitadas%2C%20inscri%C3%A7%C3%A3o%20pr%C3%A9via.&location=Casa%20da%20Cultura%20Em%C3%ADlia%20Erichsen%2C%20Castro%20-%20PR"
-  },
-  {
-    "id": "evento-003",
-    "titulo": "Concerto de Natal: tributo a Bento Mossurunga",
-    "dataInicio": "2026-12-12",
-    "horaInicio": "20:00",
-    "local": "Teatro Bento Mossurunga – Castro (PR)",
-    "descricao": "Coral e orquestra de Castro apresentam repertório natalino e obras do maestro castrense Bento Mossurunga, autor da música do Hino do Paraná. Entrada gratuita, com distribuição de ingressos uma hora antes na bilheteria do teatro. Classificação livre.",
-    "categoria": "Música",
-    "linkAgenda": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Concerto%20de%20Natal%3A%20tributo%20a%20Bento%20Mossurunga&dates=20261212T200000/20261212T220000&ctz=America/Sao_Paulo&details=Coral%20e%20orquestra%20de%20Castro%20interpretam%20obras%20do%20maestro%20castrense.%20Entrada%20gratuita.&location=Teatro%20Bento%20Mossurunga%2C%20Castro%20-%20PR"
-  },
-  {
-    "id": "evento-004",
+    "id": "2026-12-19-contacao-de-historias-com-a-turma-de-sapolandia",
     "titulo": "Contação de histórias com a turma de Sapolândia",
     "dataInicio": "2026-12-19",
     "horaInicio": "15:00",
     "local": "Casa da Praça – Centro, Castro (PR)",
     "descricao": "Atividade do Clubinho da Cultura para crianças de 4 a 10 anos. Cris, Seo Nenê e a turma contam histórias da antiga estação ferroviária de Castro, seguidas de uma oficina de pintura com as folhas para colorir. Gratuita.",
     "categoria": "Infantil",
-    "linkAgenda": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Conta%C3%A7%C3%A3o%20de%20hist%C3%B3rias%20com%20a%20turma%20de%20Sapol%C3%A2ndia&dates=20261219T150000/20261219T163000&ctz=America/Sao_Paulo&details=Atividade%20infantil%20gratuita%20do%20Clubinho%20da%20Cultura.&location=Casa%20da%20Pra%C3%A7a%2C%20Castro%20-%20PR"
+    "linkAgenda": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Conta%C3%A7%C3%A3o%20de%20hist%C3%B3rias%20com%20a%20turma%20de%20Sapol%C3%A2ndia&dates=20261219T150000/20261219T163000&ctz=America/Sao_Paulo&details=Atividade%20do%20Clubinho%20da%20Cultura%20para%20crian%C3%A7as%20de%204%20a%2010%20anos.%20Cris%2C%20Seo%20Nen%C3%AA%20e%20a%20turma%20contam%20hist%C3%B3rias%20da%20antiga%20esta%C3%A7%C3%A3o%20ferrovi%C3%A1ria%20de%20Castro%2C%20seguidas%20de%20uma%20oficina%20de%20pintura%20com%20as%20folhas%20para%20colorir.%20Gratuita.&location=Casa%20da%20Pra%C3%A7a%20%E2%80%93%20Centro%2C%20Castro%20%28PR%29"
   },
   {
-    "id": "evento-005",
+    "id": "2027-01-16-sarau-literario-de-verao",
     "titulo": "Sarau Literário de Verão",
     "dataInicio": "2027-01-16",
     "horaInicio": "19:00",
     "local": "Casa da Praça – Centro, Castro (PR)",
     "descricao": "Noite de leituras, poesia e música com escritores e músicos de Castro e dos Campos Gerais. Microfone aberto para quem quiser declamar. Entrada gratuita.",
     "categoria": "Literatura",
-    "linkAgenda": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Sarau%20Liter%C3%A1rio%20de%20Ver%C3%A3o&dates=20270116T190000/20270116T210000&ctz=America/Sao_Paulo&details=Leituras%2C%20m%C3%BAsica%20e%20microfone%20aberto.%20Entrada%20gratuita.&location=Casa%20da%20Pra%C3%A7a%2C%20Castro%20-%20PR"
+    "linkAgenda": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Sarau%20Liter%C3%A1rio%20de%20Ver%C3%A3o&dates=20270116T190000/20270116T210000&ctz=America/Sao_Paulo&details=Noite%20de%20leituras%2C%20poesia%20e%20m%C3%BAsica%20com%20escritores%20e%20m%C3%BAsicos%20de%20Castro%20e%20dos%20Campos%20Gerais.%20Microfone%20aberto%20para%20quem%20quiser%20declamar.%20Entrada%20gratuita.&location=Casa%20da%20Pra%C3%A7a%20%E2%80%93%20Centro%2C%20Castro%20%28PR%29"
   }
 ]

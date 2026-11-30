@@ -1,0 +1,603 @@
+# -*- coding: utf-8 -*-
+"""
+Cultura Castro - Gerador de conteúdo do site
+=============================================
+
+Lê os arquivos simples da pasta  conteudo/  e gera tudo o que o site usa:
+
+    conteudo/jornalzinho/*.txt (+ foto)   ->  data/noticias.json   + assets/noticias/
+    conteudo/eventos/*.txt                ->  data/eventos.json
+    conteudo/galeria/<pasta do evento>/   ->  data/galeria.json    + assets/galeria/
+    conteudo/clubinho/<pasta da revista>/ ->  data/sapolandia.json + assets/clubinho/
+
+Não é preciso editar nada aqui: veja  conteudo/COMO USAR.txt.
+Rodar:  dois cliques em  "ATUALIZAR O SITE.bat"  (ou: python ferramentas/gerar_conteudo.py)
+
+Regras de segurança:
+  - se a pasta de uma seção não existir, o JSON daquela seção NÃO é alterado;
+  - um item com problema é pulado e explicado no relatório; os outros seguem;
+  - as pastas assets/noticias, assets/galeria e assets/clubinho são do gerador:
+    arquivos que não vêm mais de conteudo/ são apagados de lá.
+"""
+import datetime
+import hashlib
+import io
+import json
+import re
+import site
+import subprocess
+import sys
+import unicodedata
+import urllib.parse
+import warnings
+from pathlib import Path
+
+warnings.filterwarnings('ignore')
+
+RAIZ = Path(__file__).resolve().parent.parent
+CONTEUDO = RAIZ / 'conteudo'
+DATA = RAIZ / 'data'
+ASSETS = RAIZ / 'assets'
+
+EXT_IMAGEM = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp', '.tif', '.tiff'}
+LADO_FOTO = 1600        # fotos de notícia e galeria (px no lado maior)
+LADO_PAGINA = 1500      # páginas e quadros de revistinha
+LADO_COLORIR = 2400     # folha para colorir (boa para imprimir)
+FUSO = 'America/Sao_Paulo'
+
+# Pastas que o gerador controla (arquivos antigos que sobrarem são apagados)
+PASTAS_GERADAS = [ASSETS / 'noticias', ASSETS / 'galeria', ASSETS / 'clubinho']
+
+problemas = []          # itens pulados (precisam de correção)
+avisos = []             # funcionou, mas vale melhorar (ex.: foto sem descrição)
+arquivos_gerados = set()
+
+
+# ----------------------------------------------------------------------------
+# Ferramentas de imagem e PDF (instaladas sozinhas na primeira vez)
+# ----------------------------------------------------------------------------
+def garantir_dependencias():
+    try:
+        import pymupdf  # noqa: F401
+        from PIL import Image  # noqa: F401
+    except ImportError:
+        print('Instalando as ferramentas de imagem e PDF (só na primeira vez)...')
+        subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--user', '--quiet',
+                               '--disable-pip-version-check', 'pymupdf', 'pillow'])
+        site.addsitedir(site.getusersitepackages())
+
+
+garantir_dependencias()
+import pymupdf  # noqa: E402
+from PIL import Image, ImageOps  # noqa: E402
+
+
+# ----------------------------------------------------------------------------
+# Utilitários
+# ----------------------------------------------------------------------------
+def sem_acentos(texto):
+    return ''.join(c for c in unicodedata.normalize('NFD', texto) if unicodedata.category(c) != 'Mn')
+
+
+def slug(texto):
+    """'Visita ao Museu!' -> 'visita-ao-museu' (nomes de arquivo seguros para a web)."""
+    texto = sem_acentos(str(texto)).lower()
+    return re.sub(r'[^a-z0-9]+', '-', texto).strip('-') or 'item'
+
+
+def chave(texto):
+    """Nome de campo normalizado: 'Descrição da imagem' -> 'descricao da imagem'."""
+    return re.sub(r'\s+', ' ', sem_acentos(texto).strip().lower())
+
+
+def ler_texto(caminho):
+    """Lê .txt salvo no Bloco de Notas (UTF-8, com ou sem BOM, ou ANSI)."""
+    dados = caminho.read_bytes()
+    for codificacao in ('utf-8-sig', 'cp1252', 'latin-1'):
+        try:
+            texto = dados.decode(codificacao)
+            break
+        except UnicodeDecodeError:
+            continue
+    return texto.replace('\r\n', '\n').replace('\r', '\n')
+
+
+def ignorado(caminho):
+    """Arquivos de instrução/modelo começam com '_' ou se chamam LEIA-ME / COMO USAR."""
+    nome = caminho.name.lower()
+    return nome.startswith(('_', '.', '~')) or nome.startswith(('leia-me', 'leiame', 'como usar', 'relatorio'))
+
+
+def separar_cabecalho(texto):
+    """
+    Cabeçalho = linhas 'Campo: valor' no topo, até a primeira linha em branco.
+    O resto é o corpo do texto.
+    """
+    linhas = texto.split('\n')
+    campos, i = {}, 0
+    while i < len(linhas) and not linhas[i].strip():
+        i += 1
+    while i < len(linhas) and linhas[i].strip():
+        m = re.match(r'^\s*([^:]{1,40}):\s*(.*)$', linhas[i])
+        if not m:
+            break
+        campos[chave(m.group(1))] = m.group(2).strip()
+        i += 1
+    return campos, '\n'.join(linhas[i:]).strip()
+
+
+def paragrafos(corpo):
+    """Parágrafos separados por linha em branco; quebras simples viram espaço."""
+    return [' '.join(l.strip() for l in p.split('\n') if l.strip())
+            for p in re.split(r'\n\s*\n', corpo) if p.strip()]
+
+
+CHAVES_BLOCO = {'legenda', 'descricao', 'descricao da imagem', 'credito', 'texto', 'fala', 'evento', 'data'}
+
+
+def ler_blocos(caminho):
+    """
+    Blocos no formato:
+        [nome]
+        Legenda: ...
+        Descrição: ...
+        Texto:
+        Seo Jonas: fala...
+    Tudo depois de 'Texto:' (até o próximo [bloco]) pertence ao texto.
+    """
+    if not caminho.exists():
+        return []
+    blocos, atual, multilinha, ultima = [], None, None, None
+    for linha in ler_texto(caminho).split('\n'):
+        m = re.match(r'^\s*\[(.+?)\]\s*$', linha)
+        if m:
+            atual = {'_nome': m.group(1).strip()}
+            blocos.append(atual)
+            multilinha = ultima = None
+            continue
+        if atual is None:
+            continue
+        if multilinha:
+            atual[multilinha] += '\n' + linha
+            continue
+        m = re.match(r'^\s*([^:]{1,30}):\s*(.*)$', linha)
+        if m and chave(m.group(1)) in CHAVES_BLOCO:
+            k = chave(m.group(1))
+            k = {'fala': 'texto', 'descricao da imagem': 'descricao'}.get(k, k)
+            atual[k] = m.group(2).strip()
+            ultima = k
+            if k == 'texto':
+                multilinha = k
+        elif linha.strip() and ultima:
+            atual[ultima] += ' ' + linha.strip()      # continuação de uma descrição longa
+    for b in blocos:
+        for k, v in list(b.items()):
+            if k == 'texto':
+                b[k] = '\n'.join(l.strip() for l in v.split('\n') if l.strip())
+            elif isinstance(v, str):
+                b[k] = v.strip()
+    return blocos
+
+
+def ler_data(valor):
+    valor = (valor or '').strip()
+    for formato in ('%d/%m/%Y', '%d/%m/%y', '%Y-%m-%d', '%d-%m-%Y', '%d.%m.%Y'):
+        try:
+            return datetime.datetime.strptime(valor, formato).date()
+        except ValueError:
+            pass
+    return None
+
+
+def ler_hora(valor):
+    """'10:00', '10h', '10h30', '9' -> (10, 0)."""
+    m = re.match(r'^\s*(\d{1,2})\s*(?:[:hH]\s*(\d{2})?)?\s*$', valor or '')
+    if not m:
+        return None
+    h, mi = int(m.group(1)), int(m.group(2) or 0)
+    return (h, mi) if h < 24 and mi < 60 else None
+
+
+def sim(valor):
+    return chave(valor or '') in ('sim', 's', 'yes', 'x', 'verdadeiro')
+
+
+def endereco(arquivo):
+    """Caminho relativo para o site + ?v=impressão digital (atualiza o cache do celular)."""
+    impressao = hashlib.md5(arquivo.read_bytes()).hexdigest()[:8]
+    return './' + arquivo.relative_to(RAIZ).as_posix() + '?v=' + impressao
+
+
+def atualizado(destino, *origens):
+    return destino.exists() and all(destino.stat().st_mtime >= o.stat().st_mtime for o in origens)
+
+
+def converter_imagem(origem, destino, lado_max, qualidade=82):
+    """Converte qualquer imagem para .webp leve (gira pelo EXIF e reduz o tamanho)."""
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    if not atualizado(destino, origem):
+        with Image.open(origem) as img:
+            img = ImageOps.exif_transpose(img)
+            img = img.convert('RGBA' if img.mode in ('RGBA', 'LA', 'P') else 'RGB')
+            img.thumbnail((lado_max, lado_max))
+            img.save(destino, 'WEBP', quality=qualidade, method=6)
+    arquivos_gerados.add(destino.resolve())
+    return endereco(destino)
+
+
+def achar_imagem(pasta, nome_base):
+    for arquivo in pasta.iterdir():
+        if arquivo.is_file() and arquivo.suffix.lower() in EXT_IMAGEM and arquivo.stem.lower() == nome_base.lower():
+            return arquivo
+    return None
+
+
+def tamanho_legivel(caminho):
+    mb = caminho.stat().st_size / 1e6
+    return (f'{mb:.1f} MB' if mb >= 1 else f'{caminho.stat().st_size / 1e3:.0f} KB').replace('.', ',')
+
+
+def gravar_json(nome, dados):
+    """Só regrava se mudou (evita mudanças vazias no Git)."""
+    caminho = DATA / nome
+    novo = json.dumps(dados, ensure_ascii=False, indent=2) + '\n'
+    if caminho.exists() and caminho.read_text(encoding='utf-8') == novo:
+        return False
+    caminho.write_text(novo, encoding='utf-8')
+    return True
+
+
+# ----------------------------------------------------------------------------
+# Jornalzinho
+# ----------------------------------------------------------------------------
+def gerar_noticias():
+    pasta = CONTEUDO / 'jornalzinho'
+    itens = []
+    for txt in sorted(pasta.glob('*.txt')):
+        if ignorado(txt):
+            continue
+        campos, corpo = separar_cabecalho(ler_texto(txt))
+        titulo, data = campos.get('titulo'), ler_data(campos.get('data'))
+        if not titulo:
+            problemas.append(f'Jornalzinho › {txt.name}: falta a linha "Título:".')
+            continue
+        if not data:
+            problemas.append(f'Jornalzinho › {txt.name}: data inválida ("{campos.get("data", "")}"). Use 27/11/2026.')
+            continue
+        partes = paragrafos(corpo)
+        resumo = campos.get('resumo') or (partes[0][:220] if partes else '')
+        item = {
+            'id': slug(txt.stem),
+            'titulo': titulo,
+            'data': data.isoformat(),
+            'categoria': campos.get('categoria', ''),
+            'resumo': resumo,
+            'conteudo': '\n\n'.join(partes) or resumo,
+        }
+        foto = achar_imagem(pasta, txt.stem)
+        if foto:
+            item['imagem'] = converter_imagem(foto, ASSETS / 'noticias' / (slug(txt.stem) + '.webp'), LADO_FOTO)
+            item['alt'] = campos.get('descricao da imagem') or campos.get('descricao') or ''
+            if not item['alt']:
+                avisos.append(f'Jornalzinho › {txt.name}: a foto não tem "Descrição da imagem:" (importante para quem usa leitor de tela).')
+        itens.append(item)
+    itens.sort(key=lambda n: n['data'], reverse=True)
+    return itens
+
+
+# ----------------------------------------------------------------------------
+# Eventos
+# ----------------------------------------------------------------------------
+def link_google_agenda(titulo, inicio, fim, descricao, local):
+    parametros = {
+        'action': 'TEMPLATE',
+        'text': titulo,
+        'dates': inicio.strftime('%Y%m%dT%H%M%S') + '/' + fim.strftime('%Y%m%dT%H%M%S'),
+        'ctz': FUSO,
+        'details': descricao[:400],
+        'location': local,
+    }
+    return 'https://calendar.google.com/calendar/render?' + urllib.parse.urlencode(parametros, quote_via=urllib.parse.quote, safe='/')
+
+
+def gerar_eventos():
+    pasta = CONTEUDO / 'eventos'
+    itens = []
+    for txt in sorted(pasta.glob('*.txt')):
+        if ignorado(txt):
+            continue
+        campos, corpo = separar_cabecalho(ler_texto(txt))
+        titulo, data = campos.get('titulo'), ler_data(campos.get('data'))
+        hora = ler_hora(campos.get('hora') or campos.get('horario') or campos.get('inicio'))
+        local = campos.get('local', '')
+        if not titulo or not data or not hora:
+            faltando = [n for n, v in (('Título', titulo), ('Data', data), ('Hora', hora)) if not v]
+            problemas.append(f'Eventos › {txt.name}: confira {", ".join(faltando)} (ex.: "Data: 05/12/2026" e "Hora: 19:30").')
+            continue
+        inicio = datetime.datetime.combine(data, datetime.time(*hora))
+        termino = ler_hora(campos.get('termino') or campos.get('fim'))
+        fim = datetime.datetime.combine(data, datetime.time(*termino)) if termino else inicio + datetime.timedelta(hours=2)
+        if fim <= inicio:
+            fim = inicio + datetime.timedelta(hours=2)
+        descricao = ' '.join(paragrafos(corpo))
+        item = {
+            'id': slug(txt.stem),
+            'titulo': titulo,
+            'dataInicio': data.isoformat(),
+            'horaInicio': f'{hora[0]:02d}:{hora[1]:02d}',
+            'local': local,
+            'descricao': descricao,
+            'categoria': campos.get('categoria', ''),
+            'linkAgenda': link_google_agenda(titulo, inicio, fim, descricao, local),
+        }
+        if campos.get('gratuito'):
+            item['gratuito'] = sim(campos['gratuito'])
+        if campos.get('classificacao'):
+            item['classificacao'] = campos['classificacao']
+        if not local:
+            avisos.append(f'Eventos › {txt.name}: sem "Local:".')
+        itens.append(item)
+    itens.sort(key=lambda e: (e['dataInicio'], e['horaInicio']))
+    return itens
+
+
+# ----------------------------------------------------------------------------
+# Galeria
+# ----------------------------------------------------------------------------
+def gerar_galeria():
+    raiz = CONTEUDO / 'galeria'
+    itens = []
+    for pasta in sorted(p for p in raiz.iterdir() if p.is_dir() and not ignorado(p)):
+        # Nome da pasta: "2026-10-15 Nome do evento" ou "15-10-2026 Nome do evento"
+        m = re.match(r'^(\d{4}-\d{2}-\d{2}|\d{2}[-.]\d{2}[-.]\d{4})\s*[-–]?\s*(.+)$', pasta.name)
+        data = ler_data(m.group(1).replace('.', '-')) if m else None
+        evento = (m.group(2) if m else pasta.name).strip()
+        blocos = {Path(b['_nome']).stem.lower(): b for b in ler_blocos(pasta / 'legendas.txt')}
+        if not data:
+            datas = [ler_data(b.get('data')) for b in blocos.values() if b.get('data')]
+            data = next((d for d in datas if d), None)
+        if not data:
+            problemas.append(f'Galeria › pasta "{pasta.name}": comece o nome da pasta com a data, ex.: "2026-10-15 {evento}".')
+            continue
+
+        fotos = sorted(f for f in pasta.iterdir() if f.is_file() and f.suffix.lower() in EXT_IMAGEM and not ignorado(f))
+        nomes = [f.stem.lower() for f in fotos]
+        # Fotos descritas no legendas.txt mas ainda não colocadas na pasta também entram
+        # (o site mostra "foto não disponível" até o arquivo chegar)
+        ordem = nomes + [n for n in blocos if n not in nomes]
+        for nome in ordem:
+            foto = next((f for f in fotos if f.stem.lower() == nome), None)
+            bloco = blocos.get(nome, {})
+            item = {
+                'id': slug(pasta.name) + '-' + slug(nome),
+                'evento': bloco.get('evento') or evento,
+                'data': data.isoformat(),
+                'legenda': bloco.get('legenda', ''),
+                'imagem': converter_imagem(foto, ASSETS / 'galeria' / slug(pasta.name) / (slug(nome) + '.webp'), LADO_FOTO) if foto else '',
+                'alt': bloco.get('descricao', ''),
+            }
+            if bloco.get('credito'):
+                item['credito'] = bloco['credito']
+            if not foto:
+                avisos.append(f'Galeria › "{pasta.name}": a foto "{bloco.get("_nome", nome)}" está no legendas.txt mas o arquivo não está na pasta.')
+            if not item['alt']:
+                avisos.append(f'Galeria › "{pasta.name}" › {nome}: sem "Descrição:" (o site usa a legenda no lugar).')
+            itens.append(item)
+    itens.sort(key=lambda f: f['data'], reverse=True)
+    return itens
+
+
+# ----------------------------------------------------------------------------
+# Clubinho (revistinhas em PDF ou imagens, e tirinhas)
+# ----------------------------------------------------------------------------
+def numero_do_bloco(nome):
+    m = re.search(r'\d+', nome)
+    return int(m.group()) if m else None
+
+
+def rascunho_textos_pdf(documento, destino, unidade):
+    """Cria um textos.txt inicial com o texto extraído do PDF, para a pessoa revisar."""
+    linhas = ['# Revise este arquivo: descreva cada página e confira o texto dos balões.',
+              '# Depois de "Texto:", escreva uma fala por linha, ex.: "Seo Jonas: Olá!"', '']
+    for i, pagina in enumerate(documento, start=1):
+        texto = [b[4].replace('\n', ' ').strip() for b in pagina.get_text('blocks', sort=True) if b[4].strip()]
+        texto = [t for t in texto if len(t) > 2 and not t.isdigit()]
+        linhas += [f'[{unidade} {i}]', 'Descrição: ', 'Texto:'] + texto + ['']
+    destino.write_text('\n'.join(linhas), encoding='utf-8')
+
+
+def gerar_clubinho():
+    raiz = CONTEUDO / 'clubinho'
+    historias = []
+    pastas = sorted(p for p in raiz.iterdir() if p.is_dir() and not ignorado(p))
+    for posicao, pasta in enumerate(pastas, start=1):
+        info, _ = separar_cabecalho(ler_texto(pasta / 'info.txt')) if (pasta / 'info.txt').exists() else ({}, '')
+        nome_limpo = re.sub(r'^\d+\s*[-.]?\s*', '', pasta.name).strip()
+        identificador = slug(nome_limpo)
+        destino = ASSETS / 'clubinho' / identificador
+        titulo = info.get('titulo') or nome_limpo
+
+        pdfs = sorted(f for f in pasta.glob('*.pdf') if not ignorado(f))
+        imagens = sorted(f for f in pasta.iterdir() if f.is_file() and f.suffix.lower() in EXT_IMAGEM
+                         and not ignorado(f) and f.stem.lower() not in ('colorir', 'capa'))
+        formato_info = chave(info.get('formato', ''))
+        formato = 'pagina' if (pdfs or formato_info in ('revista', 'pagina', 'paginas')
+                               or (imagens and all(f.stem.lower().startswith('pagina') for f in imagens))) else 'quadro'
+        unidade = 'Página' if formato == 'pagina' else 'Quadro'
+        prefixo = 'pagina' if formato == 'pagina' else 'quadro'
+
+        enderecos, pdf_download = [], None
+        if pdfs:
+            pdf = pdfs[0]
+            documento = pymupdf.open(pdf)
+            for i, pagina in enumerate(documento, start=1):
+                saida = destino / f'{prefixo}-{i:02d}.webp'
+                destino.mkdir(parents=True, exist_ok=True)
+                if not atualizado(saida, pdf):
+                    escala = LADO_PAGINA / max(pagina.rect.width, pagina.rect.height)
+                    pix = pagina.get_pixmap(matrix=pymupdf.Matrix(escala, escala), alpha=False)
+                    Image.open(io.BytesIO(pix.tobytes('png'))).convert('RGB').save(saida, 'WEBP', quality=80, method=6)
+                arquivos_gerados.add(saida.resolve())
+                enderecos.append(endereco(saida))
+            # Versão leve em PDF para baixar (padrão: sim)
+            if chave(info.get('pdf para baixar', 'sim')) not in ('nao', 'n', 'no'):
+                leve = destino / (identificador + '.pdf')
+                if not atualizado(leve, pdf):
+                    novo = pymupdf.open()
+                    for i, pagina in enumerate(documento, start=1):
+                        buffer = io.BytesIO()
+                        Image.open(destino / f'{prefixo}-{i:02d}.webp').convert('RGB').save(buffer, 'JPEG', quality=82, optimize=True)
+                        folha = novo.new_page(width=pagina.rect.width, height=pagina.rect.height)
+                        folha.insert_image(folha.rect, stream=buffer.getvalue())
+                    novo.set_metadata({'title': titulo, 'author': info.get('autor', ''), 'subject': 'Secretaria Municipal de Cultura de Castro (PR)'})
+                    novo.save(leve, garbage=4, deflate=True)
+                arquivos_gerados.add(leve.resolve())
+                pdf_download = leve
+            if not (pasta / 'textos.txt').exists():
+                rascunho_textos_pdf(documento, pasta / 'textos.txt', unidade)
+                avisos.append(f'Clubinho › "{pasta.name}": criei um textos.txt com o texto tirado do PDF. Revise as descrições e as falas e rode de novo.')
+        else:
+            for i, imagem in enumerate(imagens, start=1):
+                enderecos.append(converter_imagem(imagem, destino / f'{prefixo}-{i:02d}.webp', LADO_PAGINA))
+
+        blocos = {numero_do_bloco(b['_nome']): b for b in ler_blocos(pasta / 'textos.txt') if numero_do_bloco(b['_nome'])}
+        total = max([len(enderecos)] + list(blocos))
+        if not total:
+            problemas.append(f'Clubinho › "{pasta.name}": não achei PDF, imagens nem textos.txt.')
+            continue
+
+        quadros, sem_descricao = [], 0
+        for i in range(1, total + 1):
+            bloco = blocos.get(i, {})
+            descricao = bloco.get('descricao', '')
+            sem_descricao += 0 if descricao else 1
+            quadros.append({
+                'ordem': i,
+                'imagem': enderecos[i - 1] if i <= len(enderecos) else '',
+                'fala': bloco.get('texto', ''),
+                'alt': descricao or f'{unidade} {i} de {titulo}.',
+            })
+        if sem_descricao:
+            avisos.append(f'Clubinho › "{pasta.name}": {sem_descricao} {unidade.lower()}(s) sem "Descrição:" no textos.txt.')
+
+        historia = {'id': identificador, 'titulo': titulo}
+        # Ordem na lista: "Ordem:" do info.txt; se não houver, a ordem das pastas
+        # (o número no começo do nome da pasta). 100+ deixa o "Ordem:" sempre na frente.
+        ordem_info = info.get('ordem', '').strip()
+        historia['ordem'] = int(ordem_info) if ordem_info.isdigit() else 100 + posicao
+        if info.get('serie'):
+            historia['serie'] = info['serie']
+        edicao = info.get('edicao', '').strip()
+        historia['edicao'] = int(edicao) if edicao.isdigit() else (edicao or 1)
+        if formato == 'pagina':
+            historia['formato'] = 'pagina'
+        if info.get('tema'):
+            historia['temaHistorico'] = info['tema']
+        personagens = [p.strip() for p in re.split(r',|\s+e\s+', info.get('personagens', '')) if p.strip()]
+        if personagens:
+            historia['personagens'] = personagens
+        if info.get('creditos'):
+            historia['creditos'] = info['creditos']
+        if pdf_download:
+            historia['pdf'] = endereco(pdf_download)
+            historia['pdfTamanho'] = tamanho_legivel(pdf_download)
+        historia['quadros'] = quadros
+        colorir = achar_imagem(pasta, 'colorir')
+        if colorir:
+            historia['folhaColorir'] = converter_imagem(colorir, destino / 'colorir.webp', LADO_COLORIR, qualidade=88)
+        historias.append(historia)
+    return historias
+
+
+# ----------------------------------------------------------------------------
+# Limpeza e execução
+# ----------------------------------------------------------------------------
+def tentar(acao, caminho, tentativas=5):
+    """
+    O OneDrive às vezes "segura" um arquivo/pasta por alguns instantes enquanto
+    sincroniza. Tentamos de novo algumas vezes antes de desistir (sem travar o resto).
+    """
+    import time
+    for vez in range(tentativas):
+        try:
+            acao(caminho)
+            return True
+        except FileNotFoundError:
+            return True
+        except OSError:
+            time.sleep(0.4 * (vez + 1))
+    return False
+
+
+def limpar_sobras():
+    apagados, presos = 0, []
+    for pasta in PASTAS_GERADAS:
+        if not pasta.exists():
+            continue
+        for arquivo in sorted(pasta.rglob('*'), key=lambda p: len(p.parts), reverse=True):
+            if arquivo.is_file() and arquivo.resolve() not in arquivos_gerados:
+                if tentar(Path.unlink, arquivo):
+                    apagados += 1
+                else:
+                    presos.append(arquivo)
+            elif arquivo.is_dir() and not any(arquivo.iterdir()):
+                # Pasta vazia presa pelo OneDrive não importa: o Git ignora pastas vazias
+                tentar(Path.rmdir, arquivo, tentativas=2)
+    for caminho in presos:
+        avisos.append(f'Limpeza: não consegui apagar "{caminho.relative_to(RAIZ)}" agora (o OneDrive pode estar sincronizando). Rode de novo daqui a pouco.')
+    return apagados
+
+
+def main():
+    if not CONTEUDO.exists():
+        print('Não encontrei a pasta "conteudo". Nada foi alterado.')
+        return 1
+    secoes = [
+        ('Jornalzinho', 'jornalzinho', 'noticias.json', gerar_noticias, 'notícia(s)'),
+        ('Eventos', 'eventos', 'eventos.json', gerar_eventos, 'evento(s)'),
+        ('Galeria', 'galeria', 'galeria.json', gerar_galeria, 'foto(s)'),
+        ('Clubinho', 'clubinho', 'sapolandia.json', gerar_clubinho, 'revista(s)/tirinha(s)'),
+    ]
+    print()
+    resumo_ok = True
+    for nome, pasta, arquivo_json, funcao, rotulo in secoes:
+        if not (CONTEUDO / pasta).exists():
+            print(f'  -  {nome:12s} pasta conteudo/{pasta} não existe (seção não alterada)')
+            # Mantém os arquivos já publicados desta seção
+            for gerada in PASTAS_GERADAS:
+                if gerada.name in ({'jornalzinho': 'noticias', 'galeria': 'galeria', 'clubinho': 'clubinho'}.get(pasta, ''),):
+                    arquivos_gerados.update(p.resolve() for p in gerada.rglob('*') if p.is_file())
+            continue
+        try:
+            itens = funcao()
+        except Exception as erro:  # um erro inesperado não derruba as outras seções
+            resumo_ok = False
+            problemas.append(f'{nome}: erro inesperado: {erro}. Nada desta seção foi alterado.')
+            gerada = {'jornalzinho': 'noticias', 'galeria': 'galeria', 'clubinho': 'clubinho'}.get(pasta)
+            if gerada:
+                arquivos_gerados.update(p.resolve() for p in (ASSETS / gerada).rglob('*') if p.is_file())
+            print(f'  X  {nome:12s} ERRO (seção não alterada)')
+            continue
+        mudou = gravar_json(arquivo_json, itens)
+        print(f'  OK {nome:12s} {len(itens):3d} {rotulo}' + ('   (atualizado)' if mudou else '   (sem mudanças)'))
+
+    apagados = limpar_sobras()
+    if apagados:
+        print(f'\n  Limpeza: {apagados} arquivo(s) antigo(s) removido(s) de assets/.')
+
+    if problemas:
+        print('\n  PRECISA CORRIGIR (estes itens ficaram de fora):')
+        for p in problemas:
+            print('   !', p)
+    if avisos:
+        print('\n  AVISOS (funcionou, mas vale melhorar):')
+        for a in avisos:
+            print('   ·', a)
+    if not problemas and not avisos:
+        print('\n  Tudo certo, sem avisos.')
+    print()
+    return 0 if resumo_ok else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())
