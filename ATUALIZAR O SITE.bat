@@ -55,6 +55,8 @@ if errorlevel 2 (
 )
 
 "%GIT%" commit -q -m "Atualiza conteudo do site (%date% %time:~0,5%)"
+rem Traz mudancas feitas direto no GitHub (ex.: configuracoes) antes de enviar
+"%GIT%" pull -q --rebase
 "%GIT%" push
 if errorlevel 1 (
   echo.
@@ -63,7 +65,7 @@ if errorlevel 1 (
 )
 echo.
 echo  Publicado! Em 1 ou 2 minutos o site mostra as novidades:
-echo  https://eabrizola.github.io/Projeto-clubinho/
+echo  https://turminhadacultura.com.br/
 
 :fim
 echo.

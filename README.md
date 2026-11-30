@@ -3,7 +3,8 @@
 Aplicativo web (PWA) com **Jornalzinho**, **Eventos**, **Galeria** e o **Clubinho de Sapolândia**.
 Feito só com HTML5, CSS3, JavaScript puro e JSON: não há framework, `npm` nem etapa de build.
 
-- **Site publicado:** <https://eabrizola.github.io/Projeto-clubinho/>
+- **Site publicado:** <https://turminhadacultura.com.br/>
+  (o endereço antigo, `eabrizola.github.io/Projeto-clubinho`, redireciona para o domínio)
 - **Repositório:** <https://github.com/eabrizola/Projeto-clubinho>
 
 No celular, abra o site e use **"Adicionar à tela inicial"** (ou **"Instalar app"**) para usar como aplicativo.
@@ -79,8 +80,24 @@ Na primeira vez, o Git pede para entrar na conta do GitHub (uma janela do navega
 2. Em **Build and deployment** → **Source**, escolha **Deploy from a branch**.
 3. Em **Branch**, selecione **main** e a pasta **/ (root)**. Clique em **Save**.
 4. Aguarde de 1 a 3 minutos e recarregue a página. O endereço aparece no topo,
-   no formato `https://USUARIO.github.io/REPOSITORIO/`. Neste projeto, é
-   **https://eabrizola.github.io/Projeto-clubinho/**.
+   no formato `https://USUARIO.github.io/REPOSITORIO/`.
+
+### 4. Domínio próprio (turminhadacultura.com.br)
+
+O domínio está registrado no **Registro.br**, com estas entradas de DNS:
+
+| Tipo | Nome | Valor |
+|---|---|---|
+| A | *(vazio)* | `185.199.108.153` |
+| A | *(vazio)* | `185.199.109.153` |
+| A | *(vazio)* | `185.199.110.153` |
+| A | *(vazio)* | `185.199.111.153` |
+| CNAME | `www` | `eabrizola.github.io` |
+
+O arquivo **`CNAME`**, na raiz do projeto, diz ao GitHub Pages qual é o domínio.
+**Não apague esse arquivo**: sem ele, o site volta para o endereço do github.io.
+Em **Settings → Pages**, deixe marcado **Enforce HTTPS** (obrigatório para o app
+funcionar offline e ser instalado no celular).
 
 O GitHub Pages já usa HTTPS, que é obrigatório para o Service Worker e para instalar o app no celular.
 
