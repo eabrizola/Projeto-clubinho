@@ -20,6 +20,7 @@ css/style.css         estilos
 js/app.js             abas, carregamento dos dados, ajuste de fonte
 js/galeria.js         galeria com filtro e visualização ampliada
 js/leitor-sapolandia.js  leitor de tirinhas do Clubinho
+js/passatempos.js     jogos da Sapolândia (caça-palavras, cruzadas, sudoku, 7 erros)
 data/*.json           conteúdo editável (notícias, eventos, galeria, Sapolândia)
 assets/               fotos e ilustrações (.webp) citadas nos JSON
 icons/, img/          ícones do app e imagem reserva
@@ -107,7 +108,8 @@ O GitHub Pages já usa HTTPS, que é obrigatório para o Service Worker e para i
    - `conteudo/jornalzinho/`: um `.txt` por notícia (+ foto com o mesmo nome);
    - `conteudo/eventos/`: um `.txt` por evento;
    - `conteudo/galeria/`: uma pasta por evento (`2026-12-12 Nome do evento`) com as fotos;
-   - `conteudo/clubinho/`: uma pasta por revista/tirinha, com o PDF ou as imagens.
+   - `conteudo/clubinho/`: uma pasta por revista/tirinha, com o PDF ou as imagens
+     (e, se quiser, um `passatempos.txt` com os jogos daquela história).
 
    O passo a passo, com exemplos, está em **`conteudo/COMO USAR.txt`**. Cada pasta tem um
    arquivo `_MODELO` para copiar.

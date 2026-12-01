@@ -16,7 +16,7 @@
  * usuários recebam os arquivos novos (o cache antigo é apagado na ativação).
  */
 
-const VERSAO = 'v18';
+const VERSAO = 'v19';
 
 // Endereços absolutos calculados a partir do escopo do Service Worker
 // (ex.: "https://usuario.github.io/repositorio/"). Nada depende da raiz do domínio.
@@ -35,6 +35,7 @@ const ARQUIVOS_ESTATICOS = [
   './css/style.css',
   './js/galeria.js',
   './js/pdf-folha.js',
+  './js/passatempos.js',
   './js/leitor-sapolandia.js',
   './js/app.js',
   './icons/icon-192.png',
@@ -44,6 +45,7 @@ const ARQUIVOS_ESTATICOS = [
   './img/turma/capivara.webp',
   './img/turma/capivara-boia.webp',
   './img/turma/capitao.webp',
+  './img/turma/chico.webp',
   './img/turma/seo-nene.webp',
   './img/turma/turminha-logo.webp',
   './fonts/bebas-neue.woff2',

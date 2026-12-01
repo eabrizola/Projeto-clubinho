@@ -1831,6 +1831,490 @@ html.modal-aberto {
   color: var(--cor-texto-secundario);
 }
 
+/* ---------- Passatempos (js/passatempos.js) ---------- */
+.passatempos .jogo {
+  margin: 1.5rem 0 0;
+  padding: 1rem;
+  border: 2px solid var(--cor-linha);
+  border-radius: var(--raio);
+  background: #FFFDF7;
+  text-align: left;
+}
+
+.jogo__titulo {
+  margin: 0 0 0.25rem;
+  font-family: var(--fonte-titulo);
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--marinho);
+}
+
+.jogo__instrucao {
+  margin: 0 0 1rem;
+  color: var(--cor-texto-secundario);
+}
+
+.jogo__rotulo {
+  margin: 0 0 0.375rem;
+  font-weight: 700;
+  color: var(--magenta);
+}
+
+.jogo__status {
+  min-height: 1.5em;
+  margin: 0.75rem 0;
+  font-weight: 600;
+}
+
+.jogo--vitoria {
+  border-color: #2E7D32 !important;
+  background: #F1F8E9 !important;
+}
+
+.jogo--vitoria .jogo__status {
+  color: #1B5E20;
+}
+
+.jogo--vitoria .jogo__status::before {
+  content: "\1F389  ";
+}
+
+.jogo__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+/* Caça-palavras */
+.caca {
+  display: grid;
+  gap: 1rem;
+}
+
+.caca__grade {
+  display: grid;
+  grid-template-columns: repeat(var(--colunas), 1fr);
+  width: 100%;
+  max-width: calc(var(--colunas) * 2.75rem);
+  border: 2px solid var(--marinho);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #FFFFFF;
+  touch-action: none;            /* arrastar o dedo seleciona, sem rolar a página */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.caca__celula {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--cor-linha);
+  border-bottom: 1px solid var(--cor-linha);
+  background: transparent;
+  color: var(--cor-texto);
+  font: inherit;
+  font-weight: 700;
+  font-size: clamp(0.8rem, 3.6vw, 1.15rem);
+  cursor: pointer;
+}
+
+.caca__celula--achada {
+  background: var(--cor-achada, #FFD54F);
+}
+
+.caca__celula--selecao,
+.caca__celula--inicio {
+  background: var(--marinho);
+  color: #FFFFFF;
+}
+
+.caca__celula--resposta {
+  outline: 3px solid var(--vermelho);
+  outline-offset: -3px;
+}
+
+.caca__celula:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: -3px;
+}
+
+.caca__lista ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.caca__palavra {
+  padding: 0.25rem 0.75rem;
+  border: 1.5px solid var(--cor-borda);
+  border-radius: 999px;
+  background: #FFFFFF;
+  font-weight: 600;
+}
+
+.caca__palavra--achada {
+  border-color: #2E7D32;
+  background: #E8F5E9;
+  color: #1B5E20;
+  text-decoration: line-through;
+}
+
+.caca__palavra--achada::before {
+  content: "\2713  ";
+}
+
+/* Palavras cruzadas */
+.cruz {
+  display: grid;
+  gap: 1rem;
+}
+
+.cruz__dica-atual {
+  min-height: 3em;
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--creme);
+  color: var(--cor-texto);
+  font-weight: 600;
+}
+
+.cruz__grade {
+  display: grid;
+  grid-template-columns: repeat(var(--colunas), 1fr);
+  width: 100%;
+  max-width: calc(var(--colunas) * 2.75rem);
+}
+
+.cruz__vazio {
+  aspect-ratio: 1;
+}
+
+.cruz__casa {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  margin: 0 -1px -1px 0;          /* bordas encostadas, sem linha dupla */
+  border: 2px solid var(--cor-texto);
+  background: #FFFFFF;
+}
+
+.cruz__casa--ativa {
+  background: #FFF3C4;
+}
+
+.cruz__casa--errada {
+  background: #FFEBEE;
+  border-color: var(--cor-erro);
+}
+
+.cruz__casa--revelada .cruz__letra {
+  color: var(--magenta);
+}
+
+.cruz__numero {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.cruz__letra {
+  width: 100%;
+  height: 100%;
+  padding: 0.35em 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cor-texto);
+  font: inherit;
+  font-weight: 700;
+  font-size: max(16px, 1rem);     /* 16px evita o zoom automático do iPhone */
+  text-align: center;
+  text-transform: uppercase;
+  caret-color: transparent;
+}
+
+.cruz__letra:focus {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: -1px;
+  background: #FFE082;
+}
+
+.cruz__todas-dicas {
+  display: grid;
+  gap: 1rem;
+}
+
+.cruz__dicas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cruz__dica {
+  display: block;
+  width: 100%;
+  min-height: var(--toque-minimo);
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--cor-texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cruz__dica:hover,
+.cruz__dica--ativa {
+  background: #FFF3C4;
+}
+
+.cruz__dica--certa {
+  color: #1B5E20;
+}
+
+.cruz__dica--certa::after {
+  content: " \2713";
+  font-weight: 700;
+}
+
+/* Sudoku */
+.sudoku {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+}
+
+.sudoku__grade {
+  display: grid;
+  grid-template-columns: repeat(var(--colunas), 1fr);
+  width: 100%;
+  max-width: 22rem;
+  border: 3px solid var(--marinho);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+
+.sudoku__casa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0.2rem;
+  border: 0;
+  border-right: 1px solid var(--cor-linha);
+  border-bottom: 1px solid var(--cor-linha);
+  background: #FFFFFF;
+  color: var(--marinho);
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.sudoku__casa--borda-direita {
+  border-right: 3px solid var(--marinho);
+}
+
+.sudoku__casa--borda-baixo {
+  border-bottom: 3px solid var(--marinho);
+}
+
+.sudoku__casa--fixa {
+  background: var(--cor-fundo-alt);
+  color: var(--cor-texto);
+  cursor: default;
+}
+
+.sudoku__casa--selecionada {
+  background: #FFF3C4;
+  box-shadow: inset 0 0 0 3px var(--amarelo);
+}
+
+.sudoku__casa--conflito {
+  background: #FFEBEE;
+  box-shadow: inset 0 0 0 3px var(--cor-erro);
+}
+
+.sudoku__casa--revelada {
+  color: var(--magenta);
+}
+
+.sudoku__casa:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: -3px;
+}
+
+.sudoku__figura {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.sudoku__paleta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.sudoku__opcao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.5rem;
+  min-height: 3.5rem;
+  padding: 0.25rem 0.5rem;
+  border: 2px solid var(--marinho);
+  border-radius: 0.75rem;
+  background: #FFFFFF;
+  color: var(--marinho);
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.sudoku__opcao .sudoku__figura {
+  width: 3rem;
+  height: 3rem;
+}
+
+.sudoku__nome {
+  font-size: 0.75rem;
+}
+
+.sudoku__opcao--apagar {
+  border-style: dashed;
+  color: var(--cor-texto-secundario);
+  font-size: 0.875rem;
+}
+
+.sudoku__opcao:hover {
+  background: #FFF3C4;
+}
+
+/* Jogo dos 7 erros */
+.erros__figuras {
+  display: grid;
+  gap: 1rem;
+}
+
+.erros__figura {
+  margin: 0;
+}
+
+.erros__moldura {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--cor-texto);
+  border-radius: 0.5rem;
+  line-height: 0;
+}
+
+.erros__tela {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  touch-action: manipulation;     /* toque rápido, sem atraso de zoom */
+}
+
+.erros__marcas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.erros__anel,
+.erros__dica {
+  position: absolute;
+  aspect-ratio: 1;
+  border: 4px solid #2E7D32;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 2px #FFFFFF;
+}
+
+.erros__anel--resposta {
+  border-color: var(--vermelho);
+  border-style: dashed;
+}
+
+.erros__dica {
+  border-color: var(--amarelo);
+  background: rgba(247, 198, 0, 0.25);
+}
+
+.erros__xis {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--cor-erro);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 0 3px #FFFFFF;
+}
+
+.erros__legenda {
+  margin-top: 0.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.erros__contador {
+  margin: 0.75rem 0 0;
+  font-weight: 700;
+  color: var(--marinho);
+}
+
+.erros__lista {
+  margin: 0.5rem 0 0;
+  padding-left: 1.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .erros__dica {
+    animation: piscar-dica 0.6s ease-in-out 3;
+  }
+}
+
+@keyframes piscar-dica {
+  50% { opacity: 0.2; }
+}
+
+@media (min-width: 48rem) {
+  .caca {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .cruz {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .erros__figuras {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 
 /* ==========================================================================
    Telas maiores

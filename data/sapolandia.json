@@ -186,7 +186,58 @@
         "alt": "Contracapa da revista: o título Turminha da Cultura, com um sapinho espiando entre as letras, e o tropeiro Chico sentado num tronco ao lado da fogueira, com um bule de café e uma caneca. Na faixa de baixo, as marcas da Secretaria Municipal de Cultura e da Prefeitura de Castro."
       }
     ],
-    "folhaColorir": "./assets/clubinho/turminha-da-cultura-tropeirismo/colorir.webp?v=ea887e9c"
+    "folhaColorir": "./assets/clubinho/turminha-da-cultura-tropeirismo/colorir.webp?v=ea887e9c",
+    "passatempos": [
+      {
+        "tipo": "cruzadas",
+        "pistas": [
+          {
+            "resposta": "CANGALHA",
+            "dica": "Armação de madeira que sustentava o peso da carga na mula"
+          },
+          {
+            "resposta": "CANASTRA",
+            "dica": "Baú com chave para levar objetos de valor"
+          },
+          {
+            "resposta": "BRUACA",
+            "dica": "Grande bolsa de couro cru para levar mantimentos"
+          },
+          {
+            "resposta": "MADRINHA",
+            "dica": "Égua experiente que ia à frente, guiando a tropa"
+          },
+          {
+            "resposta": "CINCERRO",
+            "dica": "Sino que a madrinha levava no pescoço"
+          },
+          {
+            "resposta": "PALA",
+            "dica": "Peça de roupa que o tropeiro usava sobre os ombros"
+          },
+          {
+            "resposta": "SOROCABA",
+            "dica": "Cidade da grande feira de mulas, onde a viagem terminava"
+          },
+          {
+            "resposta": "VIAMÃO",
+            "dica": "Caminho que ligava o Rio Grande do Sul a São Paulo"
+          },
+          {
+            "resposta": "IAPÓ",
+            "dica": "Rio que deu nome ao pouso que virou Castro"
+          },
+          {
+            "resposta": "CHARQUE",
+            "dica": "Carne seca que ia no feijão tropeiro"
+          }
+        ]
+      },
+      {
+        "tipo": "sete-erros",
+        "quadro": 8
+      }
+    ]
   },
   {
     "id": "tirinha-1-o-gps-tropeiro",
@@ -227,7 +278,28 @@
         "alt": "Uma mula de lenço vermelho, carregando uma bolsa de couro, dá uma piscadinha e sorri. Rose e Chico, pequenos lá atrás, ficam de boca aberta de surpresa."
       }
     ],
-    "folhaColorir": "./assets/clubinho/tirinha-1-o-gps-tropeiro/colorir.webp?v=ac9e10ac"
+    "folhaColorir": "./assets/clubinho/tirinha-1-o-gps-tropeiro/colorir.webp?v=ac9e10ac",
+    "passatempos": [
+      {
+        "tipo": "caca-palavras",
+        "palavras": [
+          "ESTRELAS",
+          "RIOS",
+          "MONTANHAS",
+          "MAPA",
+          "TRILHA",
+          "MULA",
+          "CAMINHO",
+          "TROPEIRO",
+          "GPS",
+          "PLACA"
+        ]
+      },
+      {
+        "tipo": "sete-erros",
+        "quadro": 2
+      }
+    ]
   },
   {
     "id": "sapolandia-2-o-misterio-da-bruaca",
@@ -266,7 +338,54 @@
         "alt": "A bruaca aberta mostra sacos de pano com feijão e farinha e pedaços de carne seca. Dunkenfield Jones anota tudo em um caderninho, e Cris ri com a mão na boca."
       }
     ],
-    "folhaColorir": "./assets/clubinho/sapolandia-2-o-misterio-da-bruaca/colorir.webp?v=b2589ce8"
+    "folhaColorir": "./assets/clubinho/sapolandia-2-o-misterio-da-bruaca/colorir.webp?v=b2589ce8",
+    "passatempos": [
+      {
+        "tipo": "cruzadas",
+        "pistas": [
+          {
+            "resposta": "BRUACA",
+            "dica": "Bolsa de couro que os tropeiros penduravam na mula"
+          },
+          {
+            "resposta": "FEIJÃO",
+            "dica": "Grão que ia guardado dentro da bruaca"
+          },
+          {
+            "resposta": "FARINHA",
+            "dica": "Comida em pó que também ia na bruaca"
+          },
+          {
+            "resposta": "CHARQUE",
+            "dica": "Carne seca, um tesouro na estrada"
+          },
+          {
+            "resposta": "MUSEU",
+            "dica": "Lugar onde o baú misterioso foi encontrado"
+          },
+          {
+            "resposta": "MULA",
+            "dica": "Animal que carregava duas bruacas, uma de cada lado"
+          },
+          {
+            "resposta": "TESOURO",
+            "dica": "O que o Cris achou que tinha dentro da bruaca"
+          },
+          {
+            "resposta": "MEMÓRIA",
+            "dica": "Guardar objetos antigos é guardar a nossa..."
+          },
+          {
+            "resposta": "LUPA",
+            "dica": "Objeto que o Dunkenfield Jones segura na mão"
+          }
+        ]
+      },
+      {
+        "tipo": "sudoku",
+        "tamanho": 4
+      }
+    ]
   },
   {
     "id": "sapolandia-3-o-apito-da-estacao",
@@ -313,7 +432,61 @@
         "alt": "A turma completa de Sapolândia, Cris, Seo Nenê, Senhor Jonas, Dito “Super” e Dunkenfield Jones, posa sorridente na plataforma da estação ao pôr do sol, acenando para quem está lendo."
       }
     ],
-    "folhaColorir": "./assets/clubinho/sapolandia-3-o-apito-da-estacao/colorir.webp?v=b7723a60"
+    "folhaColorir": "./assets/clubinho/sapolandia-3-o-apito-da-estacao/colorir.webp?v=b7723a60",
+    "passatempos": [
+      {
+        "tipo": "caca-palavras",
+        "palavras": [
+          "APITO",
+          "TREM",
+          "TRILHOS",
+          "ESTAÇÃO",
+          "LOCOMOTIVA",
+          "PLATAFORMA",
+          "CARTAS",
+          "MALAS",
+          "MUSEU",
+          "VAPOR"
+        ]
+      },
+      {
+        "tipo": "cruzadas",
+        "pistas": [
+          {
+            "resposta": "APITO",
+            "dica": "O que o Dito “Super” achou perto da estação"
+          },
+          {
+            "resposta": "TREM",
+            "dica": "Chegava cheio de passageiros, cartas e mercadorias"
+          },
+          {
+            "resposta": "TRILHOS",
+            "dica": "Caminho de ferro por onde o trem corre"
+          },
+          {
+            "resposta": "MULAS",
+            "dica": "Antes do trem, tudo andava no lombo delas"
+          },
+          {
+            "resposta": "DIAS",
+            "dica": "Com o trem, a viagem de semanas passou a levar..."
+          },
+          {
+            "resposta": "MUSEU",
+            "dica": "Onde a turma decidiu guardar o apito"
+          },
+          {
+            "resposta": "ESTAÇÃO",
+            "dica": "Prédio onde o trem parava"
+          },
+          {
+            "resposta": "CAPA",
+            "dica": "Roupa vermelha que o Dito “Super” usa nas costas"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "tirinha-2-tecnologia-antiga",
@@ -352,6 +525,27 @@
         "imagem": "./assets/clubinho/tirinha-2-tecnologia-antiga/pagina-04.webp?v=7301994e",
         "fala": "Estátua: E eu ainda estou esperando o Wi-Fi chegar.",
         "alt": "A estátua fala, com o sinal de Wi-Fi aparecendo no céu. A sapinha e o vovô sapo, logo abaixo, dão risada."
+      }
+    ],
+    "passatempos": [
+      {
+        "tipo": "caca-palavras",
+        "palavras": [
+          "ESTÁTUA",
+          "PRAÇA",
+          "TROPEIRO",
+          "VOVÔ",
+          "SAPINHA",
+          "WI-FI",
+          "SINAL",
+          "PEDRA",
+          "CEM",
+          "ANOS"
+        ]
+      },
+      {
+        "tipo": "sete-erros",
+        "quadro": 1
       }
     ]
   },
@@ -393,6 +587,27 @@
         "fala": "Mala de viagem: Autêntica mesmo! Nunca me deram aposentadoria!",
         "alt": "A mala se abre, ganha olhos e uma boca sorridente e fala, com uma luz amarela saindo de dentro. A sapinha e o guia ficam espantados."
       }
+    ],
+    "passatempos": [
+      {
+        "tipo": "caca-palavras",
+        "palavras": [
+          "MUSEU",
+          "MALA",
+          "SELA",
+          "ESTRIBO",
+          "PILÃO",
+          "CHIFRE",
+          "MAPA",
+          "GUIA",
+          "VITRINE",
+          "ORIGINAL"
+        ]
+      },
+      {
+        "tipo": "sete-erros",
+        "quadro": 2
+      }
     ]
   },
   {
@@ -431,6 +646,49 @@
         "imagem": "./assets/clubinho/tirinha-4-a-mula-inteligente/pagina-04.webp?v=e5cb60f8",
         "fala": "Mula: E ainda carregava as ideias do tropeiro. Essas eram as mais pesadas.",
         "alt": "A mula, com cara de cansada e um sorriso de lado, imagina numa nuvem lilás a silhueta do tropeiro, uma lâmpada, mapas e anotações: as ideias do tropeiro."
+      }
+    ],
+    "passatempos": [
+      {
+        "tipo": "cruzadas",
+        "pistas": [
+          {
+            "resposta": "MULA",
+            "dica": "Animal que carregava a carga dos tropeiros"
+          },
+          {
+            "resposta": "SAL",
+            "dica": "Tempero que ia num saco nas costas da mula"
+          },
+          {
+            "resposta": "ROUPAS",
+            "dica": "O que se veste e que também ia na carga"
+          },
+          {
+            "resposta": "FERRAMENTAS",
+            "dica": "Iam numa caixa, para consertar as coisas no caminho"
+          },
+          {
+            "resposta": "IDEIAS",
+            "dica": "A carga mais pesada, segundo a mula: as ... do tropeiro"
+          },
+          {
+            "resposta": "IGREJA",
+            "dica": "Construção que aparece no fundo da rua de terra"
+          },
+          {
+            "resposta": "TROPEIRO",
+            "dica": "Dono das ideias mais pesadas"
+          },
+          {
+            "resposta": "CARGA",
+            "dica": "Tudo o que a mula leva nas costas"
+          }
+        ]
+      },
+      {
+        "tipo": "sudoku",
+        "tamanho": 4
       }
     ]
   },
@@ -471,6 +729,49 @@
         "fala": "Sapinha: Estragou!\nSapo cientista: Com o meu orçamento, foi o máximo que deu.",
         "alt": "Diante do prédio do museu, com uma plaquinha \"5 min antes\", a sapinha cruza os braços, emburrada. O cientista aparece numa tela brilhante, sem graça."
       }
+    ],
+    "passatempos": [
+      {
+        "tipo": "cruzadas",
+        "pistas": [
+          {
+            "resposta": "CIENTISTA",
+            "dica": "Sapo de jaleco que tentou ajudar a sapinha"
+          },
+          {
+            "resposta": "MÁQUINA",
+            "dica": "A ... do tempo, cheia de fios"
+          },
+          {
+            "resposta": "BOTÃO",
+            "dica": "O cientista apertou o ... vermelho"
+          },
+          {
+            "resposta": "RELÓGIO",
+            "dica": "Na máquina, ele marcava 00:00"
+          },
+          {
+            "resposta": "MUSEU",
+            "dica": "Prédio onde a sapinha foi parar"
+          },
+          {
+            "resposta": "MAPA",
+            "dica": "Papel antigo com desenhos de tropeiros e mulas"
+          },
+          {
+            "resposta": "LAMPIÃO",
+            "dica": "Luz antiga que aparece na sala cheia de livros"
+          },
+          {
+            "resposta": "ORÇAMENTO",
+            "dica": "“Com o meu ..., foi o máximo que deu.”"
+          }
+        ]
+      },
+      {
+        "tipo": "sete-erros",
+        "quadro": 2
+      }
     ]
   },
   {
@@ -510,6 +811,27 @@
         "imagem": "./assets/clubinho/tirinha-6-o-grande-segredo/pagina-04.webp?v=82eb8df1",
         "fala": "Mula: Eles sentavam. Eu caminhava.",
         "alt": "A mula passa caminhando com a carga nas costas, com cara de quem sabe das coisas."
+      }
+    ],
+    "passatempos": [
+      {
+        "tipo": "caca-palavras",
+        "palavras": [
+          "CORAGEM",
+          "RESISTÊNCIA",
+          "PLANEJAMENTO",
+          "MULA",
+          "ESTRADA",
+          "CAPELA",
+          "TROPEIRO",
+          "SEGREDO",
+          "CORAÇÃO",
+          "ESCUDO"
+        ]
+      },
+      {
+        "tipo": "sudoku",
+        "tamanho": 6
       }
     ]
   }

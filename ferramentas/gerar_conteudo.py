@@ -421,6 +421,83 @@ def rascunho_textos_pdf(documento, destino, unidade):
     destino.write_text('\n'.join(linhas), encoding='utf-8')
 
 
+def ler_passatempos(caminho, nome_pasta, total_quadros):
+    """
+    passatempos.txt (opcional), um bloco por jogo:
+        [Caça-palavras]
+        Palavras: TROPEIRO, MULA, BRUACA
+
+        [Palavras cruzadas]
+        MULA = Animal que carregava a carga das tropas
+
+        [Sudoku]
+        Tamanho: 4            (4 = figuras da turma; 6 = números)
+
+        [7 erros]
+        Página: 2             (a página ou o quadro usado no jogo)
+    "Título:" é opcional em qualquer bloco.
+    """
+    if not caminho.exists():
+        return []
+    blocos, atual = [], None
+    for linha in ler_texto(caminho).split('\n'):
+        m = re.match(r'^\s*\[(.+?)\]\s*$', linha)
+        if m:
+            atual = {'nome': m.group(1).strip(), 'linhas': []}
+            blocos.append(atual)
+        elif atual is not None and linha.strip():
+            atual['linhas'].append(linha.strip())
+
+    jogos = []
+    for bloco in blocos:
+        nome = chave(bloco['nome'])
+        tipo = ('caca-palavras' if 'caca' in nome else 'cruzadas' if 'cruzad' in nome else
+                'sudoku' if 'sudoku' in nome else 'sete-erros' if ('erro' in nome or 'diferenc' in nome) else None)
+        onde = f'Clubinho › "{nome_pasta}" › passatempos.txt › [{bloco["nome"]}]'
+        if not tipo:
+            problemas.append(f'{onde}: tipo de jogo desconhecido. Use [Caça-palavras], [Palavras cruzadas], [Sudoku] ou [7 erros].')
+            continue
+        campos, pistas, ultimo = {}, [], None
+        for linha in bloco['linhas']:
+            if tipo == 'cruzadas' and '=' in linha:
+                resposta, dica = (p.strip() for p in linha.split('=', 1))
+                if resposta and dica:
+                    pistas.append({'resposta': resposta.upper(), 'dica': dica})
+                continue
+            m = re.match(r'^([^:]{1,30}):\s*(.*)$', linha)
+            if m:
+                ultimo = chave(m.group(1))
+                campos[ultimo] = m.group(2).strip()
+            elif ultimo == 'palavras':
+                campos['palavras'] += ', ' + linha      # lista de palavras em várias linhas
+        jogo = {'tipo': tipo}
+        if campos.get('titulo'):
+            jogo['titulo'] = campos['titulo']
+        if tipo == 'caca-palavras':
+            palavras = [p.strip().upper() for p in re.split(r'[,;]', campos.get('palavras', '')) if p.strip()]
+            longas = [p for p in palavras if len(re.sub(r'[^A-Z]', '', sem_acentos(p))) > 14]
+            if len(palavras) < 3 or longas:
+                problemas.append(f'{onde}: escreva de 3 a 12 palavras de até 14 letras em "Palavras:".'
+                                 + (f' Muito longas: {", ".join(longas)}.' if longas else ''))
+                continue
+            jogo['palavras'] = palavras
+        elif tipo == 'cruzadas':
+            if len(pistas) < 3:
+                problemas.append(f'{onde}: escreva pelo menos 3 linhas no formato "RESPOSTA = dica".')
+                continue
+            jogo['pistas'] = pistas
+        elif tipo == 'sudoku':
+            jogo['tamanho'] = 6 if campos.get('tamanho', '').strip() == '6' else 4
+        else:
+            numero = re.sub(r'\D', '', campos.get('pagina') or campos.get('quadro') or campos.get('imagem') or '')
+            if not numero or not 1 <= int(numero) <= total_quadros:
+                problemas.append(f'{onde}: diga qual página ou quadro usar, de 1 a {total_quadros} (ex.: "Página: 2").')
+                continue
+            jogo['quadro'] = int(numero)
+        jogos.append(jogo)
+    return jogos
+
+
 def gerar_clubinho():
     raiz = CONTEUDO / 'clubinho'
     historias = []
@@ -520,6 +597,9 @@ def gerar_clubinho():
         colorir = achar_imagem(pasta, 'colorir')
         if colorir:
             historia['folhaColorir'] = converter_imagem(colorir, destino / 'colorir.webp', LADO_COLORIR, qualidade=88)
+        passatempos = ler_passatempos(pasta / 'passatempos.txt', pasta.name, len(quadros))
+        if passatempos:
+            historia['passatempos'] = passatempos
         historias.append(historia)
     return historias
 

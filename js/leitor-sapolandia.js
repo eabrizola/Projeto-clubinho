@@ -7,7 +7,8 @@
  *  - botões Anterior/Próximo, setas do teclado e deslizar o dedo (celular);
  *  - indicador de progresso ("Quadro 1 de 4") e anúncio para leitores de tela;
  *  - botão para mostrar/ocultar as falas;
- *  - aviso quando a ilustração ou a folha para colorir ainda não foi enviada.
+ *  - aviso quando a ilustração ou a folha para colorir ainda não foi enviada;
+ *  - passatempos interativos de cada história (js/passatempos.js).
  *
  * JavaScript puro, sem dependências. O app.js chama:
  *     window.LeitorSapolandia.montar(conteiner, historias)
@@ -302,6 +303,9 @@
 
     const colorir = criar('section', { classe: 'colorir', 'aria-labelledby': id + '-colorir' });
 
+    // Caça-palavras, cruzadas, sudoku e 7 erros (campo "passatempos" no JSON)
+    const passatempos = criar('section', { classe: 'colorir passatempos', 'aria-labelledby': id + '-passatempos', hidden: true });
+
     /* ---------- Estrutura final ---------- */
 
     const palco = criar('section', { classe: 'leitor__palco', 'aria-labelledby': id + '-titulo' }, [
@@ -312,13 +316,14 @@
       dica,
       anuncio,
       revista,
-      colorir
+      colorir,
+      passatempos
     ]);
 
     const raiz = criar('div', { classe: 'leitor' }, [
       criar('p', {
         classe: 'clubinho__apresentacao',
-        texto: 'Oi, criançada! A turma de Sapolândia conta histórias de Castro. Escolha uma, leia quadro a quadro e depois pinte a folha para colorir!'
+        texto: 'Oi, criançada! A turma de Sapolândia conta histórias de Castro. Escolha uma, leia quadro a quadro e depois pinte a folha para colorir e brinque com os passatempos!'
       }),
       escolha,
       palco
@@ -474,6 +479,7 @@
 
       atualizarRevista(historia);
       atualizarFolhaColorir(historia);
+      atualizarPassatempos(historia);
       atualizarModo();
 
       if (focar) {
@@ -623,6 +629,12 @@
       }, { once: true });
 
       previa.src = historia.folhaColorir;
+    }
+
+    /** Passatempos da história (se o módulo faltar, a seção some sem afetar o leitor). */
+    function atualizarPassatempos(historia) {
+      if (!window.Passatempos) { passatempos.hidden = true; return; }
+      window.Passatempos.montar(passatempos, historia, id);
     }
 
     /**
@@ -836,6 +848,8 @@
       if (evento.altKey || evento.ctrlKey || evento.metaKey || evento.shiftKey) return;
       // Nos radios, as setas trocam o modo de leitura (comportamento nativo): não interferir
       if (evento.target.matches('input, select, textarea')) return;
+      // Nos passatempos, as setas andam pela grade do jogo
+      if (evento.target.closest('.passatempos')) return;
 
       if (evento.key === 'ArrowRight') {
         evento.preventDefault();
