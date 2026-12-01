@@ -235,7 +235,45 @@
       },
       {
         "tipo": "sete-erros",
-        "quadro": 8
+        "original": "./assets/clubinho/turminha-da-cultura-tropeirismo/7erros-original.webp?v=0a384e83",
+        "diferente": "./assets/clubinho/turminha-da-cultura-tropeirismo/7erros-diferente.webp?v=dc4ca121",
+        "diferencas": [
+          {
+            "x": 0.2188,
+            "y": 0.3083,
+            "r": 0.0462
+          },
+          {
+            "x": 0.2988,
+            "y": 0.3383,
+            "r": 0.0362
+          },
+          {
+            "x": 0.4763,
+            "y": 0.3445,
+            "r": 0.035
+          },
+          {
+            "x": 0.5312,
+            "y": 0.4691,
+            "r": 0.0638
+          },
+          {
+            "x": 0.5962,
+            "y": 0.4346,
+            "r": 0.0975
+          },
+          {
+            "x": 0.8237,
+            "y": 0.3816,
+            "r": 0.1113
+          },
+          {
+            "x": 0.2687,
+            "y": 0.7049,
+            "r": 0.0975
+          }
+        ]
       }
     ]
   },

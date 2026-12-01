@@ -69,7 +69,7 @@ def garantir_dependencias():
 
 garantir_dependencias()
 import pymupdf  # noqa: E402
-from PIL import Image, ImageChops, ImageFilter, ImageOps  # noqa: E402
+from PIL import Image, ImageChops, ImageFilter, ImageOps, ImageStat  # noqa: E402
 
 
 # ----------------------------------------------------------------------------
@@ -501,21 +501,66 @@ def ler_passatempos(caminho, nome_pasta, total_quadros, tem_figuras_prontas=Fals
     return jogos
 
 
-def achar_diferencas(a, b):
+def custo_encaixe(pa, pb, escala, dx, dy, margem):
+    """Diferença média entre a figura pa e a pb ampliada/deslocada (quanto menor, melhor o encaixe)."""
+    w, h = pa.size
+    tb = pb.transform((w, h), Image.AFFINE, (escala, 0, dx, 0, escala, dy), resample=Image.BILINEAR)
+    caixa = (margem, margem, w - margem, h - margem)
+    return ImageStat.Stat(ImageChops.difference(pa.crop(caixa), tb.crop(caixa))).mean[0]
+
+
+def encaixar(a, b):
     """
-    Compara a figura original (a) com a modificada (b) e devolve onde estão as
-    diferenças: [{'x', 'y', 'r'}], frações da largura (x, r) e da altura (y).
-    Mudanças muito próximas viram uma só; pontinhos de compressão são ignorados.
+    Programas de desenho às vezes salvam a cópia um pouco maior ou deslocada
+    (aí TODOS os contornos parecem diferentes). Procura a escala e o
+    deslocamento que põem a figura b exatamente em cima de a.
+    Devolve (b encaixada, com o tamanho de a; descrição do ajuste ou '').
     """
-    largura = 400
-    altura = max(1, round(largura * a.height / a.width))
-    pa = a.resize((largura, altura), Image.LANCZOS)
-    pb = b.resize((largura, altura), Image.LANCZOS)
-    canais = ImageChops.difference(pa, pb).split()
-    dif = ImageChops.lighter(ImageChops.lighter(canais[0], canais[1]), canais[2])
-    dif = dif.filter(ImageFilter.GaussianBlur(1.2))          # apaga o "chiado" do JPEG
-    mascara = dif.point(lambda v: 255 if v > 28 else 0)
-    mascara = mascara.filter(ImageFilter.MaxFilter(9))       # junta pedaços da mesma mudança
+    if b.size != a.size:
+        b = b.resize(a.size, Image.LANCZOS)
+    W, H = a.size
+    ga, gb = a.convert('L'), b.convert('L')
+
+    def reduzir(img, largura):
+        return img.resize((largura, max(1, round(largura * H / W))), Image.BILINEAR)
+
+    # 1) busca grossa numa miniatura: escala de 94% a 106%, deslocamento de até 6% da largura
+    l1 = 160
+    a1, b1 = reduzir(ga, l1), reduzir(gb, l1)
+    melhor = (custo_encaixe(a1, b1, 1.0, 0, 0, 6), 1.0, 0, 0)
+    for escala in [x / 1000 for x in range(940, 1061, 10)]:
+        for dx in range(-10, 11):
+            for dy in range(-10, 11):
+                c = custo_encaixe(a1, b1, escala, dx, dy, 6)
+                if c < melhor[0]:
+                    melhor = (c, escala, dx, dy)
+    # 2) refino numa versão média, com passos cada vez menores
+    l2 = 600
+    a2, b2 = reduzir(ga, l2), reduzir(gb, l2)
+    _, escala, dx, dy = melhor
+    dx, dy = dx * l2 / l1, dy * l2 / l1
+    for passo_escala, passo_desloc in ((0.004, 2.0), (0.002, 1.0), (0.001, 0.5)):
+        melhor = (custo_encaixe(a2, b2, escala, dx, dy, 20), escala, dx, dy)
+        for es in (-2, -1, 0, 1, 2):
+            for ex in (-2, -1, 0, 1, 2):
+                for ey in (-2, -1, 0, 1, 2):
+                    tentativa = (escala + es * passo_escala, dx + ex * passo_desloc, dy + ey * passo_desloc)
+                    c = custo_encaixe(a2, b2, *tentativa, 20)
+                    if c < melhor[0]:
+                        melhor = (c, *tentativa)
+        _, escala, dx, dy = melhor
+    dx, dy = dx * W / l2, dy * W / l2
+    if abs(escala - 1) < 0.002 and abs(dx) < 1.5 and abs(dy) < 1.5:
+        return b, ''
+    ajustada = b.transform((W, H), Image.AFFINE, (escala, 0, dx, 0, escala, dy),
+                           resample=Image.BICUBIC, fillcolor=(255, 255, 255))
+    return ajustada, f'a imagem com as diferenças estava {abs(1 / escala - 1) * 100:.1f}% ' \
+                     f'{"maior" if escala < 1 else "menor"} e deslocada; encaixei as duas automaticamente'
+
+
+def regioes_brancas(mascara):
+    """Manchas brancas ligadas entre si: [(x0, y0, x1, y1, pixels)]."""
+    largura, altura = mascara.size
     px = mascara.load()
     visto = bytearray(largura * altura)
     regioes = []
@@ -536,18 +581,69 @@ def achar_diferencas(a, b):
                     if 0 <= nx < largura and 0 <= ny < altura and not visto[ny * largura + nx] and px[nx, ny]:
                         visto[ny * largura + nx] = 1
                         pilha.append((nx, ny))
-            if n >= 120:          # menor que isso é sujeira (a dilatação sozinha já faz 81)
-                regioes.append((minx, miny, maxx, maxy))
+            regioes.append((minx, miny, maxx, maxy, n))
+    return regioes
+
+
+def achar_diferencas(a, b):
+    """
+    Compara a figura original (a) com a modificada (b, já encaixada) e devolve
+    onde estão as diferenças: [{'x', 'y', 'r'}], frações da largura (x, r) e da
+    altura (y). Ignora o "chiado" do JPEG, os traços finos que sobram do encaixe
+    e a moldura; mudanças coladas uma na outra são separadas quando possível.
+    """
+    largura = 400
+    altura = max(1, round(largura * a.height / a.width))
+    pa = a.resize((largura, altura), Image.LANCZOS)
+    pb = b.resize((largura, altura), Image.LANCZOS)
+    canais = ImageChops.difference(pa, pb).split()
+    dif = ImageChops.lighter(ImageChops.lighter(canais[0], canais[1]), canais[2])
+    dif = dif.filter(ImageFilter.GaussianBlur(1.2))
+    mascara = dif.point(lambda v: 255 if v > 40 else 0)
+    borda = round(largura * 0.04)                            # moldura da figura fica de fora
+    for caixa in ((0, 0, largura, borda), (0, altura - borda, largura, altura),
+                  (0, 0, borda, altura), (largura - borda, 0, largura, altura)):
+        mascara.paste(0, caixa)
+    mascara = mascara.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))   # tira traços finos
+    juntas = mascara.filter(ImageFilter.MaxFilter(5))        # junta pedaços da mesma mudança
+
+    caixas = []
+    for x0, y0, x1, y1, n in regioes_brancas(juntas):
+        if n < 55:                                           # pontinho solto: sujeira
+            continue
+        partes = None
+        if max(x1 - x0, y1 - y0) / 2 / largura > 0.08:
+            # Região grande: podem ser duas mudanças encostadas (ex.: um chapéu ao lado
+            # de uma árvore). Afina as ligações até ver se ela se divide em partes grandes.
+            recorte = mascara.crop((x0, y0, x1 + 1, y1 + 1))
+            for k in (5, 7, 9, 11, 13):
+                pedacos = [r for r in regioes_brancas(recorte.filter(ImageFilter.MinFilter(k))) if r[4] >= 100]
+                if len(pedacos) >= 2:
+                    partes = [(x0 + p[0] - k // 2, y0 + p[1] - k // 2, x0 + p[2] + k // 2, y0 + p[3] + k // 2)
+                              for p in pedacos]
+                    break
+        caixas.extend(partes or [(x0, y0, x1, y1)])
+
     diferencas = []
-    for minx, miny, maxx, maxy in regioes:
-        # a dilatação aumentou a caixa em 4px de cada lado
-        raio = max(maxx - minx, maxy - miny) / 2 - 4 + 6
+    for x0, y0, x1, y1 in caixas:
+        raio = max(x1 - x0, y1 - y0) / 2 + 3
         diferencas.append({
-            'x': round((minx + maxx) / 2 / largura, 4),
-            'y': round((miny + maxy) / 2 / altura, 4),
+            'x': round((x0 + x1) / 2 / largura, 4),
+            'y': round((y0 + y1) / 2 / altura, 4),
             'r': round(min(0.2, max(0.035, raio / largura)), 4),
         })
     return sorted(diferencas, key=lambda d: (round(d['y'] * 5), d['x']))
+
+
+def salvar_webp(img, destino, lado_max, qualidade, *origens):
+    """Grava uma imagem já aberta como .webp (só se as origens mudaram)."""
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    if not atualizado(destino, *origens):
+        copia = img.copy()
+        copia.thumbnail((lado_max, lado_max))
+        copia.save(destino, 'WEBP', quality=qualidade, method=6)
+    arquivos_gerados.add(destino.resolve())
+    return endereco(destino)
 
 
 def gerar_sete_erros(pasta, destino, nome_pasta):
@@ -579,7 +675,12 @@ def gerar_sete_erros(pasta, destino, nome_pasta):
             problemas.append(f'{onde}: as duas imagens precisam ter o mesmo tamanho '
                              f'(a original tem {a.width}×{a.height} e a outra {b.width}×{b.height}).')
             return None
+        b, ajuste = encaixar(a, b)
+        if ajuste:
+            avisos.append(f'{onde}: {ajuste}.')
         diferencas = achar_diferencas(a, b)
+        # A cópia é salva já encaixada: os círculos do jogo caem no mesmo lugar nas duas
+        endereco_diferente = salvar_webp(b, destino / '7erros-diferente.webp', LADO_PAGINA, 90, original, diferente)
     if not diferencas:
         problemas.append(f'{onde}: não encontrei diferenças entre as duas imagens. Confira se a segunda é mesmo a modificada.')
         return None
@@ -589,7 +690,7 @@ def gerar_sete_erros(pasta, destino, nome_pasta):
     return {
         'tipo': 'sete-erros',
         'original': converter_imagem(original, destino / '7erros-original.webp', LADO_PAGINA, qualidade=90),
-        'diferente': converter_imagem(diferente, destino / '7erros-diferente.webp', LADO_PAGINA, qualidade=90),
+        'diferente': endereco_diferente,
         'diferencas': diferencas,
     }
 
