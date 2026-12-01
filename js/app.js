@@ -461,7 +461,8 @@
       .map((evento) => Object.assign({}, evento, {
         inicio: evento.dataInicio ? evento.dataInicio + (evento.horaInicio ? 'T' + evento.horaInicio : '') : evento.inicio
       }))
-      .filter((evento) => evento.inicio && evento.inicio.slice(0, 10) >= hoje)
+      // Eventos de vários dias (com "dataFim") continuam visíveis até o último dia
+      .filter((evento) => evento.inicio && (evento.dataFim || evento.inicio.slice(0, 10)) >= hoje)
       .sort((a, b) => a.inicio.localeCompare(b.inicio));
 
     if (!itens.length) return mostrarMensagem(conteiner, 'Nenhum evento agendado no momento. Volte em breve!');
@@ -470,12 +471,23 @@
       const idTitulo = 'evento-' + evento.id;
       const data = evento.inicio.slice(0, 10);
       const hora = evento.inicio.slice(11, 16); // "HH:MM" ou vazio
+      const horaFim = /^\d{2}:\d{2}$/.test(evento.horaFim || '') ? evento.horaFim : '';
+      const fim = evento.dataFim && evento.dataFim > data ? evento.dataFim : '';
+      const dataFormatada = (iso) => criar('time', { datetime: iso, texto: formatarDataComDiaDaSemana(iso) });
+      // Vários dias: "De ... a ..." ou, se já começou, "Até ..."
+      const quando = !fim ? [dataFormatada(data)]
+        : data <= hoje ? ['Até ', dataFormatada(fim)]
+          : ['De ', dataFormatada(data), ' a ', dataFormatada(fim)];
       // Data e horário em linhas separadas: mais fácil de ler e de ouvir no leitor de tela
       const dadosEvento = criar('dl', { classe: 'evento__dados' }, [
-        criar('dt', { texto: 'Data' }),
-        criar('dd', {}, [criar('time', { datetime: data, texto: formatarDataComDiaDaSemana(data) })]),
+        criar('dt', { texto: fim ? 'Período' : 'Data' }),
+        criar('dd', {}, quando),
         hora ? criar('dt', { texto: 'Horário' }) : null,
-        hora ? criar('dd', {}, [criar('time', { datetime: evento.inicio, texto: hora.replace(':', 'h') })]) : null,
+        hora ? criar('dd', {}, [
+          criar('time', { datetime: hora, texto: hora.replace(':', 'h') }),
+          horaFim ? ' às ' : null,
+          horaFim ? criar('time', { datetime: horaFim, texto: horaFim.replace(':', 'h') }) : null
+        ]) : null,
         criar('dt', { texto: 'Onde' }),
         criar('dd', { texto: evento.local }),
         evento.classificacao ? criar('dt', { texto: 'Classificação' }) : null,

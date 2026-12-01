@@ -288,7 +288,7 @@ def gerar_noticias():
 # ----------------------------------------------------------------------------
 # Eventos
 # ----------------------------------------------------------------------------
-def link_google_agenda(titulo, inicio, fim, descricao, local):
+def link_google_agenda(titulo, inicio, fim, descricao, local, ultimo_dia=None):
     parametros = {
         'action': 'TEMPLATE',
         'text': titulo,
@@ -297,6 +297,9 @@ def link_google_agenda(titulo, inicio, fim, descricao, local):
         'details': descricao[:400],
         'location': local,
     }
+    if ultimo_dia:
+        # Evento de vários dias: repete todo dia, no mesmo horário, até o último dia
+        parametros['recur'] = 'RRULE:FREQ=DAILY;UNTIL=' + ultimo_dia.strftime('%Y%m%d') + 'T235959'
     return 'https://calendar.google.com/calendar/render?' + urllib.parse.urlencode(parametros, quote_via=urllib.parse.quote, safe='/')
 
 
@@ -319,6 +322,14 @@ def gerar_eventos():
         fim = datetime.datetime.combine(data, datetime.time(*termino)) if termino else inicio + datetime.timedelta(hours=2)
         if fim <= inicio:
             fim = inicio + datetime.timedelta(hours=2)
+        # Opcional: "Data final: 23/12/2026" para eventos de vários dias (ex.: atrações de Natal)
+        texto_fim = campos.get('data final') or campos.get('data de termino') or campos.get('ate')
+        ultimo_dia = ler_data(texto_fim)
+        if texto_fim and not ultimo_dia:
+            problemas.append(f'Eventos › {txt.name}: confira "Data final" (ex.: "Data final: 23/12/2026").')
+            continue
+        if ultimo_dia and ultimo_dia <= data:
+            ultimo_dia = None
         descricao = ' '.join(paragrafos(corpo))
         item = {
             'id': slug(txt.stem),
@@ -328,8 +339,12 @@ def gerar_eventos():
             'local': local,
             'descricao': descricao,
             'categoria': campos.get('categoria', ''),
-            'linkAgenda': link_google_agenda(titulo, inicio, fim, descricao, local),
+            'linkAgenda': link_google_agenda(titulo, inicio, fim, descricao, local, ultimo_dia),
         }
+        if termino and fim == datetime.datetime.combine(data, datetime.time(*termino)):
+            item['horaFim'] = f'{termino[0]:02d}:{termino[1]:02d}'
+        if ultimo_dia:
+            item['dataFim'] = ultimo_dia.isoformat()
         if campos.get('gratuito'):
             item['gratuito'] = sim(campos['gratuito'])
         if campos.get('classificacao'):

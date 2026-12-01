@@ -1,5 +1,64 @@
 [
   {
+    "id": "2026-11-29-pista-de-patinacao-no-gelo",
+    "titulo": "Pista de patinação no gelo",
+    "dataInicio": "2026-11-29",
+    "horaInicio": "15:00",
+    "local": "Parque Lacustre – Castro (PR)",
+    "descricao": "Novidade do 6º Fantástico Natal de Castro: uma pista de patinação no gelo aberta todos os dias, das 15h às 22h, para a população aproveitar de graça.",
+    "categoria": "Natal",
+    "linkAgenda": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Pista%20de%20patina%C3%A7%C3%A3o%20no%20gelo&dates=20261129T150000/20261129T220000&ctz=America/Sao_Paulo&details=Novidade%20do%206%C2%BA%20Fant%C3%A1stico%20Natal%20de%20Castro%3A%20uma%20pista%20de%20patina%C3%A7%C3%A3o%20no%20gelo%20aberta%20todos%20os%20dias%2C%20das%2015h%20%C3%A0s%2022h%2C%20para%20a%20popula%C3%A7%C3%A3o%20aproveitar%20de%20gra%C3%A7a.&location=Parque%20Lacustre%20%E2%80%93%20Castro%20%28PR%29&recur=RRULE%3AFREQ%3DDAILY%3BUNTIL%3D20261223T235959",
+    "horaFim": "22:00",
+    "dataFim": "2026-12-23",
+    "gratuito": true
+  },
+  {
+    "id": "2026-11-29-roda-gigante-e-carrossel",
+    "titulo": "Roda-gigante e carrossel",
+    "dataInicio": "2026-11-29",
+    "horaInicio": "15:00",
+    "local": "Pista de atletismo da Rua Javert Madureira – Castro (PR)",
+    "descricao": "Roda-gigante e carrossel funcionando todos os dias, das 15h às 22h. O local tem estacionamento e fica perto de lojas e restaurantes. Faz parte do 6º Fantástico Natal de Castro.",
+    "categoria": "Natal",
+    "linkAgenda": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Roda-gigante%20e%20carrossel&dates=20261129T150000/20261129T220000&ctz=America/Sao_Paulo&details=Roda-gigante%20e%20carrossel%20funcionando%20todos%20os%20dias%2C%20das%2015h%20%C3%A0s%2022h.%20O%20local%20tem%20estacionamento%20e%20fica%20perto%20de%20lojas%20e%20restaurantes.%20Faz%20parte%20do%206%C2%BA%20Fant%C3%A1stico%20Natal%20de%20Castro.&location=Pista%20de%20atletismo%20da%20Rua%20Javert%20Madureira%20%E2%80%93%20Castro%20%28PR%29&recur=RRULE%3AFREQ%3DDAILY%3BUNTIL%3D20261223T235959",
+    "horaFim": "22:00",
+    "dataFim": "2026-12-23"
+  },
+  {
+    "id": "2026-11-29-casa-do-papai-noel",
+    "titulo": "Casa do Papai Noel",
+    "dataInicio": "2026-11-29",
+    "horaInicio": "16:00",
+    "local": "Praça Souza Naves (início da Rua Doutor Jorge) – Centro, Castro (PR)",
+    "descricao": "A Casa do Papai Noel recebe as crianças e as famílias todos os dias, das 16h às 22h. Faz parte do 6º Fantástico Natal de Castro.",
+    "categoria": "Natal",
+    "linkAgenda": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Casa%20do%20Papai%20Noel&dates=20261129T160000/20261129T220000&ctz=America/Sao_Paulo&details=A%20Casa%20do%20Papai%20Noel%20recebe%20as%20crian%C3%A7as%20e%20as%20fam%C3%ADlias%20todos%20os%20dias%2C%20das%2016h%20%C3%A0s%2022h.%20Faz%20parte%20do%206%C2%BA%20Fant%C3%A1stico%20Natal%20de%20Castro.&location=Pra%C3%A7a%20Souza%20Naves%20%28in%C3%ADcio%20da%20Rua%20Doutor%20Jorge%29%20%E2%80%93%20Centro%2C%20Castro%20%28PR%29&recur=RRULE%3AFREQ%3DDAILY%3BUNTIL%3D20261223T235959",
+    "horaFim": "22:00",
+    "dataFim": "2026-12-23"
+  },
+  {
+    "id": "2026-11-29-passeios-de-trem-e-minitrem",
+    "titulo": "Passeios de trem e minitrem de Natal",
+    "dataInicio": "2026-11-29",
+    "horaInicio": "18:00",
+    "local": "Praça Manoel Ribas – Centro, Castro (PR)",
+    "descricao": "De segunda a sexta, das 18h às 22h. Sábados e domingos, das 14h às 17h30 e das 19h às 22h. O trem passeia pelas ruas da cidade e o minitrem roda na Praça Manoel Ribas. Os ingressos são retirados na própria praça: de segunda a sexta, a partir das 17h; nos sábados e domingos, a partir das 13h (passeios da tarde) e das 18h (passeios da noite). Faz parte do 6º Fantástico Natal de Castro.",
+    "categoria": "Natal",
+    "linkAgenda": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Passeios%20de%20trem%20e%20minitrem%20de%20Natal&dates=20261129T180000/20261129T220000&ctz=America/Sao_Paulo&details=De%20segunda%20a%20sexta%2C%20das%2018h%20%C3%A0s%2022h.%20S%C3%A1bados%20e%20domingos%2C%20das%2014h%20%C3%A0s%2017h30%20e%20das%2019h%20%C3%A0s%2022h.%20O%20trem%20passeia%20pelas%20ruas%20da%20cidade%20e%20o%20minitrem%20roda%20na%20Pra%C3%A7a%20Manoel%20Ribas.%20Os%20ingressos%20s%C3%A3o%20retirados%20na%20pr%C3%B3pria%20pra%C3%A7a%3A%20de%20segunda%20a%20sexta%2C%20a%20partir%20das%2017h%3B%20nos%20s%C3%A1bados%20e%20domingos%2C%20a%20partir%20das%2013h%20%28passeios%20da%20tarde%29%20e%20das%2018h%20%28passeios%20da%20noite%29.%20Faz%20parte%20do%206%C2%BA%20Fant%C3%A1stico%20Natal%20de%20Castro.&location=Pra%C3%A7a%20Manoel%20Ribas%20%E2%80%93%20Centro%2C%20Castro%20%28PR%29&recur=RRULE%3AFREQ%3DDAILY%3BUNTIL%3D20261223T235959",
+    "horaFim": "22:00",
+    "dataFim": "2026-12-23"
+  },
+  {
+    "id": "2026-12-01-projecao-mapeada-de-natal",
+    "titulo": "Projeção mapeada \"O Segredo da Magia do Natal\"",
+    "dataInicio": "2026-12-01",
+    "horaInicio": "20:00",
+    "local": "Praça Manoel Ribas (fachada do Clube União e Progresso) – Centro, Castro (PR)",
+    "descricao": "Última sessão da projeção mapeada, inédita em Castro, na fachada do histórico Clube União e Progresso. As luzes contam a história da fábrica do Papai Noel e dos duendes. Depois da apresentação, o Papai Noel e sua trupe entram em cena e as famílias podem tirar fotos com eles. Faz parte do 6º Fantástico Natal de Castro.",
+    "categoria": "Natal",
+    "linkAgenda": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Proje%C3%A7%C3%A3o%20mapeada%20%22O%20Segredo%20da%20Magia%20do%20Natal%22&dates=20261201T200000/20261201T220000&ctz=America/Sao_Paulo&details=%C3%9Altima%20sess%C3%A3o%20da%20proje%C3%A7%C3%A3o%20mapeada%2C%20in%C3%A9dita%20em%20Castro%2C%20na%20fachada%20do%20hist%C3%B3rico%20Clube%20Uni%C3%A3o%20e%20Progresso.%20As%20luzes%20contam%20a%20hist%C3%B3ria%20da%20f%C3%A1brica%20do%20Papai%20Noel%20e%20dos%20duendes.%20Depois%20da%20apresenta%C3%A7%C3%A3o%2C%20o%20Papai%20Noel%20e%20sua%20trupe%20entram%20em%20cena%20e%20as%20fam%C3%ADlias%20podem%20tirar%20fotos%20com%20eles.%20Faz%20parte%20do%206%C2%BA%20Fant%C3%A1stico%20Natal%20de%20Castro.&location=Pra%C3%A7a%20Manoel%20Ribas%20%28fachada%20do%20Clube%20Uni%C3%A3o%20e%20Progresso%29%20%E2%80%93%20Centro%2C%20Castro%20%28PR%29"
+  },
+  {
     "id": "2026-12-05-exposicao-caminhos-das-tropas",
     "titulo": "Exposição Caminhos das Tropas",
     "dataInicio": "2026-12-05",
@@ -7,6 +66,17 @@
     "local": "Museu do Tropeiro – Centro Histórico, Castro (PR)",
     "descricao": "Abertura da mostra com peças do acervo do Museu do Tropeiro: selas, cangalhas, mapas e fotografias que contam como as tropas de mulas ligaram o Sul do Brasil à feira de Sorocaba, passando pelos Campos Gerais. Visita mediada às 10h e às 15h. Entrada gratuita.",
     "categoria": "Exposição",
-    "linkAgenda": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Exposi%C3%A7%C3%A3o%20Caminhos%20das%20Tropas&dates=20261205T100000/20261205T170000&ctz=America/Sao_Paulo&details=Abertura%20da%20mostra%20com%20pe%C3%A7as%20do%20acervo%20do%20Museu%20do%20Tropeiro%3A%20selas%2C%20cangalhas%2C%20mapas%20e%20fotografias%20que%20contam%20como%20as%20tropas%20de%20mulas%20ligaram%20o%20Sul%20do%20Brasil%20%C3%A0%20feira%20de%20Sorocaba%2C%20passando%20pelos%20Campos%20Gerais.%20Visita%20mediada%20%C3%A0s%2010h%20e%20%C3%A0s%2015h.%20Entrada%20gratuita.&location=Museu%20do%20Tropeiro%20%E2%80%93%20Centro%20Hist%C3%B3rico%2C%20Castro%20%28PR%29"
+    "linkAgenda": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Exposi%C3%A7%C3%A3o%20Caminhos%20das%20Tropas&dates=20261205T100000/20261205T170000&ctz=America/Sao_Paulo&details=Abertura%20da%20mostra%20com%20pe%C3%A7as%20do%20acervo%20do%20Museu%20do%20Tropeiro%3A%20selas%2C%20cangalhas%2C%20mapas%20e%20fotografias%20que%20contam%20como%20as%20tropas%20de%20mulas%20ligaram%20o%20Sul%20do%20Brasil%20%C3%A0%20feira%20de%20Sorocaba%2C%20passando%20pelos%20Campos%20Gerais.%20Visita%20mediada%20%C3%A0s%2010h%20e%20%C3%A0s%2015h.%20Entrada%20gratuita.&location=Museu%20do%20Tropeiro%20%E2%80%93%20Centro%20Hist%C3%B3rico%2C%20Castro%20%28PR%29",
+    "horaFim": "17:00"
+  },
+  {
+    "id": "2026-12-18-auto-de-natal",
+    "titulo": "Auto de Natal",
+    "dataInicio": "2026-12-18",
+    "horaInicio": "20:00",
+    "local": "Igreja Matriz de Sant'Ana – Centro, Castro (PR)",
+    "descricao": "Apresentação do Auto de Natal, a encenação do nascimento de Jesus, na Igreja Matriz de Sant'Ana. Faz parte do 6º Fantástico Natal de Castro.",
+    "categoria": "Natal",
+    "linkAgenda": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Auto%20de%20Natal&dates=20261218T200000/20261218T220000&ctz=America/Sao_Paulo&details=Apresenta%C3%A7%C3%A3o%20do%20Auto%20de%20Natal%2C%20a%20encena%C3%A7%C3%A3o%20do%20nascimento%20de%20Jesus%2C%20na%20Igreja%20Matriz%20de%20Sant%27Ana.%20Faz%20parte%20do%206%C2%BA%20Fant%C3%A1stico%20Natal%20de%20Castro.&location=Igreja%20Matriz%20de%20Sant%27Ana%20%E2%80%93%20Centro%2C%20Castro%20%28PR%29"
   }
 ]
