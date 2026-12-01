@@ -56,19 +56,48 @@ arquivos_gerados = set()
 # ----------------------------------------------------------------------------
 # Ferramentas de imagem e PDF (instaladas sozinhas na primeira vez)
 # ----------------------------------------------------------------------------
+def instalar(pacote):
+    subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--user', '--quiet',
+                           '--disable-pip-version-check', pacote])
+    site.addsitedir(site.getusersitepackages())
+
+
 def garantir_dependencias():
+    """A ferramenta de imagens (Pillow) é usada sempre; a de PDF só quando precisa (veja ferramenta_pdf)."""
     try:
-        import pymupdf  # noqa: F401
         from PIL import Image  # noqa: F401
     except ImportError:
-        print('Instalando as ferramentas de imagem e PDF (só na primeira vez)...')
-        subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--user', '--quiet',
-                               '--disable-pip-version-check', 'pymupdf', 'pillow'])
-        site.addsitedir(site.getusersitepackages())
+        print('Instalando a ferramenta de imagens (só na primeira vez)...')
+        instalar('pillow')
+
+
+_pymupdf = None
+
+
+def ferramenta_pdf():
+    """
+    Carrega a ferramenta de PDF (pymupdf) só quando um PDF novo ou alterado
+    precisa ser lido. Alguns computadores bloqueiam essa ferramenta (política de
+    segurança do Windows); nesse caso o resto do site continua sendo atualizado.
+    """
+    global _pymupdf
+    if _pymupdf is None:
+        try:
+            import pymupdf
+        except ImportError:
+            try:
+                print('Instalando a ferramenta de PDF (só na primeira vez)...')
+                instalar('pymupdf')
+                import pymupdf
+            except Exception:
+                raise RuntimeError('este computador não conseguiu abrir a ferramenta de PDF (pode ser bloqueio '
+                                   'de segurança do Windows). Use outro computador para este PDF, ou coloque as '
+                                   'páginas como imagens (pagina-01.png, pagina-02.png...) no lugar do PDF')
+        _pymupdf = pymupdf
+    return _pymupdf
 
 
 garantir_dependencias()
-import pymupdf  # noqa: E402
 from PIL import Image, ImageChops, ImageFilter, ImageOps, ImageStat  # noqa: E402
 
 
@@ -646,6 +675,30 @@ def salvar_webp(img, destino, lado_max, qualidade, *origens):
     return endereco(destino)
 
 
+MAXIMO_AUTOMATICO = 10      # mais que isso: a imagem foi redesenhada inteira (ruído), não dá para confiar
+
+
+def ler_marcacoes(caminho):
+    """
+    diferencas.txt (feito pelo "MARCAR DIFERENÇAS (7 erros).html", ou à mão):
+    uma diferença por linha, "horizontal %, vertical %, tamanho %", ex.: 22.5, 81.3, 7
+    Linhas começando com # são comentários. Devolve a lista ou None se não houver arquivo.
+    """
+    if not caminho.exists():
+        return None
+    marcas = []
+    for linha in ler_texto(caminho).split('\n'):
+        linha = linha.split('#', 1)[0].strip()
+        numeros = [float(n.replace(',', '.')) for n in re.findall(r'\d+(?:[.,]\d+)?', linha)]
+        if len(numeros) >= 2:
+            x, y = numeros[0], numeros[1]
+            r = numeros[2] if len(numeros) >= 3 else 5
+            if 0 <= x <= 100 and 0 <= y <= 100:
+                marcas.append({'x': round(x / 100, 4), 'y': round(y / 100, 4),
+                               'r': round(min(0.2, max(0.03, r / 100)), 4)})
+    return marcas
+
+
 def gerar_sete_erros(pasta, destino, nome_pasta):
     """
     Subpasta "7 erros" de uma história, com duas imagens: a original (nome com
@@ -658,6 +711,7 @@ def gerar_sete_erros(pasta, destino, nome_pasta):
         return None
     imagens = sorted(f for f in subpasta.iterdir()
                      if f.is_file() and f.suffix.lower() in EXT_IMAGEM and not ignorado(f))
+    marcacoes = ler_marcacoes(subpasta / 'diferencas.txt')
     if not imagens:
         return None
     onde = f'Clubinho › "{nome_pasta}" › pasta "{subpasta.name}"'
@@ -678,13 +732,27 @@ def gerar_sete_erros(pasta, destino, nome_pasta):
         b, ajuste = encaixar(a, b)
         if ajuste:
             avisos.append(f'{onde}: {ajuste}.')
-        diferencas = achar_diferencas(a, b)
+        if marcacoes is not None:
+            diferencas = marcacoes      # marcadas por você: valem mais que a detecção automática
+        else:
+            diferencas = achar_diferencas(a, b)
+            if len(diferencas) > MAXIMO_AUTOMATICO:
+                problemas.append(
+                    f'{onde}: a comparação automática achou {len(diferencas)} diferenças. Parece que a imagem '
+                    'foi redesenhada inteira (comum em imagens feitas por inteligência artificial), então '
+                    'não dá para confiar. Abra o "MARCAR DIFERENÇAS (7 erros).html" (na pasta conteudo), '
+                    'marque as diferenças e rode de novo. Enquanto isso, o site continua com o 7 erros anterior.')
+                return None
         # A cópia é salva já encaixada: os círculos do jogo caem no mesmo lugar nas duas
         endereco_diferente = salvar_webp(b, destino / '7erros-diferente.webp', LADO_PAGINA, 90, original, diferente)
     if not diferencas:
-        problemas.append(f'{onde}: não encontrei diferenças entre as duas imagens. Confira se a segunda é mesmo a modificada.')
+        problemas.append(f'{onde}: ' + ('o diferencas.txt não tem nenhuma marcação válida.' if marcacoes is not None else
+                         'não encontrei diferenças entre as duas imagens. Confira se a segunda é mesmo a modificada.'))
         return None
-    if len(diferencas) != 7:
+    if marcacoes is not None:
+        if len(diferencas) != 7:
+            avisos.append(f'{onde}: o diferencas.txt tem {len(diferencas)} marcação(ões); o jogo vai pedir {len(diferencas)}.')
+    elif len(diferencas) != 7:
         avisos.append(f'{onde}: encontrei {len(diferencas)} diferença(s), e o jogo vai pedir {len(diferencas)}. '
                       'Se você fez 7, talvez duas estejam muito juntas (contam como uma) ou alguma seja pequena demais.')
     return {
@@ -716,7 +784,22 @@ def gerar_clubinho():
         prefixo = 'pagina' if formato == 'pagina' else 'quadro'
 
         enderecos, pdf_download = [], None
-        if pdfs:
+        quer_pdf_leve = chave(info.get('pdf para baixar', 'sim')) not in ('nao', 'n', 'no')
+        leve = destino / (identificador + '.pdf')
+        prontas = sorted(destino.glob(f'{prefixo}-*.webp')) if pdfs else []
+        if (pdfs and prontas and (pasta / 'textos.txt').exists()
+                and all(atualizado(f, pdfs[0]) for f in prontas)
+                and (not quer_pdf_leve or atualizado(leve, pdfs[0]))):
+            # PDF não mudou desde a última vez: usa as páginas já convertidas
+            # (não precisa abrir o PDF nem a ferramenta de PDF)
+            for saida in prontas:
+                arquivos_gerados.add(saida.resolve())
+                enderecos.append(endereco(saida))
+            if quer_pdf_leve:
+                arquivos_gerados.add(leve.resolve())
+                pdf_download = leve
+        elif pdfs:
+            pymupdf = ferramenta_pdf()
             pdf = pdfs[0]
             documento = pymupdf.open(pdf)
             for i, pagina in enumerate(documento, start=1):
@@ -729,8 +812,7 @@ def gerar_clubinho():
                 arquivos_gerados.add(saida.resolve())
                 enderecos.append(endereco(saida))
             # Versão leve em PDF para baixar (padrão: sim)
-            if chave(info.get('pdf para baixar', 'sim')) not in ('nao', 'n', 'no'):
-                leve = destino / (identificador + '.pdf')
+            if quer_pdf_leve:
                 if not atualizado(leve, pdf):
                     novo = pymupdf.open()
                     for i, pagina in enumerate(documento, start=1):

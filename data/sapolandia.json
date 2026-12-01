@@ -335,7 +335,45 @@
       },
       {
         "tipo": "sete-erros",
-        "quadro": 2
+        "original": "./assets/clubinho/tirinha-1-o-gps-tropeiro/7erros-original.webp?v=762e2ccc",
+        "diferente": "./assets/clubinho/tirinha-1-o-gps-tropeiro/7erros-diferente.webp?v=5838bbdf",
+        "diferencas": [
+          {
+            "x": 0.208,
+            "y": 0.17,
+            "r": 0.04
+          },
+          {
+            "x": 0.404,
+            "y": 0.207,
+            "r": 0.05
+          },
+          {
+            "x": 0.836,
+            "y": 0.332,
+            "r": 0.035
+          },
+          {
+            "x": 0.379,
+            "y": 0.467,
+            "r": 0.04
+          },
+          {
+            "x": 0.486,
+            "y": 0.66,
+            "r": 0.05
+          },
+          {
+            "x": 0.183,
+            "y": 0.698,
+            "r": 0.06
+          },
+          {
+            "x": 0.154,
+            "y": 0.91,
+            "r": 0.07
+          }
+        ]
       }
     ]
   },
@@ -583,7 +621,45 @@
       },
       {
         "tipo": "sete-erros",
-        "quadro": 1
+        "original": "./assets/clubinho/tirinha-2-tecnologia-antiga/7erros-original.webp?v=5bc375d0",
+        "diferente": "./assets/clubinho/tirinha-2-tecnologia-antiga/7erros-diferente.webp?v=4d5e7d88",
+        "diferencas": [
+          {
+            "x": 0.139,
+            "y": 0.349,
+            "r": 0.045
+          },
+          {
+            "x": 0.72,
+            "y": 0.07,
+            "r": 0.09
+          },
+          {
+            "x": 0.212,
+            "y": 0.622,
+            "r": 0.055
+          },
+          {
+            "x": 0.225,
+            "y": 0.813,
+            "r": 0.07
+          },
+          {
+            "x": 0.726,
+            "y": 0.621,
+            "r": 0.05
+          },
+          {
+            "x": 0.659,
+            "y": 0.851,
+            "r": 0.09
+          },
+          {
+            "x": 0.909,
+            "y": 0.839,
+            "r": 0.07
+          }
+        ]
       }
     ]
   },

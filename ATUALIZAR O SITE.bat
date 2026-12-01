@@ -57,7 +57,27 @@ if errorlevel 2 (
   goto fim
 )
 
+rem Sem nome/e-mail configurados o Git nao registra a versao (e nada seria publicado)
+"%GIT%" config user.email >nul 2>nul
+if errorlevel 1 (
+  "%GIT%" reset -q
+  echo.
+  echo  O Git deste computador nao sabe quem esta publicando.
+  echo  Abra o PowerShell nesta pasta e rode, com o seu nome e e-mail:
+  echo     git config user.name "Seu Nome"
+  echo     git config user.email "seu-email@exemplo.com"
+  echo  Depois rode este arquivo de novo. Nada foi publicado.
+  goto fim
+)
+
 "%GIT%" commit -q -m "Atualiza conteudo do site (%date% %time:~0,5%)"
+if errorlevel 1 (
+  "%GIT%" reset -q
+  echo.
+  echo  Nao consegui registrar as mudancas no Git. Veja a mensagem acima.
+  echo  Nada foi publicado.
+  goto fim
+)
 rem Traz mudancas feitas direto no GitHub (ex.: configuracoes) antes de enviar
 "%GIT%" pull -q --rebase
 "%GIT%" push
