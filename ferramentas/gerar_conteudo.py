@@ -664,13 +664,16 @@ def achar_diferencas(a, b):
     return sorted(diferencas, key=lambda d: (round(d['y'] * 5), d['x']))
 
 
-def salvar_webp(img, destino, lado_max, qualidade, *origens):
-    """Grava uma imagem já aberta como .webp (só se as origens mudaram)."""
+def salvar_webp(img, destino, lado_max, qualidade):
+    """
+    Grava uma imagem já aberta como .webp, sempre (são só 2 por história).
+    Assim, trocar as imagens da pasta por arquivos com data mais antiga também
+    funciona; se nada mudou, o arquivo sai idêntico e o Git não vê mudança.
+    """
     destino.parent.mkdir(parents=True, exist_ok=True)
-    if not atualizado(destino, *origens):
-        copia = img.copy()
-        copia.thumbnail((lado_max, lado_max))
-        copia.save(destino, 'WEBP', quality=qualidade, method=6)
+    copia = img.copy()
+    copia.thumbnail((lado_max, lado_max))
+    copia.save(destino, 'WEBP', quality=qualidade, method=6)
     arquivos_gerados.add(destino.resolve())
     return endereco(destino)
 
@@ -699,6 +702,24 @@ def ler_marcacoes(caminho):
     return marcas
 
 
+def qual_e_a_original(imagens):
+    """
+    Das 2 imagens da pasta "7 erros", qual é a original:
+    - a que tem "original" no nome (original.png + diferente.png); ou
+    - a de número menor (figura 1.jpg + figura 2.jpg, "figura 2 (2).jpg" também vale).
+    Devolve None se não der para saber.
+    """
+    if len(imagens) != 2:
+        return None
+    com_original = [f for f in imagens if 'original' in chave(f.stem)]
+    if len(com_original) == 1:
+        return com_original[0]
+    numeros = [re.findall(r'\d+', f.stem) for f in imagens]
+    if all(numeros) and int(numeros[0][0]) != int(numeros[1][0]):
+        return min(zip(imagens, numeros), key=lambda par: int(par[1][0]))[0]
+    return None
+
+
 def gerar_sete_erros(pasta, destino, nome_pasta):
     """
     Subpasta "7 erros" de uma história, com duas imagens: a original (nome com
@@ -715,12 +736,12 @@ def gerar_sete_erros(pasta, destino, nome_pasta):
     if not imagens:
         return None
     onde = f'Clubinho › "{nome_pasta}" › pasta "{subpasta.name}"'
-    originais = [f for f in imagens if 'original' in chave(f.stem)]
-    if len(imagens) != 2 or len(originais) != 1:
-        problemas.append(f'{onde}: coloque só 2 imagens, uma com "original" no nome '
-                         '(ex.: original.png) e a outra com as diferenças (ex.: diferente.png).')
+    original = qual_e_a_original(imagens)
+    if not original:
+        problemas.append(f'{onde}: coloque só 2 imagens: a original (com "original" ou "1" no nome, '
+                         'ex.: original.png ou figura 1.png) e a com as diferenças (ex.: figura 2.png). '
+                         f'Encontrei: {", ".join(f.name for f in imagens)}.')
         return None
-    original = originais[0]
     diferente = next(f for f in imagens if f != original)
     with Image.open(original) as a, Image.open(diferente) as b:
         a = ImageOps.exif_transpose(a).convert('RGB')
@@ -744,7 +765,8 @@ def gerar_sete_erros(pasta, destino, nome_pasta):
                     'marque as diferenças e rode de novo. Enquanto isso, o site continua com o 7 erros anterior.')
                 return None
         # A cópia é salva já encaixada: os círculos do jogo caem no mesmo lugar nas duas
-        endereco_diferente = salvar_webp(b, destino / '7erros-diferente.webp', LADO_PAGINA, 90, original, diferente)
+        endereco_original = salvar_webp(a, destino / '7erros-original.webp', LADO_PAGINA, 90)
+        endereco_diferente = salvar_webp(b, destino / '7erros-diferente.webp', LADO_PAGINA, 90)
     if not diferencas:
         problemas.append(f'{onde}: ' + ('o diferencas.txt não tem nenhuma marcação válida.' if marcacoes is not None else
                          'não encontrei diferenças entre as duas imagens. Confira se a segunda é mesmo a modificada.'))
@@ -757,7 +779,7 @@ def gerar_sete_erros(pasta, destino, nome_pasta):
                       'Se você fez 7, talvez duas estejam muito juntas (contam como uma) ou alguma seja pequena demais.')
     return {
         'tipo': 'sete-erros',
-        'original': converter_imagem(original, destino / '7erros-original.webp', LADO_PAGINA, qualidade=90),
+        'original': endereco_original,
         'diferente': endereco_diferente,
         'diferencas': diferencas,
     }
