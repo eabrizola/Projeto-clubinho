@@ -59,17 +59,6 @@
     "linkAgenda": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Proje%C3%A7%C3%A3o%20mapeada%20%22O%20Segredo%20da%20Magia%20do%20Natal%22&dates=20261201T200000/20261201T220000&ctz=America/Sao_Paulo&details=%C3%9Altima%20sess%C3%A3o%20da%20proje%C3%A7%C3%A3o%20mapeada%2C%20in%C3%A9dita%20em%20Castro%2C%20na%20fachada%20do%20hist%C3%B3rico%20Clube%20Uni%C3%A3o%20e%20Progresso.%20As%20luzes%20contam%20a%20hist%C3%B3ria%20da%20f%C3%A1brica%20do%20Papai%20Noel%20e%20dos%20duendes.%20Depois%20da%20apresenta%C3%A7%C3%A3o%2C%20o%20Papai%20Noel%20e%20sua%20trupe%20entram%20em%20cena%20e%20as%20fam%C3%ADlias%20podem%20tirar%20fotos%20com%20eles.%20Faz%20parte%20do%206%C2%BA%20Fant%C3%A1stico%20Natal%20de%20Castro.&location=Pra%C3%A7a%20Manoel%20Ribas%20%28fachada%20do%20Clube%20Uni%C3%A3o%20e%20Progresso%29%20%E2%80%93%20Centro%2C%20Castro%20%28PR%29"
   },
   {
-    "id": "2026-12-05-exposicao-caminhos-das-tropas",
-    "titulo": "Exposição Caminhos das Tropas",
-    "dataInicio": "2026-12-05",
-    "horaInicio": "10:00",
-    "local": "Museu do Tropeiro – Centro Histórico, Castro (PR)",
-    "descricao": "Abertura da mostra com peças do acervo do Museu do Tropeiro: selas, cangalhas, mapas e fotografias que contam como as tropas de mulas ligaram o Sul do Brasil à feira de Sorocaba, passando pelos Campos Gerais. Visita mediada às 10h e às 15h. Entrada gratuita.",
-    "categoria": "Exposição",
-    "linkAgenda": "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Exposi%C3%A7%C3%A3o%20Caminhos%20das%20Tropas&dates=20261205T100000/20261205T170000&ctz=America/Sao_Paulo&details=Abertura%20da%20mostra%20com%20pe%C3%A7as%20do%20acervo%20do%20Museu%20do%20Tropeiro%3A%20selas%2C%20cangalhas%2C%20mapas%20e%20fotografias%20que%20contam%20como%20as%20tropas%20de%20mulas%20ligaram%20o%20Sul%20do%20Brasil%20%C3%A0%20feira%20de%20Sorocaba%2C%20passando%20pelos%20Campos%20Gerais.%20Visita%20mediada%20%C3%A0s%2010h%20e%20%C3%A0s%2015h.%20Entrada%20gratuita.&location=Museu%20do%20Tropeiro%20%E2%80%93%20Centro%20Hist%C3%B3rico%2C%20Castro%20%28PR%29",
-    "horaFim": "17:00"
-  },
-  {
     "id": "2026-12-18-auto-de-natal",
     "titulo": "Auto de Natal",
     "dataInicio": "2026-12-18",
