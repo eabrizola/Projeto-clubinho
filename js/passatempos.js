@@ -421,8 +421,15 @@
     return { palavra, l, c, dir };
   }
 
-  /** Encaixa as palavras numa grade compacta, cruzando o máximo possível. */
+  /**
+   * Encaixa as palavras numa grade compacta, cruzando o máximo possível.
+   * A largura fica limitada (no celular cada casa precisa caber um dedo e uma
+   * letra); a grade cresce para baixo, o que é fácil de rolar.
+   */
+  const LARGURA_MAXIMA_CRUZADAS = 11;
+
   function montarLayoutCruzadas(entradas, rnd) {
+    const larguraMaxima = Math.max(LARGURA_MAXIMA_CRUZADAS, ...entradas.map((p) => p.letras.length));
     let melhor = null;
     for (let tentativa = 0; tentativa < 40; tentativa++) {
       const ordem = entradas.slice().sort((a, b) => b.letras.length - a.letras.length || rnd() - 0.5);
@@ -431,7 +438,9 @@
         [ordem[0], ordem[j]] = [ordem[j], ordem[0]];
       }
       const mapa = new Map();
-      const colocadas = [colocar(mapa, ordem[0], 0, 0, rnd() < 0.5 ? 'h' : 'v')];
+      // Palavra mais comprida que a largura limite só cabe na horizontal... e vice-versa
+      const primeiraDir = ordem[0].letras.length >= larguraMaxima ? 'h' : (rnd() < 0.5 ? 'h' : 'v');
+      const colocadas = [colocar(mapa, ordem[0], 0, 0, primeiraDir)];
       let pendentes = ordem.slice(1);
       for (let volta = 0; volta < 3 && pendentes.length; volta++) {
         const sobraram = [];
@@ -452,8 +461,8 @@
               const fimC = dir === 'h' ? c + p.letras.length - 1 : c;
               const alt = Math.max(b.maxL, fimL) - Math.min(b.minL, l) + 1;
               const larg = Math.max(b.maxC, fimC) - Math.min(b.minC, c) + 1;
-              if (larg > 13 || alt > 15) continue;
-              opcoes.push({ l, c, dir, nota: cruz * 20 - Math.max(alt, larg) * 2 - alt * larg * 0.05 + rnd() });
+              if (larg > larguraMaxima || alt > 17) continue;
+              opcoes.push({ l, c, dir, nota: cruz * 20 - larg * 3 - alt - alt * larg * 0.05 + rnd() });
             }
           });
           if (!opcoes.length) { sobraram.push(p); return; }

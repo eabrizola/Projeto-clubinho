@@ -1894,7 +1894,7 @@ html.modal-aberto {
 
 .caca__grade {
   display: grid;
-  grid-template-columns: repeat(var(--colunas), 1fr);
+  grid-template-columns: repeat(var(--colunas), minmax(0, 1fr));   /* colunas iguais, nunca mais largas que a tela */
   width: 100%;
   max-width: calc(var(--colunas) * 2.75rem);
   border: 2px solid var(--marinho);
@@ -1987,7 +1987,7 @@ html.modal-aberto {
 
 .cruz__grade {
   display: grid;
-  grid-template-columns: repeat(var(--colunas), 1fr);
+  grid-template-columns: repeat(var(--colunas), minmax(0, 1fr));   /* colunas iguais, nunca mais largas que a tela */
   width: 100%;
   max-width: calc(var(--colunas) * 2.75rem);
 }
@@ -2029,9 +2029,11 @@ html.modal-aberto {
 }
 
 .cruz__letra {
+  display: block;
   width: 100%;
+  min-width: 0;
   height: 100%;
-  padding: 0.35em 0 0;
+  padding: 0.3em 0 0;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -2098,7 +2100,7 @@ html.modal-aberto {
 
 .sudoku__grade {
   display: grid;
-  grid-template-columns: repeat(var(--colunas), 1fr);
+  grid-template-columns: repeat(var(--colunas), minmax(0, 1fr));   /* colunas iguais, nunca mais largas que a tela */
   width: 100%;
   max-width: 22rem;
   border: 3px solid var(--marinho);
