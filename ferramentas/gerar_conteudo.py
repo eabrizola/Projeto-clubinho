@@ -69,7 +69,7 @@ def garantir_dependencias():
 
 garantir_dependencias()
 import pymupdf  # noqa: E402
-from PIL import Image, ImageOps  # noqa: E402
+from PIL import Image, ImageChops, ImageFilter, ImageOps  # noqa: E402
 
 
 # ----------------------------------------------------------------------------
@@ -421,7 +421,7 @@ def rascunho_textos_pdf(documento, destino, unidade):
     destino.write_text('\n'.join(linhas), encoding='utf-8')
 
 
-def ler_passatempos(caminho, nome_pasta, total_quadros):
+def ler_passatempos(caminho, nome_pasta, total_quadros, tem_figuras_prontas=False):
     """
     passatempos.txt (opcional), um bloco por jogo:
         [Caça-palavras]
@@ -490,12 +490,108 @@ def ler_passatempos(caminho, nome_pasta, total_quadros):
             jogo['tamanho'] = 6 if campos.get('tamanho', '').strip() == '6' else 4
         else:
             numero = re.sub(r'\D', '', campos.get('pagina') or campos.get('quadro') or campos.get('imagem') or '')
+            if tem_figuras_prontas:
+                jogos.append(jogo)     # as figuras da pasta "7 erros" entram no lugar
+                continue
             if not numero or not 1 <= int(numero) <= total_quadros:
                 problemas.append(f'{onde}: diga qual página ou quadro usar, de 1 a {total_quadros} (ex.: "Página: 2").')
                 continue
             jogo['quadro'] = int(numero)
         jogos.append(jogo)
     return jogos
+
+
+def achar_diferencas(a, b):
+    """
+    Compara a figura original (a) com a modificada (b) e devolve onde estão as
+    diferenças: [{'x', 'y', 'r'}], frações da largura (x, r) e da altura (y).
+    Mudanças muito próximas viram uma só; pontinhos de compressão são ignorados.
+    """
+    largura = 400
+    altura = max(1, round(largura * a.height / a.width))
+    pa = a.resize((largura, altura), Image.LANCZOS)
+    pb = b.resize((largura, altura), Image.LANCZOS)
+    canais = ImageChops.difference(pa, pb).split()
+    dif = ImageChops.lighter(ImageChops.lighter(canais[0], canais[1]), canais[2])
+    dif = dif.filter(ImageFilter.GaussianBlur(1.2))          # apaga o "chiado" do JPEG
+    mascara = dif.point(lambda v: 255 if v > 28 else 0)
+    mascara = mascara.filter(ImageFilter.MaxFilter(9))       # junta pedaços da mesma mudança
+    px = mascara.load()
+    visto = bytearray(largura * altura)
+    regioes = []
+    for y0 in range(altura):
+        for x0 in range(largura):
+            if visto[y0 * largura + x0] or not px[x0, y0]:
+                continue
+            pilha = [(x0, y0)]
+            visto[y0 * largura + x0] = 1
+            minx = maxx = x0
+            miny = maxy = y0
+            n = 0
+            while pilha:
+                x, y = pilha.pop()
+                n += 1
+                minx, maxx, miny, maxy = min(minx, x), max(maxx, x), min(miny, y), max(maxy, y)
+                for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if 0 <= nx < largura and 0 <= ny < altura and not visto[ny * largura + nx] and px[nx, ny]:
+                        visto[ny * largura + nx] = 1
+                        pilha.append((nx, ny))
+            if n >= 120:          # menor que isso é sujeira (a dilatação sozinha já faz 81)
+                regioes.append((minx, miny, maxx, maxy))
+    diferencas = []
+    for minx, miny, maxx, maxy in regioes:
+        # a dilatação aumentou a caixa em 4px de cada lado
+        raio = max(maxx - minx, maxy - miny) / 2 - 4 + 6
+        diferencas.append({
+            'x': round((minx + maxx) / 2 / largura, 4),
+            'y': round((miny + maxy) / 2 / altura, 4),
+            'r': round(min(0.2, max(0.035, raio / largura)), 4),
+        })
+    return sorted(diferencas, key=lambda d: (round(d['y'] * 5), d['x']))
+
+
+def gerar_sete_erros(pasta, destino, nome_pasta):
+    """
+    Subpasta "7 erros" de uma história, com duas imagens: a original (nome com
+    "original") e a com as diferenças (qualquer outro nome). Devolve o jogo pronto
+    ou None se a pasta não existir ou estiver vazia.
+    """
+    subpasta = next((p for p in pasta.iterdir() if p.is_dir()
+                     and chave(p.name).replace(' ', '') in ('7erros', 'seteerros')), None)
+    if not subpasta:
+        return None
+    imagens = sorted(f for f in subpasta.iterdir()
+                     if f.is_file() and f.suffix.lower() in EXT_IMAGEM and not ignorado(f))
+    if not imagens:
+        return None
+    onde = f'Clubinho › "{nome_pasta}" › pasta "{subpasta.name}"'
+    originais = [f for f in imagens if 'original' in chave(f.stem)]
+    if len(imagens) != 2 or len(originais) != 1:
+        problemas.append(f'{onde}: coloque só 2 imagens, uma com "original" no nome '
+                         '(ex.: original.png) e a outra com as diferenças (ex.: diferente.png).')
+        return None
+    original = originais[0]
+    diferente = next(f for f in imagens if f != original)
+    with Image.open(original) as a, Image.open(diferente) as b:
+        a = ImageOps.exif_transpose(a).convert('RGB')
+        b = ImageOps.exif_transpose(b).convert('RGB')
+        if abs(a.width / a.height - b.width / b.height) > 0.02:
+            problemas.append(f'{onde}: as duas imagens precisam ter o mesmo tamanho '
+                             f'(a original tem {a.width}×{a.height} e a outra {b.width}×{b.height}).')
+            return None
+        diferencas = achar_diferencas(a, b)
+    if not diferencas:
+        problemas.append(f'{onde}: não encontrei diferenças entre as duas imagens. Confira se a segunda é mesmo a modificada.')
+        return None
+    if len(diferencas) != 7:
+        avisos.append(f'{onde}: encontrei {len(diferencas)} diferença(s), e o jogo vai pedir {len(diferencas)}. '
+                      'Se você fez 7, talvez duas estejam muito juntas (contam como uma) ou alguma seja pequena demais.')
+    return {
+        'tipo': 'sete-erros',
+        'original': converter_imagem(original, destino / '7erros-original.webp', LADO_PAGINA, qualidade=90),
+        'diferente': converter_imagem(diferente, destino / '7erros-diferente.webp', LADO_PAGINA, qualidade=90),
+        'diferencas': diferencas,
+    }
 
 
 def gerar_clubinho():
@@ -597,7 +693,15 @@ def gerar_clubinho():
         colorir = achar_imagem(pasta, 'colorir')
         if colorir:
             historia['folhaColorir'] = converter_imagem(colorir, destino / 'colorir.webp', LADO_COLORIR, qualidade=88)
-        passatempos = ler_passatempos(pasta / 'passatempos.txt', pasta.name, len(quadros))
+        sete_erros = gerar_sete_erros(pasta, destino, pasta.name)
+        passatempos = ler_passatempos(pasta / 'passatempos.txt', pasta.name, len(quadros), bool(sete_erros))
+        if sete_erros:
+            # Figuras da pasta "7 erros": ocupam o lugar do [7 erros] do passatempos.txt (ou entram no fim)
+            posicao = next((i for i, j in enumerate(passatempos) if j['tipo'] == 'sete-erros'), None)
+            if posicao is None:
+                passatempos.append(sete_erros)
+            else:
+                passatempos[posicao] = dict(sete_erros, **({'titulo': passatempos[posicao]['titulo']} if 'titulo' in passatempos[posicao] else {}))
         if passatempos:
             historia['passatempos'] = passatempos
         historias.append(historia)

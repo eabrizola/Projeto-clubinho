@@ -6,6 +6,10 @@
  *   { "tipo": "cruzadas", "pistas": [{ "resposta": "MULA", "dica": "Animal de carga" }, ...] }
  *   { "tipo": "sudoku", "tamanho": 4 }        (4 = figuras da turma; 6 = números)
  *   { "tipo": "sete-erros", "quadro": 2 }     (número da página/quadro da história)
+ *   { "tipo": "sete-erros", "original": "...webp", "diferente": "...webp",
+ *     "diferencas": [{ "x": 0.42, "y": 0.31, "r": 0.05 }, ...] }
+ *       (figuras desenhadas à mão; x, y e r são frações da largura/altura,
+ *        calculadas pelo gerador comparando as duas imagens)
  *
  * As grades são montadas aqui mesmo, a partir das palavras e da imagem:
  * - caça-palavras e cruzadas: as palavras são encaixadas sozinhas na grade;
@@ -1228,7 +1232,7 @@
       espelho: 'um detalhe está virado ao contrário',
       some: 'um detalhe sumiu',
       objeto: 'apareceu ' + ({ estrela: 'uma estrela', 'coração': 'um coração', flor: 'uma flor', bolinha: 'uma bolinha' }[d.objeto] || 'um objeto')
-    }[d.tipo];
+    }[d.tipo] || 'tem uma diferença';
     return v + ', ' + h + ': ' + oque;
   }
 
@@ -1236,47 +1240,70 @@
     const quadros = Array.isArray(historia.quadros) ? historia.quadros : [];
     const numero = Number(config.quadro) || 1;
     const quadro = quadros.find((q) => Number(q.ordem) === numero) || quadros[numero - 1];
-    const imagem = config.imagem || (quadro && quadro.imagem);
+    // Duas figuras prontas (desenhadas à mão) ou uma só, com as diferenças criadas aqui
+    const prontas = Boolean(config.original && config.diferente && Array.isArray(config.diferencas) && config.diferencas.length);
+    const imagem = prontas ? config.original : (config.imagem || (quadro && quadro.imagem));
     if (!imagem) return null;
+    const totalEsperado = prontas ? config.diferencas.length : TOTAL_ERROS;
 
-    const casca = cascaJogo(id, config.titulo || 'Jogo dos 7 erros',
-      'As duas figuras parecem iguais, mas a de baixo (ou da direita) tem 7 diferenças. ' +
+    const casca = cascaJogo(id, config.titulo || 'Jogo dos ' + totalEsperado + ' erros',
+      'As duas figuras parecem iguais, mas a de baixo (ou da direita) tem ' + totalEsperado + ' diferença' + (totalEsperado > 1 ? 's' : '') + '. ' +
       'Toque em cada diferença que encontrar, em qualquer uma das figuras.');
     casca.status.textContent = 'Preparando as figuras…';
 
     let rodada = 0;
-    const img = new Image();
-    img.decoding = 'async';
-    img.addEventListener('load', () => montarRodada());
-    img.addEventListener('error', () => {
-      casca.status.textContent = navigator.onLine
-        ? 'A figura deste jogo ainda não está disponível.'
-        : 'Sem internet: a figura deste jogo não pôde ser aberta agora.';
-    });
-    img.src = imagem;
+    function carregar(src) {
+      return new Promise((ok, falha) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.addEventListener('load', () => ok(img), { once: true });
+        img.addEventListener('error', falha, { once: true });
+        img.src = src;
+      });
+    }
+    let imgA = null;
+    Promise.all([carregar(imagem), prontas ? carregar(config.diferente) : null])
+      .then(([a, b]) => { imgA = a; montarRodada(b); })
+      .catch(() => {
+        casca.status.textContent = navigator.onLine
+          ? 'A figura deste jogo ainda não está disponível.'
+          : 'Sem internet: a figura deste jogo não pôde ser aberta agora.';
+      });
 
-    const descricaoCena = quadro && quadro.alt ? String(quadro.alt) : '';
+    const descricaoCena = config.alt ? String(config.alt) : (!prontas && quadro && quadro.alt ? String(quadro.alt) : '');
 
-    function montarRodada() {
+    function montarRodada(imgB) {
       casca.reiniciar();
-      const W = Math.min(900, img.naturalWidth);
-      const H = Math.round(W * img.naturalHeight / img.naturalWidth);
-      const tela = (rotulo) => criar('canvas', { width: String(W), height: String(H), classe: 'erros__tela', role: 'img', 'aria-label': rotulo });
-      const telaA = tela('Figura 1' + (descricaoCena ? ': ' + descricaoCena : ''));
-      const telaB = tela('Figura 2, com 7 diferenças');
-      const ctxA = telaA.getContext('2d');
-      const ctxB = telaB.getContext('2d', { willReadFrequently: true });
-      ctxA.drawImage(img, 0, 0, W, H);
-      ctxB.drawImage(img, 0, 0, W, H);
-
-      let diferencas;
-      try {
-        const original = ctxA.getImageData(0, 0, W, H).data;
-        diferencas = criarDiferencas(ctxB, original, W, H, sorteador(semente + '|erros|' + rodada));
-      } catch (erro) {
-        console.error('7 erros: não foi possível preparar a figura.', erro);
-        casca.status.textContent = 'Não foi possível preparar este jogo neste aparelho.';
-        return;
+      let W, H, telaA, telaB, diferencas;
+      const rotuloA = 'Figura 1' + (descricaoCena ? ': ' + descricaoCena : '');
+      const rotuloB = 'Figura 2, com ' + totalEsperado + ' diferenças';
+      if (prontas) {
+        // Figuras prontas: as diferenças já vêm medidas no JSON (frações da figura)
+        W = imgA.naturalWidth;
+        H = imgA.naturalHeight;
+        telaA = criar('img', { src: imgA.src, alt: rotuloA, classe: 'erros__tela', draggable: 'false' });
+        telaB = criar('img', { src: imgB.src, alt: rotuloB, classe: 'erros__tela', draggable: 'false' });
+        diferencas = config.diferencas
+          .filter((d) => [d.x, d.y, d.r].every(Number.isFinite))
+          .map((d) => ({ cx: d.x * W, cy: d.y * H, r: d.r * W, tipo: 'pronta' }));
+      } else {
+        W = Math.min(900, imgA.naturalWidth);
+        H = Math.round(W * imgA.naturalHeight / imgA.naturalWidth);
+        const tela = (rotulo) => criar('canvas', { width: String(W), height: String(H), classe: 'erros__tela', role: 'img', 'aria-label': rotulo });
+        telaA = tela(rotuloA);
+        telaB = tela(rotuloB);
+        const ctxA = telaA.getContext('2d');
+        const ctxB = telaB.getContext('2d', { willReadFrequently: true });
+        ctxA.drawImage(imgA, 0, 0, W, H);
+        ctxB.drawImage(imgA, 0, 0, W, H);
+        try {
+          const original = ctxA.getImageData(0, 0, W, H).data;
+          diferencas = criarDiferencas(ctxB, original, W, H, sorteador(semente + '|erros|' + rodada));
+        } catch (erro) {
+          console.error('7 erros: não foi possível preparar a figura.', erro);
+          casca.status.textContent = 'Não foi possível preparar este jogo neste aparelho.';
+          return;
+        }
       }
       const total = diferencas.length;
       let achadas = 0;
@@ -1310,17 +1337,19 @@
       }
 
       function aoTocar(evento, tela) {
+        if (achadas === total) return;          // jogo terminado: mantém o "Parabéns"
         const caixa = tela.getBoundingClientRect();
         const x = ((evento.clientX - caixa.left) / caixa.width) * W;
         const y = ((evento.clientY - caixa.top) / caixa.height) * H;
-        // Tolerância: 1,5× o raio, e no mínimo ~24px na tela (dedos grandes)
-        const tolerancia = Math.max(diferencas[0] ? diferencas[0].r * 1.5 : 30, 24 * W / caixa.width);
+        // Tolerância: 1,4× o raio de cada diferença, e no mínimo ~24px na tela (dedos grandes)
+        const minimo = 24 * W / caixa.width;
+        const tolerancia = (d) => Math.max(d.r * 1.4, minimo);
         const alvo = diferencas.filter((d) => !d.achada)
           .map((d) => ({ d, dist: Math.hypot(d.cx - x, d.cy - y) }))
-          .filter((o) => o.dist <= tolerancia)
+          .filter((o) => o.dist <= tolerancia(o.d))
           .sort((a, b) => a.dist - b.dist)[0];
         if (!alvo) {
-          if (diferencas.some((d) => d.achada && Math.hypot(d.cx - x, d.cy - y) <= tolerancia)) {
+          if (diferencas.some((d) => d.achada && Math.hypot(d.cx - x, d.cy - y) <= tolerancia(d))) {
             casca.status.textContent = 'Essa você já achou! Procure as outras.';
             return;
           }
@@ -1338,7 +1367,7 @@
         marcar(alvo.d);
         atualizarContador();
         if (achadas === total) casca.vitoria('Parabéns! Você encontrou as ' + total + ' diferenças!');
-        else casca.status.textContent = 'Achou! ' + descreverLugar(alvo.d, W, H) + '. Faltam ' + (total - achadas) + '.';
+        else casca.status.textContent = 'Achou! ' + descreverLugar(alvo.d, W, H) + '. Falta' + (total - achadas > 1 ? 'm ' : ' ') + (total - achadas) + '.';
       }
 
       [telaA, telaB].forEach((t) => t.addEventListener('click', (e) => aoTocar(e, t)));
@@ -1354,7 +1383,7 @@
       atualizarContador();
       casca.status.textContent = 'Encontre as ' + total + ' diferenças!';
 
-      casca.acoes.replaceChildren(
+      casca.acoes.replaceChildren(...[
         botao('Dica', 'botao--secundario', () => {
           const falta = diferencas.find((d) => !d.achada);
           if (!falta) return;
@@ -1370,11 +1399,12 @@
           diferencas.filter((d) => !d.achada).forEach((d) => marcar(d, 'erros__anel--resposta'));
           casca.status.textContent = 'Todas as diferenças estão marcadas, e a lista está logo abaixo das figuras.';
         }),
-        botao('Outras diferenças', 'botao--secundario', () => {
+        // Figuras prontas não têm outra versão; as automáticas sorteiam novas diferenças
+        prontas ? null : botao('Outras diferenças', 'botao--secundario', () => {
           rodada++;
           montarRodada();
         })
-      );
+      ].filter(Boolean));
     }
 
     return casca.artigo;

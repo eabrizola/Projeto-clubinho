@@ -109,7 +109,8 @@ O GitHub Pages já usa HTTPS, que é obrigatório para o Service Worker e para i
    - `conteudo/eventos/`: um `.txt` por evento;
    - `conteudo/galeria/`: uma pasta por evento (`2026-12-12 Nome do evento`) com as fotos;
    - `conteudo/clubinho/`: uma pasta por revista/tirinha, com o PDF ou as imagens
-     (e, se quiser, um `passatempos.txt` com os jogos daquela história).
+     (e, se quiser, um `passatempos.txt` com os jogos daquela história e, na subpasta
+     `7 erros`, a imagem original e a com as diferenças para um 7 erros desenhado à mão).
 
    O passo a passo, com exemplos, está em **`conteudo/COMO USAR.txt`**. Cada pasta tem um
    arquivo `_MODELO` para copiar.
