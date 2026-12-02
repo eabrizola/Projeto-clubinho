@@ -450,26 +450,50 @@ def rascunho_textos_pdf(documento, destino, unidade):
     destino.write_text('\n'.join(linhas), encoding='utf-8')
 
 
-def ler_passatempos(caminho, nome_pasta, total_quadros, tem_figuras_prontas=False):
+def tipo_do_jogo(nome_bloco):
+    """Nome do bloco [..] do passatempos.txt -> tipo de jogo do site (ou None)."""
+    nome = chave(nome_bloco)
+    if 'quem' in nome:
+        return 'quem-disse'
+    if 'linha' in nome and 'tempo' in nome:
+        return 'linha-do-tempo'
+    if 'ordem' in nome or 'sequenc' in nome:
+        return 'ordem'
+    if 'embaralh' in nome:
+        return 'embaralhada'
+    if 'memoria' in nome:
+        return 'memoria'
+    if 'labirint' in nome:
+        return 'labirinto'
+    if 'quebra' in nome:
+        return 'quebra-cabeca'
+    if 'colorir' in nome or 'pint' in nome:
+        return 'colorir'
+    if 'caca' in nome:
+        return 'caca-palavras'
+    if 'cruzad' in nome:
+        return 'cruzadas'
+    if 'sudoku' in nome:
+        return 'sudoku'
+    if 'erro' in nome or 'diferenc' in nome:
+        return 'sete-erros'
+    return None
+
+
+def ler_passatempos(caminho, nome_pasta, total_quadros, tem_figuras_prontas=False, contexto=None):
     """
-    passatempos.txt (opcional), um bloco por jogo:
-        [Caça-palavras]
-        Palavras: TROPEIRO, MULA, BRUACA
-
-        [Palavras cruzadas]
-        MULA = Animal que carregava a carga das tropas
-
-        [Sudoku]
-        Tamanho: 4            (4 = figuras da turma; 6 = números)
-
-        [7 erros]
-        Página: 2             (a página ou o quadro usado no jogo)
-    "Título:" é opcional em qualquer bloco.
+    passatempos.txt, um bloco por jogo (veja o "_PASSATEMPOS - como usar.txt"
+    em cada pasta de história). Linhas começando com # são ignoradas.
+    contexto: falas, personagens, imagens dos quadros, folha para colorir e
+    figuras da pasta "jogo da memoria" da história.
     """
     if not caminho.exists():
         return []
+    contexto = contexto or {}
     blocos, atual = [], None
     for linha in ler_texto(caminho).split('\n'):
+        if linha.strip().startswith('#'):
+            continue
         m = re.match(r'^\s*\[(.+?)\]\s*$', linha)
         if m:
             atual = {'nome': m.group(1).strip(), 'linhas': []}
@@ -479,19 +503,17 @@ def ler_passatempos(caminho, nome_pasta, total_quadros, tem_figuras_prontas=Fals
 
     jogos = []
     for bloco in blocos:
-        nome = chave(bloco['nome'])
-        tipo = ('caca-palavras' if 'caca' in nome else 'cruzadas' if 'cruzad' in nome else
-                'sudoku' if 'sudoku' in nome else 'sete-erros' if ('erro' in nome or 'diferenc' in nome) else None)
+        tipo = tipo_do_jogo(bloco['nome'])
         onde = f'Clubinho › "{nome_pasta}" › passatempos.txt › [{bloco["nome"]}]'
         if not tipo:
-            problemas.append(f'{onde}: tipo de jogo desconhecido. Use [Caça-palavras], [Palavras cruzadas], [Sudoku] ou [7 erros].')
+            problemas.append(f'{onde}: tipo de jogo desconhecido. Veja os nomes dos 12 jogos no "_PASSATEMPOS - como usar.txt".')
             continue
         campos, pistas, ultimo = {}, [], None
         for linha in bloco['linhas']:
-            if tipo == 'cruzadas' and '=' in linha:
+            if tipo in ('cruzadas', 'embaralhada', 'linha-do-tempo') and '=' in linha:
                 resposta, dica = (p.strip() for p in linha.split('=', 1))
                 if resposta and dica:
-                    pistas.append({'resposta': resposta.upper(), 'dica': dica})
+                    pistas.append({'resposta': resposta if tipo == 'linha-do-tempo' else resposta.upper(), 'dica': dica})
                 continue
             m = re.match(r'^([^:]{1,30}):\s*(.*)$', linha)
             if m:
@@ -502,6 +524,8 @@ def ler_passatempos(caminho, nome_pasta, total_quadros, tem_figuras_prontas=Fals
         jogo = {'tipo': tipo}
         if campos.get('titulo'):
             jogo['titulo'] = campos['titulo']
+        numero = re.sub(r'\D', '', campos.get('pagina') or campos.get('quadro') or campos.get('imagem') or '')
+
         if tipo == 'caca-palavras':
             palavras = [p.strip().upper() for p in re.split(r'[,;]', campos.get('palavras', '')) if p.strip()]
             longas = [p for p in palavras if len(re.sub(r'[^A-Z]', '', sem_acentos(p))) > 14]
@@ -515,15 +539,74 @@ def ler_passatempos(caminho, nome_pasta, total_quadros, tem_figuras_prontas=Fals
                 problemas.append(f'{onde}: escreva pelo menos 3 linhas no formato "RESPOSTA = dica".')
                 continue
             jogo['pistas'] = pistas
+        elif tipo == 'embaralhada':
+            boas = [p for p in pistas if 3 <= len(letras_da_palavra(p['resposta'])) <= 12]
+            if len(boas) < 3:
+                problemas.append(f'{onde}: escreva pelo menos 3 linhas "PALAVRA = dica" (palavras de 3 a 12 letras).')
+                continue
+            jogo['pistas'] = boas
+        elif tipo == 'linha-do-tempo':
+            if len(pistas) < 3:
+                problemas.append(f'{onde}: escreva pelo menos 3 linhas "ANO = o que aconteceu" (ex.: 1977 = Inauguração do Museu do Tropeiro).')
+                continue
+            anos = [re.sub(r'\D', '', p['resposta']) for p in pistas]
+            if all(anos):                           # ordena pelos anos; senão, vale a ordem escrita
+                pistas = [p for _, p in sorted(zip((int(a) for a in anos), pistas), key=lambda par: par[0])]
+            jogo['fatos'] = [{'ano': p['resposta'], 'fato': p['dica']} for p in pistas]
         elif tipo == 'sudoku':
             jogo['tamanho'] = 6 if campos.get('tamanho', '').strip() == '6' else 4
-        else:
-            numero = re.sub(r'\D', '', campos.get('pagina') or campos.get('quadro') or campos.get('imagem') or '')
+        elif tipo == 'quem-disse':
+            falas = contexto.get('falas', [])
+            if len(falas) < 2:
+                problemas.append(f'{onde}: o textos.txt precisa de pelo menos 2 falas com o nome de quem fala (ex.: "Cris: Olá!").')
+                continue
+            jogo['perguntas'] = [{'quem': q, 'fala': f} for q, f in falas]
+            jogo['nomes'] = list(dict.fromkeys(contexto.get('personagens', []) + [q for q, _ in falas]))
+            quantas = re.sub(r'\D', '', campos.get('quantas') or campos.get('perguntas') or '')
+            if quantas:
+                jogo['quantas'] = int(quantas)
+        elif tipo == 'ordem':
+            if total_quadros < 3:
+                problemas.append(f'{onde}: a história precisa de pelo menos 3 quadros ou páginas.')
+                continue
+        elif tipo == 'memoria':
+            pares = re.sub(r'\D', '', campos.get('pares', ''))
+            if pares:
+                jogo['pares'] = int(pares)
+            if len(contexto.get('memoria', [])) >= 2:
+                jogo['figuras'] = contexto['memoria']
+        elif tipo == 'labirinto':
+            tamanho = re.sub(r'\D', '', campos.get('tamanho', ''))
+            if tamanho:
+                jogo['tamanho'] = int(tamanho)
+            if campos.get('personagem'):
+                jogo['personagem'] = campos['personagem']
+            if campos.get('chegada'):
+                jogo['chegada'] = campos['chegada']
+        elif tipo == 'quebra-cabeca':
+            imagens = contexto.get('imagens', [])
+            if numero and 1 <= int(numero) <= len(imagens) and imagens[int(numero) - 1]:
+                jogo['imagem'] = imagens[int(numero) - 1]
+            elif not numero and any(imagens):
+                jogo['imagem'] = next(i for i in imagens if i)
+            elif contexto.get('colorir') and (not numero or chave(campos.get('imagem', '')) == 'colorir'):
+                jogo['imagem'] = contexto['colorir']
+            else:
+                problemas.append(f'{onde}: o quebra-cabeça precisa de uma imagem: um quadro/página com desenho '
+                                 '(ex.: "Quadro: 2") ou a folha para colorir.')
+                continue
+            jogo['tamanho'] = 4 if campos.get('tamanho', '').strip() == '4' else 3
+        elif tipo == 'colorir':
+            if not contexto.get('colorir'):
+                problemas.append(f'{onde}: coloque a folha para colorir (colorir.jpg ou colorir.png) na pasta da história.')
+                continue
+        else:   # 7 erros
             if tem_figuras_prontas:
                 jogos.append(jogo)     # as figuras da pasta "7 erros" entram no lugar
                 continue
             if not numero or not 1 <= int(numero) <= total_quadros:
-                problemas.append(f'{onde}: diga qual página ou quadro usar, de 1 a {total_quadros} (ex.: "Página: 2").')
+                problemas.append(f'{onde}: diga qual página ou quadro usar, de 1 a {total_quadros} (ex.: "Página: 2"), '
+                                 'ou coloque as imagens na pasta "7 erros".')
                 continue
             jogo['quadro'] = int(numero)
         jogos.append(jogo)
@@ -882,13 +965,33 @@ def dica_de_completar(palavra, frases):
     return 'Complete: “' + padrao.sub('____', frase, count=1) + '”'
 
 
-def rascunho_passatempos(destino, info, blocos, personagens):
+def falas_da_historia(blocos):
+    """[(quem, fala)] de todas as falas com nome do textos.txt ("Cris: Olá!")."""
+    resultado = []
+    for numero in sorted(blocos):
+        for linha in blocos[numero].get('texto', '').split('\n'):
+            m = re.match(r'^([^:\n]{1,40}):\s+(.+)$', linha.strip())
+            if m:
+                resultado.append((m.group(1).strip(), m.group(2).strip()))
+    return resultado
+
+
+# Ordem do rodízio: cada história nova começa num ponto diferente da lista,
+# assim os 4 jogos escolhidos variam de uma história para a outra.
+RODIZIO_DE_JOGOS = ['quem-disse', 'caca-palavras', 'labirinto', 'cruzadas', 'ordem', 'memoria',
+                    'embaralhada', 'sudoku', 'colorir', 'quebra-cabeca', 'sete-erros']
+JOGOS_POR_HISTORIA = 4
+
+
+def rascunho_passatempos(destino, info, blocos, personagens, numero=0, recursos=None):
     """
-    Cria um passatempos.txt com caça-palavras, palavras cruzadas e sudoku de
-    figuras, usando as palavras da própria história (textos.txt e info.txt).
-    A pessoa pode abrir, trocar palavras e dicas e rodar de novo.
-    Devolve True se criou o arquivo.
+    Cria um passatempos.txt com 4 jogos escolhidos entre os 12 (rodízio pelo
+    número da pasta, só entre os que a história consegue ter), usando as
+    palavras da própria história. Os outros jogos ficam no arquivo com # na
+    frente: é só tirar o # para trocar. Devolve True se criou o arquivo.
+    recursos: {'imagens': [endereços dos quadros], 'colorir': bool, 'sete_erros_pronto': bool}
     """
+    recursos = recursos or {}
     falas, descricoes = [], []
     for bloco in blocos.values():
         descricoes.append(bloco.get('descricao', ''))
@@ -957,14 +1060,60 @@ def rascunho_passatempos(destino, info, blocos, personagens):
         if dica and all(palavra != r for r, _ in cruzadas):
             cruzadas.append((palavra, dica))
 
+    embaralhadas = [(r, d) for r, d in cruzadas if 3 <= len(letras_da_palavra(r)) <= 12][:6]
+    falas_com_nome = falas_da_historia(blocos)
+    imagens = recursos.get('imagens', [])
+    com_desenho = [i for i, e in enumerate(imagens, start=1) if e]
+
+    # Bloco de cada jogo (None = esta história não consegue ter o jogo)
+    jogos = {
+        'caca-palavras': ['[Caça-palavras]', 'Palavras: ' + ', '.join(caca)] if len(caca) >= 3 else None,
+        'cruzadas': ['[Palavras cruzadas]'] + [f'{r} = {d}' for r, d in cruzadas] if len(cruzadas) >= 3 else None,
+        'embaralhada': ['[Palavra embaralhada]'] + [f'{r} = {d}' for r, d in embaralhadas] if len(embaralhadas) >= 3 else None,
+        'quem-disse': ['[Quem disse?]', 'Quantas: 5']
+                      if len(falas_com_nome) >= 2 and len(set(personagens) | {q for q, _ in falas_com_nome}) >= 2 else None,
+        'ordem': ['[Coloque em ordem]'] if len(blocos) >= 3 or len(imagens) >= 3 else None,
+        'sudoku': ['[Sudoku]', 'Tamanho: 4'],
+        'memoria': ['[Jogo da memória]', 'Pares: 6'],
+        'labirinto': ['[Labirinto]', 'Personagem: Chico', 'Chegada: o Pouso do Iapó', 'Tamanho: 8'],
+        'colorir': ['[Colorir no site]'] if recursos.get('colorir') else None,
+        'quebra-cabeca': (['[Quebra-cabeça]', f'Quadro: {com_desenho[min(1, len(com_desenho) - 1)]}', 'Tamanho: 3']
+                          if com_desenho else ['[Quebra-cabeça]', 'Imagem: colorir', 'Tamanho: 3']
+                          if recursos.get('colorir') else None),
+        'sete-erros': (['[7 erros]'] if recursos.get('sete_erros_pronto') else
+                       ['[7 erros]', f'Quadro: {com_desenho[min(1, len(com_desenho) - 1)]}'] if com_desenho else None),
+    }
+    possiveis = [j for j in RODIZIO_DE_JOGOS if jogos.get(j)]
+    escolhidos = []
+    if recursos.get('sete_erros_pronto'):
+        escolhidos.append('sete-erros')        # as figuras da pasta "7 erros" já estão prontas: entram sempre
+    inicio = (numero * 3) % len(possiveis) if possiveis else 0
+    for k in range(len(possiveis)):
+        if len(escolhidos) >= JOGOS_POR_HISTORIA:
+            break
+        jogo = possiveis[(inicio + k) % len(possiveis)]
+        if jogo not in escolhidos:
+            escolhidos.append(jogo)
+    # O primeiro da lista é o que aparece de cara no site
+    escolhidos.sort(key=lambda j: 0 if j != 'sete-erros' else 1)
+
     linhas = ['# Criado sozinho pelo "ATUALIZAR O SITE" com as palavras da história.',
-              '# Pode mudar à vontade: troque palavras e dicas e rode de novo.',
+              '# Os 4 jogos abaixo aparecem no site (o PRIMEIRO aparece de cara; os',
+              '# outros, no botão "Mais jogos"). Para trocar um jogo, ponha # na frente',
+              '# das linhas dele e tire o # das linhas de outro, lá embaixo.',
+              '# Pode mudar palavras e dicas à vontade. Veja o "_PASSATEMPOS - como usar.txt".',
               '# Se apagar este arquivo, ele é criado outra vez.', '']
-    if len(caca) >= 3:
-        linhas += ['[Caça-palavras]', 'Palavras: ' + ', '.join(caca), '']
-    if len(cruzadas) >= 3:
-        linhas += ['[Palavras cruzadas]'] + [f'{r} = {d}' for r, d in cruzadas] + ['']
-    linhas += ['[Sudoku]', 'Tamanho: 4', '']
+    for jogo in escolhidos:
+        linhas += jogos[jogo] + ['']
+    linhas += ['# ==================== OUTROS JOGOS ====================',
+               '# Tire o # da frente das linhas de um jogo para ele aparecer no site.', '']
+    for jogo in RODIZIO_DE_JOGOS:
+        if jogo not in escolhidos and jogos.get(jogo):
+            linhas += ['# ' + l for l in jogos[jogo]] + ['']
+    linhas += ['# [Linha do tempo]',
+               '# (escreva os fatos, um por linha: ANO = o que aconteceu; o jogo embaralha)',
+               '# 1977 = Inauguração do Museu do Tropeiro',
+               '# ANO = outro fato', '# ANO = outro fato', '']
     destino.write_text('\n'.join(linhas), encoding='utf-8')
     return True
 
@@ -1001,16 +1150,165 @@ Se a pasta estiver vazia, a história fica sem o 7 erros (sem problema).
 '''
 
 
-def preparar_pasta_sete_erros(pasta):
-    """Garante a pasta "7 erros" com o LEIA-ME atualizado em cada história."""
-    subpasta = next((p for p in pasta.iterdir() if p.is_dir()
-                     and chave(p.name).replace(' ', '') in ('7erros', 'seteerros')), None)
-    if not subpasta:
-        subpasta = pasta / '7 erros'
-        subpasta.mkdir()
-    leia_me = subpasta / 'LEIA-ME.txt'
-    if not leia_me.exists() or ler_texto(leia_me) != LEIA_ME_SETE_ERROS:
-        leia_me.write_text(LEIA_ME_SETE_ERROS, encoding='utf-8')
+LEIA_ME_MEMORIA = '''JOGO DA MEMÓRIA COM FIGURAS PRÓPRIAS (opcional)
+================================================
+
+Sem nada nesta pasta, o jogo da memória usa as figuras da turma
+(Chico, Capy, Nhô Nenê, Capitão...).
+
+Para usar outras figuras, coloque aqui de 2 a 8 imagens (.png, .jpg ou
+.webp). O NOME do arquivo é o nome que aparece para quem usa leitor de
+tela, então capriche:
+
+   bruaca.png        -> "Bruaca"
+   Seo Jonas.png     -> "Seo Jonas"
+   mula com carga.jpg -> "Mula com carga"
+
+Dicas: figuras com fundo branco ou transparente, todas parecidas no
+tamanho. Cada figura vira um par de cartas.
+
+Depois, dê dois cliques no "ATUALIZAR O SITE.bat".
+'''
+
+GUIA_PASSATEMPOS = '''PASSATEMPOS DESTA HISTÓRIA: COMO USAR
+=====================================
+
+Os jogos ficam no arquivo passatempos.txt (nesta mesma pasta).
+- O PRIMEIRO jogo do arquivo aparece de cara no site.
+- Os outros ficam no botão "Mais jogos". O ideal são 4 jogos por história.
+- Linhas com # na frente são ignoradas: é assim que se "desliga" um jogo.
+- Se não houver passatempos.txt, o "ATUALIZAR O SITE" cria um sozinho,
+  escolhendo 4 jogos diferentes a cada história (para não ficar repetitivo)
+  e deixando os outros com # para você trocar.
+- "Título: ..." é opcional em qualquer jogo (ex.: Título: Ache os bichos).
+
+Este arquivo é só de instruções (começa com "_" e não vai para o site).
+Ele é atualizado sozinho; não precisa editar.
+
+
+OS 12 JOGOS
+-----------
+
+1) CAÇA-PALAVRAS
+   [Caça-palavras]
+   Palavras: TROPEIRO, MULA, BRUACA, CHARQUE, MUSEU
+   (de 3 a 12 palavras, até 14 letras cada)
+
+2) PALAVRAS CRUZADAS
+   [Palavras cruzadas]
+   MULA = Animal que carregava a carga das tropas
+   BRUACA = Bolsa de couro cru para levar mantimentos
+   (uma linha por palavra: RESPOSTA = dica; no mínimo 3)
+
+3) SUDOKU (com as figuras da turma)
+   [Sudoku]
+   Tamanho: 4        (4 = figuras da turma; 6 = números, mais difícil)
+
+4) 7 ERROS
+   [7 erros]
+   Com desenho próprio: coloque as imagens na pasta "7 erros" (veja o
+   LEIA-ME de lá: figura 1, figura 2 e a figura 3 com os erros circulados).
+   Sem imagens na pasta, escreva qual quadro usar e o site cria as
+   diferenças sozinho:   Quadro: 2
+
+5) QUEM DISSE?
+   [Quem disse?]
+   Quantas: 5
+   Mostra falas da história e a criança escolhe quem falou. As falas vêm
+   sozinhas do textos.txt (linhas como "Cris: Olá!").
+
+6) COLOQUE EM ORDEM
+   [Coloque em ordem]
+   Os quadros (ou páginas) aparecem embaralhados para pôr na ordem.
+   Sem desenho, usa a descrição de cada quadro. Precisa de 3 ou mais.
+
+7) PALAVRA EMBARALHADA
+   [Palavra embaralhada]
+   BRUACA = Bolsa de couro que ia na mula
+   CHARQUE = Carne seca, um tesouro na estrada
+   (igual às cruzadas: PALAVRA = dica; de 3 a 12 letras; no mínimo 3)
+
+8) JOGO DA MEMÓRIA
+   [Jogo da memória]
+   Pares: 6          (de 2 a 8)
+   Usa as figuras da turma ou as imagens da pasta "jogo da memoria".
+
+9) LABIRINTO
+   [Labirinto]
+   Personagem: Chico           (Chico, Capy, Nhô Nenê ou Capitão)
+   Chegada: o Pouso do Iapó    (para onde o personagem precisa ir)
+   Tamanho: 8                  (de 5 a 14; maior = mais difícil)
+   O labirinto é sorteado: cada "Novo labirinto" é diferente.
+
+10) QUEBRA-CABEÇA
+   [Quebra-cabeça]
+   Quadro: 2         (qual quadro/página vira o quebra-cabeça)
+   Tamanho: 3        (3 = 9 peças; 4 = 16 peças)
+   Sem desenho nos quadros, use a folha para colorir:  Imagem: colorir
+
+11) COLORIR NO SITE
+   [Colorir no site]
+   Pinta a folha para colorir (colorir.jpg desta pasta) no próprio
+   celular, com balde de tinta, e salva o desenho.
+
+12) LINHA DO TEMPO
+   [Linha do tempo]
+   1704 = Primeiros tropeiros pousam às margens do Rio Iapó
+   1977 = Inauguração do Museu do Tropeiro
+   (uma linha por fato: ANO = o que aconteceu; no mínimo 3. O site
+    embaralha e a criança põe do mais antigo ao mais recente.
+    ATENÇÃO: os anos acima são só um exemplo de formato; confira as
+    datas antes de usar.)
+
+
+EXEMPLO DE passatempos.txt COM 4 JOGOS
+--------------------------------------
+
+[Quem disse?]
+Quantas: 5
+
+[Caça-palavras]
+Palavras: TROPEIRO, MULA, BRUACA, CHARQUE, MUSEU
+
+[Labirinto]
+Personagem: Capy
+Chegada: a beira do Rio Iapó
+
+[7 erros]
+'''
+
+
+def preparar_pastas_da_historia(pasta):
+    """Garante, em cada história, as pastas "7 erros" e "jogo da memoria" e o guia dos passatempos."""
+    def garantir(nomes_aceitos, nome_novo, leia_me_texto):
+        subpasta = next((p for p in pasta.iterdir() if p.is_dir()
+                         and chave(p.name).replace(' ', '') in nomes_aceitos), None)
+        if not subpasta:
+            subpasta = pasta / nome_novo
+            subpasta.mkdir()
+        leia_me = subpasta / 'LEIA-ME.txt'
+        if not leia_me.exists() or ler_texto(leia_me) != leia_me_texto:
+            leia_me.write_text(leia_me_texto, encoding='utf-8')
+        return subpasta
+
+    garantir(('7erros', 'seteerros'), '7 erros', LEIA_ME_SETE_ERROS)
+    memoria = garantir(('jogodamemoria', 'memoria'), 'jogo da memoria', LEIA_ME_MEMORIA)
+    guia = pasta / '_PASSATEMPOS - como usar.txt'
+    if not guia.exists() or ler_texto(guia) != GUIA_PASSATEMPOS:
+        guia.write_text(GUIA_PASSATEMPOS, encoding='utf-8')
+    return memoria
+
+
+def figuras_da_memoria(subpasta, destino):
+    """Imagens da pasta "jogo da memoria" -> [{'nome', 'imagem'}] (no máximo 8)."""
+    figuras = []
+    arquivos = sorted(f for f in subpasta.iterdir()
+                      if f.is_file() and f.suffix.lower() in EXT_IMAGEM and not ignorado(f))[:8]
+    for i, arquivo in enumerate(arquivos, start=1):
+        nome = re.sub(r'[-_]+', ' ', arquivo.stem).strip()
+        nome = nome[:1].upper() + nome[1:]
+        figuras.append({'nome': nome, 'imagem': converter_imagem(arquivo, destino / f'memoria-{i:02d}.webp', 400, 85)})
+    return figuras
 
 
 def eh_circulada(arquivo):
@@ -1159,12 +1457,23 @@ def gerar_clubinho():
         colorir = achar_imagem(pasta, 'colorir')
         if colorir:
             historia['folhaColorir'] = converter_imagem(colorir, destino / 'colorir.webp', LADO_COLORIR, qualidade=88)
-        preparar_pasta_sete_erros(pasta)
-        if not (pasta / 'passatempos.txt').exists() and rascunho_passatempos(pasta / 'passatempos.txt', info, blocos, personagens):
-            avisos.append(f'Clubinho › "{pasta.name}": criei um passatempos.txt (caça-palavras, cruzadas e sudoku) '
-                          'com as palavras da história. Confira as palavras e as dicas.')
+        pasta_memoria = preparar_pastas_da_historia(pasta)
         sete_erros = gerar_sete_erros(pasta, destino, pasta.name)
-        passatempos = ler_passatempos(pasta / 'passatempos.txt', pasta.name, len(quadros), bool(sete_erros))
+        imagens_quadros = [q['imagem'] for q in quadros]
+        if not (pasta / 'passatempos.txt').exists() and rascunho_passatempos(
+                pasta / 'passatempos.txt', info, blocos, personagens, numero_do_bloco(pasta.name) or posicao,
+                {'imagens': imagens_quadros, 'colorir': bool(historia.get('folhaColorir')),
+                 'sete_erros_pronto': bool(sete_erros)}):
+            avisos.append(f'Clubinho › "{pasta.name}": criei um passatempos.txt com 4 jogos escolhidos para esta '
+                          'história. Confira as palavras e as dicas (e troque os jogos, se quiser).')
+        contexto = {
+            'falas': falas_da_historia(blocos),
+            'personagens': personagens,
+            'imagens': imagens_quadros,
+            'colorir': historia.get('folhaColorir', ''),
+            'memoria': figuras_da_memoria(pasta_memoria, destino),
+        }
+        passatempos = ler_passatempos(pasta / 'passatempos.txt', pasta.name, len(quadros), bool(sete_erros), contexto)
         if sete_erros:
             # Figuras da pasta "7 erros": ocupam o lugar do [7 erros] do passatempos.txt (ou entram no fim)
             posicao = next((i for i, j in enumerate(passatempos) if j['tipo'] == 'sete-erros'), None)

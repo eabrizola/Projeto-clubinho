@@ -2377,6 +2377,449 @@ html.modal-aberto {
   padding-left: 1.5rem;
 }
 
+/* ---------- "Mais jogos": só o primeiro passatempo aparece de cara ---------- */
+.passatempos__acoes {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.25rem;
+}
+
+.passatempos__botao-mais::after {
+  content: " ▾";
+}
+
+.passatempos__botao-mais[aria-expanded="true"]::after {
+  content: " ▴";
+}
+
+/* ---------- Quem disse? e Palavra embaralhada ---------- */
+.quem__progresso {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--magenta);
+}
+
+.quem__fala {
+  margin: 0 0 1rem;
+  padding: 1rem 1.25rem;
+  border-left: 6px solid var(--amarelo);
+  border-radius: 0.75rem;
+  background: #FFF8E6;
+  font-size: 1.1875rem;
+  font-style: italic;
+}
+
+.quem__fala p {
+  margin: 0;
+}
+
+.quem__opcoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.quem__opcao {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--toque-minimo);
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--marinho);
+  border-radius: 0.75rem;
+  background: #FFFFFF;
+  color: var(--marinho);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.quem__opcao:hover {
+  background: #FFF3C4;
+}
+
+.quem__figura {
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: contain;
+}
+
+.quem__opcao--certa {
+  border-color: #2E7D32;
+  background: #E8F5E9;
+  color: #1B5E20;
+}
+
+.quem__opcao--certa::after {
+  content: " ✓";
+}
+
+.quem__opcao--errada,
+.quem__opcao--errada:disabled {
+  border-color: var(--cor-erro);
+  background: #FFEBEE;
+  color: var(--cor-erro);
+  text-decoration: line-through;
+  cursor: default;
+}
+
+.embaralhada__dica {
+  margin: 0 0 0.75rem;
+  font-size: 1.0625rem;
+}
+
+.embaralhada__casas,
+.embaralhada__letras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-bottom: 0.75rem;
+}
+
+.embaralhada__casa,
+.embaralhada__letra {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.5rem;
+  font: inherit;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.embaralhada__casa {
+  border: 2px dashed var(--cor-borda);
+  background: #FFFFFF;
+  color: var(--marinho);
+}
+
+.embaralhada__casa--certa {
+  border: 2px solid #2E7D32;
+  background: #E8F5E9;
+  color: #1B5E20;
+}
+
+.embaralhada__letra {
+  border: 2px solid var(--marinho);
+  background: var(--amarelo);
+  color: var(--marinho);
+  cursor: pointer;
+}
+
+.embaralhada__letra:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+/* ---------- Coloque em ordem e Linha do tempo ---------- */
+.ordem__lista {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.ordem__item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border: 2px solid var(--cor-linha);
+  border-radius: 0.75rem;
+  background: #FFFFFF;
+}
+
+.ordem__item--certo {
+  border-color: #2E7D32;
+  background: #F1F8E9;
+}
+
+.ordem__item--errado {
+  border-color: #E0A800;
+}
+
+.ordem__numero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--marinho);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.ordem__conteudo {
+  min-width: 0;
+}
+
+.ordem__imagem {
+  display: block;
+  width: 100%;
+  max-height: 11rem;
+  object-fit: contain;
+  border-radius: 0.5rem;
+}
+
+.ordem__texto {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.ordem__ano {
+  margin: 0.25rem 0 0;
+  font-weight: 700;
+  color: #1B5E20;
+}
+
+.ordem__botoes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ordem__mover {
+  width: var(--toque-minimo);
+  height: 2.5rem;
+  border: 2px solid var(--marinho);
+  border-radius: 0.5rem;
+  background: #FFFFFF;
+  color: var(--marinho);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.ordem__mover:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* ---------- Jogo da memória ---------- */
+.memoria {
+  display: grid;
+  grid-template-columns: repeat(var(--colunas), minmax(0, 1fr));
+  gap: 0.5rem;
+  max-width: 26rem;
+}
+
+.memoria__carta {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  padding: 0.25rem;
+  border: 2px solid var(--marinho);
+  border-radius: 0.75rem;
+  background: var(--marinho);
+  cursor: pointer;
+}
+
+.memoria__verso {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--amarelo);
+  font-family: var(--fonte-titulo);
+  font-size: 2.25rem;
+}
+
+.memoria__figura {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  visibility: hidden;
+}
+
+.memoria__carta--aberta {
+  background: #FFFFFF;
+}
+
+.memoria__carta--aberta .memoria__verso {
+  display: none;
+}
+
+.memoria__carta--aberta .memoria__figura {
+  visibility: visible;
+}
+
+.memoria__carta--par {
+  border-color: #2E7D32;
+  background: #F1F8E9;
+}
+
+/* ---------- Labirinto ---------- */
+.labirinto__area {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.labirinto {
+  display: grid;
+  grid-template-columns: repeat(var(--colunas), minmax(0, 1fr));
+  width: 100%;
+  max-width: 24rem;
+  border-radius: 0.25rem;
+  background: #FFFFFF;
+}
+
+.labirinto:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 3px;
+}
+
+.labirinto__casa {
+  position: relative;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0 solid var(--marinho);
+}
+
+.labirinto__casa--cima { border-top-width: 3px; }
+.labirinto__casa--direita { border-right-width: 3px; }
+.labirinto__casa--baixo { border-bottom-width: 3px; }
+.labirinto__casa--esquerda { border-left-width: 3px; }
+
+.labirinto__casa--trilha {
+  background: #E3F2FD;
+}
+
+.labirinto__casa--dica {
+  background: #FFF3C4;
+}
+
+.labirinto__peao {
+  position: absolute;
+  inset: 8%;
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+}
+
+.labirinto__chegada {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.labirinto__controles {
+  display: grid;
+  grid-template-columns: repeat(3, var(--toque-minimo));
+  grid-template-areas: ". cima ." "esquerda . direita" ". baixo .";
+  gap: 0.25rem;
+}
+
+.labirinto__seta {
+  width: var(--toque-minimo);
+  height: var(--toque-minimo);
+  border: 2px solid var(--marinho);
+  border-radius: 0.75rem;
+  background: var(--amarelo);
+  color: var(--marinho);
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.labirinto__seta--cima { grid-area: cima; }
+.labirinto__seta--esquerda { grid-area: esquerda; }
+.labirinto__seta--direita { grid-area: direita; }
+.labirinto__seta--baixo { grid-area: baixo; }
+
+/* ---------- Quebra-cabeça ---------- */
+.quebra {
+  display: grid;
+  grid-template-columns: repeat(var(--colunas), minmax(0, 1fr));
+  gap: 2px;
+  width: 100%;
+  max-width: 30rem;
+  padding: 2px;
+  border-radius: 0.5rem;
+  background: var(--marinho);
+}
+
+.quebra__peca {
+  border: 0;
+  background-color: #FFFFFF;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.quebra__peca--escolhida {
+  outline: 4px solid var(--amarelo);
+  outline-offset: -4px;
+}
+
+.quebra__peca:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: -3px;
+}
+
+.quebra__modelo {
+  margin-top: 0.75rem;
+}
+
+.quebra__modelo summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.quebra__modelo img {
+  display: block;
+  max-width: 12rem;
+  margin-top: 0.5rem;
+  border-radius: 0.5rem;
+}
+
+/* ---------- Colorir no site ---------- */
+.pintar__paleta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-bottom: 0.75rem;
+}
+
+.pintar__cor {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid var(--cor-borda);
+  border-radius: 50%;
+  background: var(--cor);
+  cursor: pointer;
+}
+
+.pintar__cor[aria-pressed="true"] {
+  outline: 3px solid var(--marinho);
+  outline-offset: 2px;
+  transform: scale(1.1);
+}
+
+.pintar__moldura {
+  max-width: 34rem;
+  border: 2px solid var(--cor-linha);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+
+.pintar__tela {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .erros__dica {
     animation: piscar-dica 0.6s ease-in-out 3;

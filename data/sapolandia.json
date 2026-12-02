@@ -1075,22 +1075,7 @@
     ],
     "passatempos": [
       {
-        "tipo": "caca-palavras",
-        "palavras": [
-          "BURRINHO",
-          "CRIS",
-          "DITO",
-          "CAPY",
-          "MULA",
-          "FARINHA",
-          "ESTRADA",
-          "BRUACAS",
-          "ARAUCÁRIAS",
-          "ADIANTE"
-        ]
-      },
-      {
-        "tipo": "cruzadas",
+        "tipo": "embaralhada",
         "pistas": [
           {
             "resposta": "BURRINHO",
@@ -1115,20 +1100,51 @@
           {
             "resposta": "ESTRADA",
             "dica": "Complete: “Na ____ a gente aprende logo: mula não empaca à toa.”"
-          },
-          {
-            "resposta": "BRUACAS",
-            "dica": "Complete: “____ e farinha voam.”"
-          },
-          {
-            "resposta": "ARAUCÁRIAS",
-            "dica": "Complete: “Trilha entre ____.”"
           }
         ]
       },
       {
         "tipo": "sudoku",
         "tamanho": 4
+      },
+      {
+        "tipo": "quem-disse",
+        "perguntas": [
+          {
+            "quem": "Cris",
+            "fala": "Na estrada a gente aprende logo: mula não empaca à toa."
+          },
+          {
+            "quem": "Dito",
+            "fala": "Deixem comigo!"
+          },
+          {
+            "quem": "Dito",
+            "fala": "Era um resgate em duas etapas!"
+          }
+        ],
+        "nomes": [
+          "Burrinho",
+          "Cris",
+          "Dito",
+          "Capy"
+        ],
+        "quantas": 5
+      },
+      {
+        "tipo": "caca-palavras",
+        "palavras": [
+          "BURRINHO",
+          "CRIS",
+          "DITO",
+          "CAPY",
+          "MULA",
+          "FARINHA",
+          "ESTRADA",
+          "BRUACAS",
+          "ARAUCÁRIAS",
+          "ADIANTE"
+        ]
       }
     ]
   },
@@ -1189,6 +1205,12 @@
         ]
       },
       {
+        "tipo": "labirinto",
+        "tamanho": 8,
+        "personagem": "Chico",
+        "chegada": "o Pouso do Iapó"
+      },
+      {
         "tipo": "cruzadas",
         "pistas": [
           {
@@ -1226,8 +1248,7 @@
         ]
       },
       {
-        "tipo": "sudoku",
-        "tamanho": 4
+        "tipo": "ordem"
       }
     ]
   },
@@ -1273,22 +1294,14 @@
     ],
     "passatempos": [
       {
-        "tipo": "caca-palavras",
-        "palavras": [
-          "ROSINHA",
-          "BERNA",
-          "CACO",
-          "FIFI",
-          "TOALHA",
-          "CAMPO",
-          "PIQUENIQUE",
-          "RASANTE",
-          "CALOMBO",
-          "TELHADO"
-        ]
+        "tipo": "ordem"
       },
       {
-        "tipo": "cruzadas",
+        "tipo": "memoria",
+        "pares": 6
+      },
+      {
+        "tipo": "embaralhada",
         "pistas": [
           {
             "resposta": "ROSINHA",
@@ -1313,14 +1326,6 @@
           {
             "resposta": "PIQUENIQUE",
             "dica": "Complete: “Um ____ no campo e um aviso que chegou pela metade.”"
-          },
-          {
-            "resposta": "RASANTE",
-            "dica": "Complete: “Berna dá um ____.”"
-          },
-          {
-            "resposta": "CALOMBO",
-            "dica": "Complete: “Um ____ se mexe sob a toalha.”"
           }
         ]
       },
@@ -1371,6 +1376,37 @@
     ],
     "passatempos": [
       {
+        "tipo": "sudoku",
+        "tamanho": 4
+      },
+      {
+        "tipo": "quem-disse",
+        "perguntas": [
+          {
+            "quem": "Seo Nenê",
+            "fala": "Pescaria boa não tem pressa."
+          },
+          {
+            "quem": "Garça Graça",
+            "fala": "A água mudou."
+          },
+          {
+            "quem": "Seo Nenê",
+            "fala": "Taí um causo que eu vou contar."
+          },
+          {
+            "quem": "Garça Graça",
+            "fala": "Sem aumentar."
+          }
+        ],
+        "nomes": [
+          "Seo Nenê",
+          "Garça Graça",
+          "Capy"
+        ],
+        "quantas": 5
+      },
+      {
         "tipo": "caca-palavras",
         "palavras": [
           "NENÊ",
@@ -1386,45 +1422,10 @@
         ]
       },
       {
-        "tipo": "cruzadas",
-        "pistas": [
-          {
-            "resposta": "NENÊ",
-            "dica": "Quem diz: “Pescaria boa não tem pressa.”"
-          },
-          {
-            "resposta": "GARÇA",
-            "dica": "Quem diz: “A água mudou.”"
-          },
-          {
-            "resposta": "CAPY",
-            "dica": "Complete: “A ____ irrompe do rio e dispara pela margem, enrolada na linha.”"
-          },
-          {
-            "resposta": "ÁGUA",
-            "dica": "Complete: “A ____ mudou.”"
-          },
-          {
-            "resposta": "PESCARIA",
-            "dica": "Complete: “____ boa não tem pressa.”"
-          },
-          {
-            "resposta": "BEIRA",
-            "dica": "Complete: “____ do Rio Iapó.”"
-          },
-          {
-            "resposta": "LINHA",
-            "dica": "Complete: “A água faz círculos e a ____ estica.”"
-          },
-          {
-            "resposta": "CAUSO",
-            "dica": "Complete: “Taí um ____ que eu vou contar.”"
-          }
-        ]
-      },
-      {
-        "tipo": "sudoku",
-        "tamanho": 4
+        "tipo": "labirinto",
+        "tamanho": 8,
+        "personagem": "Chico",
+        "chegada": "o Pouso do Iapó"
       }
     ]
   },
@@ -1469,19 +1470,10 @@
     ],
     "passatempos": [
       {
-        "tipo": "caca-palavras",
-        "palavras": [
-          "DITO",
-          "LILI",
-          "CAPY",
-          "FORÇA",
-          "ATRAVESSADA",
-          "PENDURADO",
-          "ARAUCÁRIA",
-          "CONTROLE",
-          "OBSERVA",
-          "BALANÇA"
-        ]
+        "tipo": "labirinto",
+        "tamanho": 8,
+        "personagem": "Chico",
+        "chegada": "o Pouso do Iapó"
       },
       {
         "tipo": "cruzadas",
@@ -1521,8 +1513,11 @@
         ]
       },
       {
-        "tipo": "sudoku",
-        "tamanho": 4
+        "tipo": "ordem"
+      },
+      {
+        "tipo": "memoria",
+        "pares": 6
       }
     ]
   }

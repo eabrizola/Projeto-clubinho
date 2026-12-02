@@ -1411,6 +1411,766 @@
   }
 
   /* ======================================================================
+     Figuras da turma (memória, labirinto e quem disse)
+     ====================================================================== */
+
+  const FIGURAS_TURMA = [
+    { nome: 'Chico', imagem: './img/turma/chico.webp' },
+    { nome: 'Capy', imagem: './img/turma/capivara.webp' },
+    { nome: 'Nhô Nenê', imagem: './img/turma/seo-nene.webp' },
+    { nome: 'Capitão', imagem: './img/turma/capitao.webp' },
+    { nome: 'Capy na boia', imagem: './img/turma/capivara-boia.webp' },
+    { nome: 'Turminha', imagem: './img/turma/turminha-logo.webp' }
+  ];
+
+  /** Figura da turma com esse nome ("Seo Nenê" acha "Nhô Nenê"), ou null. */
+  function figuraDe(nome) {
+    const chave = normalizar(nome).replace(/^(SEO|SEU|NHO|DONA|SENHOR)/, '');
+    if (!chave) return null;
+    return FIGURAS_TURMA.find((f) => {
+      const outra = normalizar(f.nome).replace(/^(SEO|SEU|NHO|DONA|SENHOR)/, '');
+      return outra === chave;
+    }) || null;
+  }
+
+  function carregarImagem(src) {
+    return new Promise((ok, falha) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.addEventListener('load', () => ok(img), { once: true });
+      img.addEventListener('error', falha, { once: true });
+      img.src = src;
+    });
+  }
+
+  /* ======================================================================
+     Quem disse? (as falas vêm do textos.txt da história)
+     ====================================================================== */
+  function quemDisse(config, id, semente) {
+    const perguntas = (config.perguntas || []).filter((p) => p && p.quem && p.fala);
+    const nomes = Array.from(new Set([...(config.nomes || []), ...perguntas.map((p) => p.quem)]));
+    if (perguntas.length < 2 || nomes.length < 2) return null;
+    const total = Math.min(Number(config.quantas) || 5, perguntas.length);
+
+    const casca = cascaJogo(id, config.titulo || 'Quem disse?',
+      'Leia a fala e toque no personagem que disse isso na história.');
+    let rodada = 0, lista = [], atual = 0, acertosDePrimeira = 0, errouEsta = false;
+
+    function montarRodada() {
+      casca.reiniciar();
+      const rnd = sorteador(semente + '|quem|' + rodada);
+      lista = rnd.embaralhar(perguntas.slice()).slice(0, total);
+      atual = 0;
+      acertosDePrimeira = 0;
+      mostrarPergunta(rnd);
+    }
+
+    function mostrarPergunta(rnd) {
+      errouEsta = false;
+      const pergunta = lista[atual];
+      const outros = rnd.embaralhar(nomes.filter((n) => n !== pergunta.quem)).slice(0, 3);
+      const opcoes = rnd.embaralhar([pergunta.quem, ...outros]);
+      const botaoSeguir = botao(atual < lista.length - 1 ? 'Próxima fala ▶' : 'Ver resultado', '', () => {
+        atual++;
+        if (atual < lista.length) mostrarPergunta(rnd);
+        else casca.vitoria('Fim! Você acertou ' + acertosDePrimeira + ' de ' + lista.length + ' de primeira.');
+      });
+      botaoSeguir.hidden = true;
+
+      const botoes = opcoes.map((nome) => {
+        const figura = figuraDe(nome);
+        const b = criar('button', { type: 'button', classe: 'quem__opcao' }, [
+          figura ? criar('img', { src: figura.imagem, alt: '', classe: 'quem__figura', decoding: 'async' }) : null,
+          criar('span', { texto: nome })
+        ]);
+        b.addEventListener('click', () => {
+          if (!botaoSeguir.hidden) return;
+          if (nome === pergunta.quem) {
+            b.classList.add('quem__opcao--certa');
+            if (!errouEsta) acertosDePrimeira++;
+            casca.status.textContent = 'Isso! Foi ' + nome + ' quem disse.';
+            botaoSeguir.hidden = false;
+            botaoSeguir.focus();
+          } else {
+            errouEsta = true;
+            b.classList.add('quem__opcao--errada');
+            b.disabled = true;
+            casca.status.textContent = 'Não foi ' + nome + '. Tente de novo!';
+          }
+        });
+        return b;
+      });
+
+      casca.corpo.replaceChildren(
+        criar('p', { classe: 'quem__progresso', texto: 'Fala ' + (atual + 1) + ' de ' + lista.length }),
+        criar('blockquote', { classe: 'quem__fala' }, [criar('p', { texto: '“' + pergunta.fala + '”' })]),
+        criar('div', { classe: 'quem__opcoes', role: 'group', 'aria-label': 'Quem disse?' }, botoes),
+        botaoSeguir
+      );
+      casca.status.textContent = '';
+    }
+
+    casca.acoes.append(botao('Jogar de novo', 'botao--secundario', () => { rodada++; montarRodada(); }));
+    montarRodada();
+    return casca.artigo;
+  }
+
+  /* ======================================================================
+     Ordenar (usado por "Coloque em ordem" e "Linha do tempo")
+     ====================================================================== */
+  function jogoDeOrdenar(casca, itens, semente, textos) {
+    // itens: [{ rotulo, conteudo(): Node, revelar?(): Node }], na ordem certa
+    let rodada = 0, ordem = [];
+    const lista = criar('ol', { classe: 'ordem__lista' });
+
+    function desenhar(focarIndice, focarClasse) {
+      lista.replaceChildren(...ordem.map((indiceItem, posicao) => {
+        const item = itens[indiceItem];
+        const subir = criar('button', { type: 'button', classe: 'ordem__mover', 'aria-label': 'Subir: ' + item.rotulo, texto: '▲' });
+        const descer = criar('button', { type: 'button', classe: 'ordem__mover', 'aria-label': 'Descer: ' + item.rotulo, texto: '▼' });
+        subir.disabled = posicao === 0;
+        descer.disabled = posicao === ordem.length - 1;
+        subir.addEventListener('click', () => mover(posicao, -1, 'subir'));
+        descer.addEventListener('click', () => mover(posicao, 1, 'descer'));
+        const li = criar('li', { classe: 'ordem__item' }, [
+          criar('span', { classe: 'ordem__numero', 'aria-hidden': 'true', texto: String(posicao + 1) }),
+          criar('div', { classe: 'ordem__conteudo' }, [item.conteudo()]),
+          criar('div', { classe: 'ordem__botoes' }, [subir, descer])
+        ]);
+        if (focarIndice === posicao) {
+          window.setTimeout(() => {
+            const alvo = focarClasse === 'subir' && !subir.disabled ? subir : (!descer.disabled ? descer : subir);
+            alvo.focus({ preventScroll: false });
+          }, 0);
+        }
+        return li;
+      }));
+    }
+
+    function mover(posicao, passo, qual) {
+      const nova = posicao + passo;
+      if (nova < 0 || nova >= ordem.length) return;
+      [ordem[posicao], ordem[nova]] = [ordem[nova], ordem[posicao]];
+      casca.artigo.classList.remove('jogo--vitoria');
+      casca.status.textContent = itens[ordem[nova]].rotulo + ': agora na posição ' + (nova + 1) + '.';
+      desenhar(nova, qual);
+    }
+
+    function conferir() {
+      const certos = ordem.filter((indiceItem, posicao) => indiceItem === posicao).length;
+      Array.from(lista.children).forEach((li, posicao) => {
+        li.classList.toggle('ordem__item--certo', ordem[posicao] === posicao);
+        li.classList.toggle('ordem__item--errado', ordem[posicao] !== posicao);
+      });
+      if (certos === ordem.length) {
+        Array.from(lista.children).forEach((li, posicao) => {
+          const extra = itens[ordem[posicao]].revelar;
+          if (extra) li.querySelector('.ordem__conteudo').append(extra());
+        });
+        casca.vitoria(textos.vitoria);
+      } else {
+        casca.status.textContent = certos + ' de ' + ordem.length + ' no lugar certo (em verde). Continue tentando!';
+      }
+    }
+
+    function montarRodada() {
+      casca.reiniciar();
+      const rnd = sorteador(semente + '|ordem|' + rodada);
+      const base = itens.map((_, i) => i);
+      do { ordem = rnd.embaralhar(base.slice()); } while (ordem.every((v, i) => v === i) && itens.length > 1);
+      desenhar(null);
+      casca.status.textContent = textos.inicio;
+    }
+
+    casca.corpo.replaceChildren(lista);
+    casca.acoes.append(
+      botao('Conferir', '', conferir),
+      botao('Embaralhar de novo', 'botao--secundario', () => { rodada++; montarRodada(); })
+    );
+    montarRodada();
+    return casca.artigo;
+  }
+
+  function ordemDosQuadros(config, id, semente, historia) {
+    const quadros = (Array.isArray(historia.quadros) ? historia.quadros.slice() : [])
+      .sort((a, b) => (Number(a.ordem) || 0) - (Number(b.ordem) || 0));
+    if (quadros.length < 3) return null;
+    const revista = historia.formato === 'pagina';
+    const nome = revista ? 'página' : 'quadro';
+    const casca = cascaJogo(id, config.titulo || 'Coloque a história em ordem',
+      'Os ' + nome + 's estão embaralhados. Use ▲ e ▼ para pôr cada um no lugar e toque em "Conferir".');
+    const itens = quadros.map((q, i) => ({
+      rotulo: (q.alt ? String(q.alt).slice(0, 60) : nome + ' ' + (i + 1)),
+      conteudo: () => (q.imagem
+        ? criar('img', { src: q.imagem, alt: q.alt || '', classe: 'ordem__imagem', loading: 'lazy', decoding: 'async' })
+        : criar('p', { classe: 'ordem__texto', texto: q.alt || q.fala || '' }))
+    }));
+    return jogoDeOrdenar(casca, itens, semente, {
+      inicio: 'Qual ' + nome + ' vem primeiro?',
+      vitoria: 'Parabéns! A história está na ordem certa!'
+    });
+  }
+
+  function linhaDoTempo(config, id, semente) {
+    const fatos = (config.fatos || []).filter((f) => f && f.fato);
+    if (fatos.length < 3) return null;
+    const casca = cascaJogo(id, config.titulo || 'Linha do tempo',
+      'Coloque os acontecimentos em ordem, do mais antigo (em cima) ao mais recente (embaixo). Use ▲ e ▼ e toque em "Conferir".');
+    const itens = fatos.map((f) => ({
+      rotulo: String(f.fato).slice(0, 60),
+      conteudo: () => criar('p', { classe: 'ordem__texto', texto: f.fato }),
+      revelar: () => criar('p', { classe: 'ordem__ano', texto: f.ano ? String(f.ano) : '' })
+    }));
+    return jogoDeOrdenar(casca, itens, semente, {
+      inicio: 'O que aconteceu primeiro?',
+      vitoria: 'Parabéns! A linha do tempo está certinha!'
+    });
+  }
+
+  /* ======================================================================
+     Palavra embaralhada
+     ====================================================================== */
+  function palavraEmbaralhada(config, id, semente) {
+    const pistas = (config.pistas || [])
+      .map((p) => ({ exibir: String(p.resposta || '').trim().toUpperCase(), letras: normalizar(p.resposta), dica: p.dica || '' }))
+      .filter((p) => p.letras.length >= 3 && p.letras.length <= 12);
+    if (pistas.length < 1) return null;
+    const total = Math.min(6, pistas.length);
+    const casca = cascaJogo(id, config.titulo || 'Palavra embaralhada',
+      'As letras estão misturadas. Leia a dica e toque nas letras na ordem certa para formar a palavra (ou digite no teclado).');
+    let rodada = 0, lista = [], atual = 0, acertos = 0;
+    let estado = null;
+
+    function montarRodada() {
+      casca.reiniciar();
+      const rnd = sorteador(semente + '|embaralhada|' + rodada);
+      lista = rnd.embaralhar(pistas.slice()).slice(0, total);
+      atual = 0;
+      acertos = 0;
+      mostrar(rnd);
+    }
+
+    function mostrar(rnd) {
+      const p = lista[atual];
+      let ordem;
+      do { ordem = rnd.embaralhar(p.letras.split('').map((l, i) => ({ l, i }))); }
+      while (ordem.map((o) => o.l).join('') === p.letras && new Set(p.letras).size > 1);
+      estado = { p, usadas: [], resolvida: false };
+      const casas = p.letras.split('').map(() => criar('span', { classe: 'embaralhada__casa' }));
+      const pecas = ordem.map((o) => {
+        const b = criar('button', { type: 'button', classe: 'embaralhada__letra', texto: o.l });
+        b.addEventListener('click', () => usar(b));
+        return b;
+      });
+      estado.casas = casas;
+      estado.pecas = pecas;
+      const seguir = botao(atual < lista.length - 1 ? 'Próxima palavra ▶' : 'Ver resultado', '', () => {
+        atual++;
+        if (atual < lista.length) mostrar(rnd);
+        else casca.vitoria('Fim! Você formou ' + acertos + ' de ' + lista.length + ' palavras.');
+      });
+      seguir.hidden = true;
+      estado.seguir = seguir;
+      const area = criar('div', { classe: 'embaralhada', tabindex: '-1' }, [
+        criar('p', { classe: 'quem__progresso', texto: 'Palavra ' + (atual + 1) + ' de ' + lista.length }),
+        criar('p', { classe: 'embaralhada__dica' }, [criar('strong', { texto: 'Dica: ' }), p.dica]),
+        criar('div', { classe: 'embaralhada__casas', 'aria-hidden': 'true' }, casas),
+        criar('div', { classe: 'embaralhada__letras', role: 'group', 'aria-label': 'Letras embaralhadas' }, pecas),
+        criar('div', { classe: 'jogo__acoes' }, [
+          botao('Apagar letra', 'botao--secundario', apagar),
+          botao('Dica: 1ª letra', 'botao--secundario', primeiraLetra),
+          seguir
+        ])
+      ]);
+      area.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace') { e.preventDefault(); apagar(); return; }
+        const letra = normalizar(e.key);
+        if (letra.length !== 1) return;
+        const peca = estado.pecas.find((b) => !b.disabled && b.textContent === letra);
+        if (peca) { e.preventDefault(); usar(peca); }
+      });
+      casca.corpo.replaceChildren(area);
+      casca.status.textContent = 'Monte a palavra: ' + p.letras.length + ' letras.';
+    }
+
+    function atualizarCasas() {
+      estado.casas.forEach((c, i) => { c.textContent = estado.usadas[i] ? estado.usadas[i].textContent : ''; });
+    }
+
+    function usar(peca) {
+      if (estado.resolvida || peca.disabled) return;
+      peca.disabled = true;
+      estado.usadas.push(peca);
+      atualizarCasas();
+      const formada = estado.usadas.map((b) => b.textContent).join('');
+      if (formada.length < estado.p.letras.length) {
+        casca.status.textContent = 'Formando: ' + formada;
+        return;
+      }
+      if (formada === estado.p.letras) {
+        estado.resolvida = true;
+        acertos++;
+        estado.casas.forEach((c) => c.classList.add('embaralhada__casa--certa'));
+        casca.status.textContent = 'Acertou! A palavra é ' + estado.p.exibir + '.';
+        estado.seguir.hidden = false;
+        estado.seguir.focus();
+      } else {
+        casca.status.textContent = 'Ainda não é "' + formada + '". As letras voltaram: tente de novo!';
+        estado.usadas.forEach((b) => { b.disabled = false; });
+        estado.usadas = [];
+        window.setTimeout(atualizarCasas, 600);
+      }
+    }
+
+    function apagar() {
+      if (estado.resolvida) return;
+      const peca = estado.usadas.pop();
+      if (peca) { peca.disabled = false; atualizarCasas(); }
+    }
+
+    function primeiraLetra() {
+      if (estado.resolvida) return;
+      estado.usadas.forEach((b) => { b.disabled = false; });
+      estado.usadas = [];
+      const certa = estado.pecas.find((b) => b.textContent === estado.p.letras[0]);
+      usar(certa);
+    }
+
+    casca.acoes.append(botao('Jogar de novo', 'botao--secundario', () => { rodada++; montarRodada(); }));
+    montarRodada();
+    return casca.artigo;
+  }
+
+  /* ======================================================================
+     Jogo da memória
+     ====================================================================== */
+  function memoria(config, id, semente) {
+    const figuras = (Array.isArray(config.figuras) && config.figuras.length >= 2 ? config.figuras : FIGURAS_TURMA)
+      .filter((f) => f && f.imagem);
+    const pares = Math.max(2, Math.min(Number(config.pares) || 6, figuras.length, 8));
+    if (figuras.length < 2) return null;
+    const casca = cascaJogo(id, config.titulo || 'Jogo da memória',
+      'Toque em duas cartas para desvirar. Se forem iguais, ficam abertas. Encontre todos os ' + pares + ' pares!');
+    let rodada = 0;
+
+    function montarRodada() {
+      casca.reiniciar();
+      const rnd = sorteador(semente + '|memoria|' + rodada);
+      const escolhidas = rnd.embaralhar(figuras.slice()).slice(0, pares);
+      const cartas = rnd.embaralhar([...escolhidas, ...escolhidas].map((f) => ({ figura: f })));
+      let abertas = [], achados = 0, jogadas = 0, travado = false;
+
+      const botoes = cartas.map((carta, i) => {
+        const b = criar('button', { type: 'button', classe: 'memoria__carta', 'aria-label': 'Carta ' + (i + 1) + ', virada para baixo' }, [
+          criar('span', { classe: 'memoria__verso', 'aria-hidden': 'true', texto: '?' }),
+          criar('img', { src: carta.figura.imagem, alt: '', classe: 'memoria__figura', decoding: 'async', loading: 'lazy' })
+        ]);
+        carta.botao = b;
+        b.addEventListener('click', () => virar(carta, i));
+        return b;
+      });
+
+      function mostrar(carta, i, aberta) {
+        carta.botao.classList.toggle('memoria__carta--aberta', aberta);
+        carta.botao.setAttribute('aria-label', 'Carta ' + (i + 1) + ', ' + (aberta ? carta.figura.nome : 'virada para baixo'));
+      }
+
+      function virar(carta, i) {
+        if (travado || carta.achada || abertas.includes(carta)) return;
+        mostrar(carta, i, true);
+        abertas.push(carta);
+        if (abertas.length < 2) { casca.status.textContent = carta.figura.nome + '. Agora ache o par!'; return; }
+        jogadas++;
+        const [a, b] = abertas;
+        if (a.figura === b.figura) {
+          a.achada = b.achada = true;
+          a.botao.classList.add('memoria__carta--par');
+          b.botao.classList.add('memoria__carta--par');
+          abertas = [];
+          achados++;
+          if (achados === pares) casca.vitoria('Parabéns! Você achou todos os pares em ' + jogadas + ' jogadas!');
+          else casca.status.textContent = 'Par de ' + a.figura.nome + '! Faltam ' + (pares - achados) + '.';
+        } else {
+          travado = true;
+          casca.status.textContent = 'Não são iguais: ' + a.figura.nome + ' e ' + b.figura.nome + '.';
+          window.setTimeout(() => {
+            abertas.forEach((c) => mostrar(c, cartas.indexOf(c), false));
+            abertas = [];
+            travado = false;
+          }, 1000);
+        }
+      }
+
+      const colunas = 4;
+      const grade = criar('div', { classe: 'memoria', role: 'group', 'aria-label': 'Cartas do jogo da memória', style: '--colunas:' + colunas }, botoes);
+      navegacaoPorSetas(grade, colunas, botoes);
+      casca.corpo.replaceChildren(grade);
+      casca.status.textContent = 'Toque numa carta para começar.';
+    }
+
+    casca.acoes.append(botao('Novo jogo', 'botao--secundario', () => { rodada++; montarRodada(); }));
+    montarRodada();
+    return casca.artigo;
+  }
+
+  /* ======================================================================
+     Labirinto (sorteado; a turma leva a tropa até a chegada)
+     ====================================================================== */
+  function labirinto(config, id, semente) {
+    const n = Math.max(5, Math.min(Number(config.tamanho) || 8, 14));
+    const figura = figuraDe(config.personagem || 'Chico') || FIGURAS_TURMA[0];
+    const chegada = config.chegada || 'a chegada';
+    const casca = cascaJogo(id, config.titulo || 'Labirinto',
+      'Leve ' + figura.nome + ' até ' + chegada + ' (a bandeira 🏁). Use as setas do teclado, os botões ou deslize o dedo sobre o labirinto.');
+    let rodada = 0;
+    let estado = null;
+
+    function sortear(rnd) {
+      // paredes: [cima, direita, baixo, esquerda]
+      const celulas = Array.from({ length: n * n }, () => [true, true, true, true]);
+      const visto = new Array(n * n).fill(false);
+      const pilha = [0];
+      visto[0] = true;
+      const passos = [[-1, 0, 0, 2], [0, 1, 1, 3], [1, 0, 2, 0], [0, -1, 3, 1]];
+      while (pilha.length) {
+        const atual = pilha[pilha.length - 1];
+        const l = Math.floor(atual / n), c = atual % n;
+        const opcoes = passos.filter(([dl, dc]) => {
+          const nl = l + dl, nc = c + dc;
+          return nl >= 0 && nl < n && nc >= 0 && nc < n && !visto[nl * n + nc];
+        });
+        if (!opcoes.length) { pilha.pop(); continue; }
+        const [dl, dc, parede, oposta] = opcoes[rnd.inteiro(opcoes.length)];
+        const proxima = (l + dl) * n + (c + dc);
+        celulas[atual][parede] = false;
+        celulas[proxima][oposta] = false;
+        visto[proxima] = true;
+        pilha.push(proxima);
+      }
+      return celulas;
+    }
+
+    function caminho() {
+      const anterior = new Array(n * n).fill(-1);
+      const fila = [estado.pos];
+      const visto = new Set([estado.pos]);
+      const passos = [[-n, 0], [1, 1], [n, 2], [-1, 3]];
+      while (fila.length) {
+        const atual = fila.shift();
+        if (atual === n * n - 1) break;
+        passos.forEach(([d, parede]) => {
+          if (estado.paredes[atual][parede]) return;
+          const prox = atual + d;
+          if (!visto.has(prox)) { visto.add(prox); anterior[prox] = atual; fila.push(prox); }
+        });
+      }
+      const lista = [];
+      for (let i = n * n - 1; i !== -1 && i !== estado.pos; i = anterior[i]) lista.push(i);
+      return lista;
+    }
+
+    function montarRodada() {
+      casca.reiniciar();
+      const paredes = sortear(sorteador(semente + '|labirinto|' + rodada));
+      const celulas = paredes.map((p, i) => {
+        const classes = ['labirinto__casa'];
+        ['cima', 'direita', 'baixo', 'esquerda'].forEach((lado, k) => { if (p[k]) classes.push('labirinto__casa--' + lado); });
+        const casa = criar('div', { classe: classes.join(' ') });
+        if (i === n * n - 1) casa.append(criar('span', { classe: 'labirinto__chegada', 'aria-hidden': 'true', texto: '🏁' }));
+        return casa;
+      });
+      const peao = criar('img', { src: figura.imagem, alt: '', classe: 'labirinto__peao', decoding: 'async' });
+      const grade = criar('div', {
+        classe: 'labirinto',
+        tabindex: '0',
+        role: 'application',
+        'aria-label': 'Labirinto ' + n + ' por ' + n + '. Use as setas para andar.',
+        style: '--colunas:' + n
+      }, celulas);
+      estado = { paredes, celulas, pos: 0, peao, terminou: false };
+      celulas[0].append(peao);
+      celulas[0].classList.add('labirinto__casa--trilha');
+
+      grade.addEventListener('keydown', (e) => {
+        const direcao = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 }[e.key];
+        if (direcao === undefined) return;
+        e.preventDefault();
+        andar(direcao);
+      });
+      let toque = null;
+      grade.addEventListener('touchstart', (e) => {
+        toque = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+      }, { passive: true });
+      grade.addEventListener('touchend', (e) => {
+        if (!toque) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - toque.x, dy = t.clientY - toque.y;
+        toque = null;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) return;
+        andar(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0));
+      }, { passive: true });
+
+      const seta = (texto, rotulo, direcao, classe) => {
+        const b = criar('button', { type: 'button', classe: 'labirinto__seta ' + classe, 'aria-label': rotulo, texto: texto });
+        b.addEventListener('click', () => andar(direcao));
+        return b;
+      };
+      const controles = criar('div', { classe: 'labirinto__controles', role: 'group', 'aria-label': 'Andar' }, [
+        seta('▲', 'Para cima', 0, 'labirinto__seta--cima'),
+        seta('◀', 'Para a esquerda', 3, 'labirinto__seta--esquerda'),
+        seta('▶', 'Para a direita', 1, 'labirinto__seta--direita'),
+        seta('▼', 'Para baixo', 2, 'labirinto__seta--baixo')
+      ]);
+      casca.corpo.replaceChildren(criar('div', { classe: 'labirinto__area' }, [grade, controles]));
+      casca.status.textContent = figura.nome + ' está no canto de cima, à esquerda. A chegada fica no canto de baixo, à direita.';
+    }
+
+    function andar(direcao) {
+      if (estado.terminou) return;
+      if (estado.paredes[estado.pos][direcao]) {
+        casca.status.textContent = 'Ops, parede! Tente outro caminho.';
+        return;
+      }
+      estado.pos += [-n, 1, n, -1][direcao];
+      const casa = estado.celulas[estado.pos];
+      casa.append(estado.peao);
+      casa.classList.add('labirinto__casa--trilha');
+      if (estado.pos === n * n - 1) {
+        estado.terminou = true;
+        casca.vitoria('Parabéns! ' + figura.nome + ' chegou: ' + chegada + '!');
+      } else {
+        const l = Math.floor(estado.pos / n) + 1, c = estado.pos % n + 1;
+        casca.status.textContent = 'Linha ' + l + ', coluna ' + c + '.';
+      }
+    }
+
+    casca.acoes.append(
+      botao('Mostrar o caminho', 'botao--secundario', () => {
+        caminho().forEach((i) => estado.celulas[i].classList.add('labirinto__casa--dica'));
+        casca.status.textContent = 'O caminho até a chegada está marcado em amarelo.';
+      }),
+      botao('Novo labirinto', 'botao--secundario', () => { rodada++; montarRodada(); })
+    );
+    montarRodada();
+    return casca.artigo;
+  }
+
+  /* ======================================================================
+     Quebra-cabeça (toque numa peça e depois em outra para trocar)
+     ====================================================================== */
+  function quebraCabeca(config, id, semente) {
+    if (!config.imagem) return null;
+    const n = Number(config.tamanho) === 4 ? 4 : 3;
+    const casca = cascaJogo(id, config.titulo || 'Quebra-cabeça',
+      'As peças estão misturadas. Toque numa peça e depois em outra para trocar as duas de lugar, até montar a figura.');
+    let rodada = 0, proporcao = 4 / 3;
+    casca.status.textContent = 'Preparando as peças…';
+
+    function montarRodada() {
+      casca.reiniciar();
+      const rnd = sorteador(semente + '|quebra|' + rodada);
+      const total = n * n;
+      let lugar;    // lugar[posição] = peça
+      do { lugar = rnd.embaralhar(Array.from({ length: total }, (_, i) => i)); } while (lugar.every((p, i) => p === i));
+      let escolhida = null;
+
+      const pecas = lugar.map(() => criar('button', { type: 'button', classe: 'quebra__peca' }));
+      function pintar() {
+        pecas.forEach((b, pos) => {
+          const p = lugar[pos];
+          const l = Math.floor(p / n), c = p % n;
+          b.style.backgroundImage = 'url("' + config.imagem + '")';
+          b.style.backgroundSize = (n * 100) + '% ' + (n * 100) + '%';
+          b.style.backgroundPosition = (c * 100 / (n - 1)) + '% ' + (l * 100 / (n - 1)) + '%';
+          b.classList.toggle('quebra__peca--certa', p === pos);
+          b.classList.toggle('quebra__peca--escolhida', escolhida === pos);
+          b.setAttribute('aria-label', 'Posição ' + (pos + 1) + ': peça ' + (p + 1) + (p === pos ? ', no lugar certo' : ''));
+        });
+      }
+      pecas.forEach((b, pos) => b.addEventListener('click', () => {
+        if (lugar.every((p, i) => p === i)) return;
+        if (escolhida === null) {
+          escolhida = pos;
+          casca.status.textContent = 'Peça escolhida. Agora toque onde ela deve ir.';
+        } else if (escolhida === pos) {
+          escolhida = null;
+          casca.status.textContent = '';
+        } else {
+          [lugar[escolhida], lugar[pos]] = [lugar[pos], lugar[escolhida]];
+          escolhida = null;
+          const certas = lugar.filter((p, i) => p === i).length;
+          if (certas === total) casca.vitoria('Parabéns! Você montou o quebra-cabeça!');
+          else casca.status.textContent = certas + ' de ' + total + ' peças no lugar certo.';
+        }
+        pintar();
+      }));
+      pintar();
+      const grade = criar('div', {
+        classe: 'quebra',
+        role: 'group',
+        'aria-label': 'Quebra-cabeça ' + n + ' por ' + n + '. Use as setas para andar.',
+        style: '--colunas:' + n + ';aspect-ratio:' + proporcao
+      }, pecas);
+      navegacaoPorSetas(grade, n, pecas);
+      const modelo = criar('details', { classe: 'quebra__modelo' }, [
+        criar('summary', { texto: 'Ver a figura pronta' }),
+        criar('img', { src: config.imagem, alt: config.alt || 'Figura pronta do quebra-cabeça', loading: 'lazy' })
+      ]);
+      casca.corpo.replaceChildren(grade, modelo);
+      casca.status.textContent = 'Toque numa peça para começar.';
+    }
+
+    casca.acoes.append(botao('Embaralhar de novo', 'botao--secundario', () => { rodada++; montarRodada(); }));
+    carregarImagem(config.imagem)
+      .then((img) => { proporcao = img.naturalWidth / img.naturalHeight; montarRodada(); })
+      .catch(() => { casca.status.textContent = 'A figura deste jogo ainda não está disponível.'; });
+    return casca.artigo;
+  }
+
+  /* ======================================================================
+     Colorir no site (balde de tinta sobre a folha para colorir)
+     ====================================================================== */
+  const CORES_COLORIR = [
+    { nome: 'vermelho', cor: '#E53935' }, { nome: 'laranja', cor: '#FB8C00' }, { nome: 'amarelo', cor: '#FDD835' },
+    { nome: 'verde-claro', cor: '#7CB342' }, { nome: 'verde', cor: '#2E7D32' }, { nome: 'azul-claro', cor: '#4FC3F7' },
+    { nome: 'azul', cor: '#1E62D0' }, { nome: 'roxo', cor: '#8E24AA' }, { nome: 'rosa', cor: '#F48FB1' },
+    { nome: 'marrom', cor: '#8D6E63' }, { nome: 'pele', cor: '#FFCC99' }, { nome: 'cinza', cor: '#9E9E9E' },
+    { nome: 'borracha (branco)', cor: '#FFFFFF' }
+  ];
+
+  function colorirNoSite(config, id, semente, historia) {
+    const imagem = config.imagem || historia.folhaColorir;
+    if (!imagem) return null;
+    const casca = cascaJogo(id, config.titulo || 'Pinte aqui no site',
+      'Escolha uma cor e toque dentro de um espaço do desenho para pintar. Quer pintar no papel? Baixe a folha para colorir logo acima.');
+    casca.status.textContent = 'Preparando o desenho…';
+    let corAtual = CORES_COLORIR[0].cor;
+    let ctx = null, W = 0, H = 0, original = null;
+    const historico = [];
+
+    const tela = criar('canvas', { classe: 'pintar__tela', role: 'img', 'aria-label': 'Desenho para pintar' + (historia.titulo ? ' da história ' + historia.titulo : '') });
+
+    function hexParaRgb(hex) {
+      const v = parseInt(hex.slice(1), 16);
+      return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+    }
+
+    function pintarEm(x, y) {
+      const dados = ctx.getImageData(0, 0, W, H);
+      const px = dados.data;
+      const i0 = (y * W + x) * 4;
+      if (original[y * W + x]) return false;                 // tocou no traço
+      const alvo = [px[i0], px[i0 + 1], px[i0 + 2]];
+      const nova = hexParaRgb(corAtual);
+      if (alvo[0] === nova[0] && alvo[1] === nova[1] && alvo[2] === nova[2]) return false;
+      historico.push(dados.data.slice());
+      if (historico.length > 15) historico.shift();
+      const igual = (p) => !original[p] && px[p * 4] === alvo[0] && px[p * 4 + 1] === alvo[1] && px[p * 4 + 2] === alvo[2];
+      const pilha = [y * W + x];
+      while (pilha.length) {
+        let p = pilha.pop();
+        const linha = Math.floor(p / W);
+        let xa = p % W;
+        while (xa > 0 && igual(p - 1)) { p--; xa--; }
+        let cima = false, baixo = false;
+        while (xa < W && igual(p)) {
+          px[p * 4] = nova[0]; px[p * 4 + 1] = nova[1]; px[p * 4 + 2] = nova[2]; px[p * 4 + 3] = 255;
+          if (linha > 0) {
+            const q = p - W;
+            if (igual(q)) { if (!cima) { pilha.push(q); cima = true; } } else cima = false;
+          }
+          if (linha < H - 1) {
+            const q = p + W;
+            if (igual(q)) { if (!baixo) { pilha.push(q); baixo = true; } } else baixo = false;
+          }
+          p++; xa++;
+        }
+      }
+      ctx.putImageData(dados, 0, 0);
+      return true;
+    }
+
+    tela.addEventListener('click', (e) => {
+      if (!ctx) return;
+      const caixa = tela.getBoundingClientRect();
+      const x = Math.floor((e.clientX - caixa.left) * W / caixa.width);
+      const y = Math.floor((e.clientY - caixa.top) * H / caixa.height);
+      if (x < 0 || y < 0 || x >= W || y >= H) return;
+      casca.status.textContent = pintarEm(x, y) ? '' : 'Toque dentro de um espaço em branco (ou de outra cor).';
+    });
+
+    const botoesCor = CORES_COLORIR.map((c, i) => {
+      const b = criar('button', {
+        type: 'button', classe: 'pintar__cor', style: '--cor:' + c.cor,
+        'aria-label': c.nome, 'aria-pressed': i === 0 ? 'true' : 'false', title: c.nome
+      });
+      b.addEventListener('click', () => {
+        corAtual = c.cor;
+        botoesCor.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        casca.status.textContent = 'Cor escolhida: ' + c.nome + '.';
+      });
+      return b;
+    });
+
+    function limpar() {
+      if (!original) return;
+      const dados = ctx.createImageData(W, H);
+      for (let p = 0; p < W * H; p++) {
+        const v = original[p] ? 30 : 255;
+        dados.data[p * 4] = dados.data[p * 4 + 1] = dados.data[p * 4 + 2] = v;
+        dados.data[p * 4 + 3] = 255;
+      }
+      ctx.putImageData(dados, 0, 0);
+    }
+
+    carregarImagem(imagem).then((img) => {
+      W = Math.min(1000, img.naturalWidth);
+      H = Math.round(W * img.naturalHeight / img.naturalWidth);
+      tela.width = W;
+      tela.height = H;
+      ctx = tela.getContext('2d', { willReadFrequently: true });
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, W, H);
+      ctx.drawImage(img, 0, 0, W, H);
+      // Deixa o desenho só em preto e branco: o que é escuro vira traço (a tinta não passa)
+      const px = ctx.getImageData(0, 0, W, H).data;
+      original = new Uint8Array(W * H);
+      for (let p = 0; p < W * H; p++) {
+        const lum = 0.299 * px[p * 4] + 0.587 * px[p * 4 + 1] + 0.114 * px[p * 4 + 2];
+        original[p] = lum < 150 ? 1 : 0;
+      }
+      limpar();
+      casca.status.textContent = 'Pronto! Escolha uma cor e comece a pintar.';
+    }).catch(() => { casca.status.textContent = 'O desenho ainda não está disponível.'; });
+
+    casca.corpo.replaceChildren(
+      criar('div', { classe: 'pintar__paleta', role: 'group', 'aria-label': 'Cores' }, botoesCor),
+      criar('div', { classe: 'pintar__moldura' }, [tela])
+    );
+    casca.acoes.append(
+      botao('Desfazer', 'botao--secundario', () => {
+        const anterior = historico.pop();
+        if (!anterior) { casca.status.textContent = 'Nada para desfazer.'; return; }
+        ctx.putImageData(new ImageData(anterior, W, H), 0, 0);
+      }),
+      botao('Começar de novo', 'botao--secundario', () => { historico.length = 0; limpar(); casca.status.textContent = 'Desenho limpo.'; }),
+      botao('Salvar meu desenho', '', () => {
+        if (!ctx) return;
+        tela.toBlob((blob) => {
+          if (!blob) return;
+          const link = criar('a', { href: URL.createObjectURL(blob), download: 'meu-desenho-sapolandia.png' });
+          document.body.append(link);
+          link.click();
+          link.remove();
+          window.setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+          casca.status.textContent = 'Desenho salvo no aparelho!';
+        }, 'image/png');
+      })
+    );
+    return casca.artigo;
+  }
+
+  /* ======================================================================
      Montagem da seção
      ====================================================================== */
 
@@ -1418,7 +2178,15 @@
     'caca-palavras': cacaPalavras,
     cruzadas: cruzadas,
     sudoku: sudoku,
-    'sete-erros': seteErros
+    'sete-erros': seteErros,
+    'quem-disse': quemDisse,
+    ordem: ordemDosQuadros,
+    'linha-do-tempo': linhaDoTempo,
+    embaralhada: palavraEmbaralhada,
+    memoria: memoria,
+    labirinto: labirinto,
+    'quebra-cabeca': quebraCabeca,
+    colorir: colorirNoSite
   };
 
   function montar(conteiner, historia, prefixo) {
@@ -1436,10 +2204,36 @@
 
     conteiner.hidden = !artigos.length;
     if (!artigos.length) { conteiner.replaceChildren(); return; }
+
+    // Só o primeiro jogo aparece; os outros ficam atrás do botão "Mais jogos"
+    const [primeiro, ...outros] = artigos;
+    let mais = null;
+    if (outros.length) {
+      const caixa = criar('div', { classe: 'passatempos__mais', id: prefixo + '-mais-jogos', hidden: true }, outros);
+      const rotulo = () => (caixa.hidden ? 'Mais jogos (' + outros.length + ')' : 'Esconder os outros jogos');
+      const botaoMais = criar('button', {
+        type: 'button',
+        classe: 'botao passatempos__botao-mais',
+        'aria-expanded': 'false',
+        'aria-controls': caixa.id
+      }, [rotulo()]);
+      botaoMais.addEventListener('click', () => {
+        caixa.hidden = !caixa.hidden;
+        botaoMais.setAttribute('aria-expanded', String(!caixa.hidden));
+        botaoMais.textContent = rotulo();
+        if (!caixa.hidden) {
+          const titulo = caixa.querySelector('.jogo__titulo');
+          if (titulo) { titulo.setAttribute('tabindex', '-1'); titulo.focus(); }
+        }
+      });
+      mais = [criar('div', { classe: 'passatempos__acoes' }, [botaoMais]), caixa];
+    }
+
     conteiner.replaceChildren(
       criar('h3', { classe: 'colorir__titulo', id: prefixo + '-passatempos', texto: 'Passatempos' }),
       criar('p', { classe: 'colorir__status', texto: 'Leu a história? Agora é hora de brincar! Dá para jogar aqui mesmo, no celular ou no computador.' }),
-      ...artigos
+      primeiro,
+      ...(mais || [])
     );
   }
 
