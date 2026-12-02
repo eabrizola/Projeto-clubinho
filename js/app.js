@@ -788,9 +788,25 @@
      ====================================================================== */
 
   if ('serviceWorker' in navigator) {
+    // Versão nova do site assumiu: recarrega uma vez para mostrar os arquivos novos.
+    // (Só quando já havia uma versão antiga controlando; na primeira visita não recarrega.)
+    const tinhaVersaoAntiga = Boolean(navigator.serviceWorker.controller);
+    let recarregando = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!tinhaVersaoAntiga || recarregando) return;
+      recarregando = true;
+      window.location.reload();
+    });
+
     window.addEventListener('load', () => {
       // scope "./": o Service Worker controla só a pasta do app (ex.: /repositorio/ no GitHub Pages)
-      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((erro) => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).then((registro) => {
+        // App instalado fica aberto em segundo plano por dias: ao voltar para ele,
+        // procura uma versão nova do site
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') registro.update().catch(() => {});
+        });
+      }).catch((erro) => {
         console.warn('Service Worker não registrado:', erro);
       });
     });

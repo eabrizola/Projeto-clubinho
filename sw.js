@@ -16,7 +16,7 @@
  * usuários recebam os arquivos novos (o cache antigo é apagado na ativação).
  */
 
-const VERSAO = 'v23';
+const VERSAO = 'v24';
 
 // Endereços absolutos calculados a partir do escopo do Service Worker
 // (ex.: "https://usuario.github.io/repositorio/"). Nada depende da raiz do domínio.
@@ -64,11 +64,15 @@ const ARQUIVOS_DADOS = [
 ];
 
 /* ---------- Instalação: pré-carrega os arquivos ---------- */
+// cache: 'reload' busca direto no servidor, sem passar pelo cache do navegador
+// (o GitHub Pages manda guardar por 10 min; sem isso, a versão nova podia salvar arquivos velhos)
+const buscarNovos = (lista) => lista.map((url) => new Request(url, { cache: 'reload' }));
+
 self.addEventListener('install', (evento) => {
   evento.waitUntil(
     Promise.all([
-      caches.open(CACHE_ESTATICO).then((cache) => cache.addAll(ARQUIVOS_ESTATICOS)),
-      caches.open(CACHE_DADOS).then((cache) => cache.addAll(ARQUIVOS_DADOS))
+      caches.open(CACHE_ESTATICO).then((cache) => cache.addAll(buscarNovos(ARQUIVOS_ESTATICOS))),
+      caches.open(CACHE_DADOS).then((cache) => cache.addAll(buscarNovos(ARQUIVOS_DADOS)))
     ]).then(() => self.skipWaiting()) // ativa a nova versão sem esperar fechar as abas
   );
 });
