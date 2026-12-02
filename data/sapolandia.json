@@ -1032,5 +1032,208 @@
         ]
       }
     ]
+  },
+  {
+    "id": "causos-1-resgate-na-trilha",
+    "titulo": "Resgate na trilha",
+    "ordem": 8,
+    "serie": "Causos de Sapolândia – Tira 1",
+    "edicao": 1,
+    "temaHistorico": "Na estrada a gente aprende logo: mula não empaca à toa.",
+    "personagens": [
+      "Burrinho",
+      "Cris",
+      "Dito",
+      "Capy"
+    ],
+    "creditos": "Texto: Elton Brizola.",
+    "quadros": [
+      {
+        "ordem": 1,
+        "imagem": "",
+        "fala": "Cris: Na estrada a gente aprende logo: mula não empaca à toa.",
+        "alt": "Trilha entre araucárias. O Burrinho, carregado de bruacas, empaca de orelhas em pé. Cris espera ao lado, tranquilo."
+      },
+      {
+        "ordem": 2,
+        "imagem": "",
+        "fala": "Dito: Deixem comigo!",
+        "alt": "Dito chega de capa ao vento e ergue a mula, com carga e tudo."
+      },
+      {
+        "ordem": 3,
+        "imagem": "",
+        "fala": "CATAPLOFT!",
+        "alt": "Dito pousa a mula alguns metros adiante, bem no caminho da Capy, que passa a toda. Bruacas e farinha voam."
+      },
+      {
+        "ordem": 4,
+        "imagem": "",
+        "fala": "Dito: Era um resgate em duas etapas!",
+        "alt": "Todos brancos de farinha. A mula encara Dito. Cris segura o riso."
+      }
+    ]
+  },
+  {
+    "id": "causos-2-o-sino-enferrujado",
+    "titulo": "O sino enferrujado",
+    "ordem": 9,
+    "serie": "Causos de Sapolândia – Tira 2",
+    "edicao": 2,
+    "temaHistorico": "O cincerro, o sino que a égua madrinha levava no pescoço para guiar a tropa.",
+    "personagens": [
+      "Seo Jonas",
+      "Dunkenfield Jones",
+      "Seo Nenê",
+      "Burrinho"
+    ],
+    "creditos": "Texto: Elton Brizola.",
+    "quadros": [
+      {
+        "ordem": 1,
+        "imagem": "",
+        "fala": "Seo Jonas: Isso aqui rende história.",
+        "alt": "Perto da antiga estação ferroviária, Seo Jonas tira do chão um objeto de metal enferrujado."
+      },
+      {
+        "ordem": 2,
+        "imagem": "",
+        "fala": "Dunkenfield: Formato curioso... Pode ser um transmissor de outra época!",
+        "alt": "Dunkenfield examina o achado com um aparelho cheio de ponteiros, cercado de anotações."
+      },
+      {
+        "ordem": 3,
+        "imagem": "",
+        "fala": "BLEM! BLEM!\nSeo Nenê: É um cincerro. A égua madrinha da tropa levava no pescoço.",
+        "alt": "Seo Nenê passa com a vara de pescar no ombro e sacode o objeto."
+      },
+      {
+        "ordem": 4,
+        "imagem": "",
+        "fala": "Dunkenfield: E não é que o transmissor funciona?",
+        "alt": "O Burrinho aparece e para bem em cima das anotações. Seo Jonas escreve depressa."
+      }
+    ]
+  },
+  {
+    "id": "causos-3-alerta-no-campo",
+    "titulo": "Alerta no campo",
+    "ordem": 10,
+    "serie": "Causos de Sapolândia – Tira 3",
+    "edicao": 3,
+    "temaHistorico": "Um piquenique no campo e um aviso que chegou pela metade.",
+    "personagens": [
+      "Rosinha",
+      "Berna",
+      "Caco",
+      "Fifi"
+    ],
+    "creditos": "Texto: Elton Brizola.",
+    "quadros": [
+      {
+        "ordem": 1,
+        "imagem": "",
+        "fala": "Berna: Alerta no campo!",
+        "alt": "Campo aberto. Rosinha estende uma toalha para o lanche da turma. Berna dá um rasante."
+      },
+      {
+        "ordem": 2,
+        "imagem": "",
+        "fala": "Caco: Fica de olho no chão!",
+        "alt": "Rosinha procura o perigo no céu. Caco aponta o bico para baixo."
+      },
+      {
+        "ordem": 3,
+        "imagem": "",
+        "fala": "Fifi: Bonito telhado. Mas eu não pedi.",
+        "alt": "Um calombo se mexe sob a toalha. A cabeça de Fifi aparece numa ponta."
+      },
+      {
+        "ordem": 4,
+        "imagem": "",
+        "fala": "Berna: Eu avisei!\nRosinha: Avisou. Só faltou dizer o quê.",
+        "alt": "Rosinha arrasta a toalha para longe da toca e sorri para Fifi. Berna estufa o peito."
+      }
+    ]
+  },
+  {
+    "id": "causos-4-pescaria-sem-pressa",
+    "titulo": "Pescaria sem pressa",
+    "ordem": 11,
+    "serie": "Causos de Sapolândia – Tira 4",
+    "edicao": 4,
+    "temaHistorico": "Uma pescaria na beira do Rio Iapó que vira causo.",
+    "personagens": [
+      "Seo Nenê",
+      "Garça Graça",
+      "Capy"
+    ],
+    "creditos": "Texto: Elton Brizola.",
+    "quadros": [
+      {
+        "ordem": 1,
+        "imagem": "",
+        "fala": "Seo Nenê: Pescaria boa não tem pressa.",
+        "alt": "Beira do Rio Iapó. Seo Nenê pesca sentado. Garça Graça observa a água, imóvel."
+      },
+      {
+        "ordem": 2,
+        "imagem": "",
+        "fala": "Garça Graça: A água mudou.",
+        "alt": "A água faz círculos e a linha estica. Seo Nenê se ajeita."
+      },
+      {
+        "ordem": 3,
+        "imagem": "",
+        "fala": "TCHIBUM!",
+        "alt": "A Capy irrompe do rio e dispara pela margem, enrolada na linha. Garça Graça abre a asa como guarda-chuva."
+      },
+      {
+        "ordem": 4,
+        "imagem": "",
+        "fala": "Seo Nenê: Taí um causo que eu vou contar.\nGarça Graça: Sem aumentar.",
+        "alt": "Seo Nenê, ensopado, encontra um peixinho dentro do chapéu. Garça Graça continua sequinha."
+      }
+    ]
+  },
+  {
+    "id": "causos-5-missao-dificil",
+    "titulo": "Missão difícil",
+    "ordem": 12,
+    "serie": "Causos de Sapolândia – Tira 5",
+    "edicao": 5,
+    "temaHistorico": "Nem tudo se resolve na força.",
+    "personagens": [
+      "Dito",
+      "Lili",
+      "Capy"
+    ],
+    "creditos": "Texto: Elton Brizola.",
+    "quadros": [
+      {
+        "ordem": 1,
+        "imagem": "",
+        "fala": "Dito: Deixem comigo!",
+        "alt": "A Capy dorme atravessada na trilha."
+      },
+      {
+        "ordem": 2,
+        "imagem": "",
+        "fala": "",
+        "alt": "Na pressa, Dito se enrosca na capa e fica pendurado num galho de araucária."
+      },
+      {
+        "ordem": 3,
+        "imagem": "",
+        "fala": "Lili: Nem tudo se resolve na força.",
+        "alt": "Lili chega, observa e balança um maço de capim fresco. A Capy levanta e vai atrás."
+      },
+      {
+        "ordem": 4,
+        "imagem": "",
+        "fala": "Dito: Eu tinha tudo sob controle!\nLili: Tinha, sim. Só estava do avesso.",
+        "alt": "Dito continua de cabeça para baixo."
+      }
+    ]
   }
 ]
