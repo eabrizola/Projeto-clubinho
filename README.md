@@ -114,9 +114,11 @@ O GitHub Pages já usa HTTPS, que é obrigatório para o Service Worker e para i
 
    O passo a passo, com exemplos, está em **`conteudo/COMO USAR.txt`**. Cada pasta tem um
    arquivo `_MODELO` para copiar.
-2. Dê **dois cliques em `ATUALIZAR O SITE.bat`**. Ele converte fotos e PDFs, gera os
+2. Para só conferir, sem publicar: **dois cliques em `conteudo/GERAR PASSATEMPOS.bat`**.
+   Ele gera tudo (inclusive o `passatempos.txt` das histórias novas) e mostra o relatório.
+3. Para publicar: **dois cliques em `ATUALIZAR O SITE.bat`** (na raiz). Ele converte fotos e PDFs, gera os
    arquivos de `data/` e `assets/`, mostra um relatório e pergunta se pode publicar.
-3. Responda **S** para publicar (ele faz o `git add`, `commit` e `push`).
+4. Responda **S** para publicar (ele faz o `git add`, `commit` e `push`).
 
 Não edite `data/` nem `assets/noticias`, `assets/galeria` e `assets/clubinho` à mão: o
 gerador (`ferramentas/gerar_conteudo.py`) recria esses arquivos a cada execução.

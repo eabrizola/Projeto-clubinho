@@ -11,7 +11,8 @@ Lê os arquivos simples da pasta  conteudo/  e gera tudo o que o site usa:
     conteudo/clubinho/<pasta da revista>/ ->  data/sapolandia.json + assets/clubinho/
 
 Não é preciso editar nada aqui: veja  conteudo/COMO USAR.txt.
-Rodar:  dois cliques em  "ATUALIZAR O SITE.bat"  (ou: python ferramentas/gerar_conteudo.py)
+Rodar:  dois cliques em  "conteudo/GERAR PASSATEMPOS.bat"  (só gera e confere)
+        ou em  "ATUALIZAR O SITE.bat"  (gera e publica)  (ou: python ferramentas/gerar_conteudo.py)
 
 Regras de segurança:
   - se a pasta de uma seção não existir, o JSON daquela seção NÃO é alterado;
@@ -1169,7 +1170,7 @@ Coloque nesta pasta as imagens do jogo:
   3) (recomendado) uma cópia com os erros CIRCULADOS
      -> com "circulado", "gabarito" ou "3" no nome -> ex.: circulado.png ou figura 3.png
 
-Depois, dê dois cliques no "ATUALIZAR O SITE.bat".
+Depois, dê dois cliques no "GERAR PASSATEMPOS.bat" (pasta conteudo) para conferir.
 
 Com a imagem 3, o gerador acha os círculos e usa cada um como o lugar
 exato de um erro: é o jeito mais certeiro, e funciona mesmo quando a
@@ -1208,7 +1209,7 @@ tela, então capriche:
 Dicas: figuras com fundo branco ou transparente, todas parecidas no
 tamanho. Cada figura vira um par de cartas.
 
-Depois, dê dois cliques no "ATUALIZAR O SITE.bat".
+Depois, dê dois cliques no "GERAR PASSATEMPOS.bat" (pasta conteudo) para conferir.
 '''
 
 GUIA_PASSATEMPOS = '''PASSATEMPOS DESTA HISTÓRIA: COMO USAR
@@ -1224,8 +1225,8 @@ VOCÊ ESCOLHE QUAIS APARECEM, pela linha "Usar:" de cada jogo:
 
 - O combinado são 4 jogos por história (1, 2, 3 e 4).
 - Se nenhum estiver escolhido, a história fica sem passatempos (o
-  relatório do "ATUALIZAR O SITE" avisa).
-- Se não houver passatempos.txt, o "ATUALIZAR O SITE" cria um com os 12
+  relatório do "GERAR PASSATEMPOS" avisa).
+- Se não houver passatempos.txt, o "GERAR PASSATEMPOS" cria um com os 12
   jogos preparados, todos em "Usar: não", para você escolher.
 - Linhas com # na frente são ignoradas (avisos e exemplos).
 - "Título: ..." é opcional em qualquer jogo (ex.: Título: Ache os bichos).
