@@ -1901,6 +1901,10 @@
       grade.addEventListener('touchstart', (e) => {
         toque = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
       }, { passive: true });
+      // Reforço para navegadores que ignoram o touch-action do CSS: o dedo no labirinto não rola a página
+      grade.addEventListener('touchmove', (e) => {
+        if (toque) e.preventDefault();
+      }, { passive: false });
       grade.addEventListener('touchend', (e) => {
         if (!toque) return;
         const t = e.changedTouches[0];

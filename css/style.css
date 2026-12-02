@@ -2671,6 +2671,10 @@ html.modal-aberto {
   max-width: 24rem;
   border-radius: 0.25rem;
   background: #FFFFFF;
+  touch-action: none;             /* deslizar o dedo no labirinto não rola a página */
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .labirinto:focus-visible {
