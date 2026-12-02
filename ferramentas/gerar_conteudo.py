@@ -1025,13 +1025,17 @@ def escrever_passatempos(destino, sugestoes, escolhidos=None):
               '# Pode mudar palavras, dicas e o resto à vontade. Linhas com # são ignoradas.',
               '# Detalhes de cada jogo: "_PASSATEMPOS - como usar.txt" (nesta pasta).',
               '# Se apagar este arquivo, ele é criado outra vez (com todos em "não").', '']
+    # Escolhidos primeiro (1, 2, 3, 4), depois os outros na ordem dos 12 jogos
+    if escolhidos:
+        linhas += ['# ==================== JOGOS ESCOLHIDOS ====================', '']
+    for tipo in sorted(escolhidos, key=lambda t: escolhidos[t][0]):
+        posicao, conteudo = escolhidos[tipo]
+        linhas += [CABECALHO_DO_JOGO[tipo], f'Usar: {posicao}'] + conteudo + ['']
+    if escolhidos:
+        linhas += ['# ==================== OUTROS JOGOS (Usar: não) ====================', '']
     for tipo in ORDEM_DOS_JOGOS:
-        if tipo in escolhidos:
-            posicao, conteudo = escolhidos[tipo]
-            usar = str(posicao)
-        else:
-            conteudo, usar = sugestoes.get(tipo, []), 'não'
-        linhas += [CABECALHO_DO_JOGO[tipo], f'Usar: {usar}'] + conteudo + ['']
+        if tipo not in escolhidos:
+            linhas += [CABECALHO_DO_JOGO[tipo], 'Usar: não'] + sugestoes.get(tipo, []) + ['']
     destino.write_text('\n'.join(linhas), encoding='utf-8')
 
 
