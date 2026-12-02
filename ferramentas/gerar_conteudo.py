@@ -521,7 +521,19 @@ def ler_passatempos(caminho, nome_pasta, total_quadros, tem_figuras_prontas=Fals
                 campos[ultimo] = m.group(2).strip()
             elif ultimo == 'palavras':
                 campos['palavras'] += ', ' + linha      # lista de palavras em várias linhas
-        jogo = {'tipo': tipo}
+        # "Usar: não" deixa o jogo de fora; "Usar: 1" (2, 3...) escolhe e define a ordem.
+        # Arquivo antigo, sem "Usar:", vale como antes: todos os blocos entram, na ordem do arquivo.
+        if 'usar' in campos:
+            numero_usar = re.sub(r'\D', '', campos['usar'])
+            if numero_usar:
+                ordem_no_site = int(numero_usar)
+            elif sim(campos['usar']):
+                ordem_no_site = 100 + blocos.index(bloco)
+            else:
+                continue
+        else:
+            ordem_no_site = 100 + blocos.index(bloco)
+        jogo = {'tipo': tipo, '_ordem': ordem_no_site}
         if campos.get('titulo'):
             jogo['titulo'] = campos['titulo']
         numero = re.sub(r'\D', '', campos.get('pagina') or campos.get('quadro') or campos.get('imagem') or '')
@@ -610,7 +622,15 @@ def ler_passatempos(caminho, nome_pasta, total_quadros, tem_figuras_prontas=Fals
                 continue
             jogo['quadro'] = int(numero)
         jogos.append(jogo)
+    jogos.sort(key=lambda j: j['_ordem'])           # "Usar: 1" primeiro, depois 2, 3, 4
+    for jogo in jogos:
+        del jogo['_ordem']
     return jogos
+
+
+def arquivo_com_escolha(caminho):
+    """True se o passatempos.txt usa as linhas "Usar:" (o novo jeito de escolher os jogos)."""
+    return caminho.exists() and bool(re.search(r'^\s*usar\s*:', ler_texto(caminho), re.IGNORECASE | re.MULTILINE))
 
 
 def custo_encaixe(pa, pb, escala, dx, dy, margem):
@@ -976,19 +996,49 @@ def falas_da_historia(blocos):
     return resultado
 
 
-# Ordem do rodízio: cada história nova começa num ponto diferente da lista,
-# assim os 4 jogos escolhidos variam de uma história para a outra.
-RODIZIO_DE_JOGOS = ['quem-disse', 'caca-palavras', 'labirinto', 'cruzadas', 'ordem', 'memoria',
-                    'embaralhada', 'sudoku', 'colorir', 'quebra-cabeca', 'sete-erros']
+# Os 12 jogos, na ordem em que aparecem no passatempos.txt e no guia
+ORDEM_DOS_JOGOS = ['caca-palavras', 'cruzadas', 'sudoku', 'sete-erros', 'quem-disse', 'ordem',
+                   'embaralhada', 'memoria', 'labirinto', 'quebra-cabeca', 'colorir', 'linha-do-tempo']
+CABECALHO_DO_JOGO = {
+    'caca-palavras': '[Caça-palavras]', 'cruzadas': '[Palavras cruzadas]', 'sudoku': '[Sudoku]',
+    'sete-erros': '[7 erros]', 'quem-disse': '[Quem disse?]', 'ordem': '[Coloque em ordem]',
+    'embaralhada': '[Palavra embaralhada]', 'memoria': '[Jogo da memória]', 'labirinto': '[Labirinto]',
+    'quebra-cabeca': '[Quebra-cabeça]', 'colorir': '[Colorir no site]', 'linha-do-tempo': '[Linha do tempo]',
+}
 JOGOS_POR_HISTORIA = 4
 
 
-def rascunho_passatempos(destino, info, blocos, personagens, numero=0, recursos=None):
+def escrever_passatempos(destino, sugestoes, escolhidos=None):
     """
-    Cria um passatempos.txt com 4 jogos escolhidos entre os 12 (rodízio pelo
-    número da pasta, só entre os que a história consegue ter), usando as
-    palavras da própria história. Os outros jogos ficam no arquivo com # na
-    frente: é só tirar o # para trocar. Devolve True se criou o arquivo.
+    Grava o passatempos.txt com os 12 jogos já preenchidos. Cada um tem a linha
+    "Usar:": "não" (fica de fora) ou um número (1 = aparece de cara no site;
+    2, 3, 4 = ficam no botão "Mais jogos").
+    sugestoes: {tipo: [linhas do jogo, sem o cabeçalho]}
+    escolhidos: {tipo: (posição, [linhas próprias])} para manter o que já estava escolhido.
+    """
+    escolhidos = escolhidos or {}
+    linhas = ['# PASSATEMPOS DESTA HISTÓRIA',
+              '# Os 12 jogos já estão preparados aqui embaixo. Escolha até 4:',
+              '# em "Usar:", troque "não" por 1, 2, 3 ou 4.',
+              '#   1 = o jogo que aparece de cara no site;',
+              '#   2, 3 e 4 = ficam no botão "Mais jogos".',
+              '# Pode mudar palavras, dicas e o resto à vontade. Linhas com # são ignoradas.',
+              '# Detalhes de cada jogo: "_PASSATEMPOS - como usar.txt" (nesta pasta).',
+              '# Se apagar este arquivo, ele é criado outra vez (com todos em "não").', '']
+    for tipo in ORDEM_DOS_JOGOS:
+        if tipo in escolhidos:
+            posicao, conteudo = escolhidos[tipo]
+            usar = str(posicao)
+        else:
+            conteudo, usar = sugestoes.get(tipo, []), 'não'
+        linhas += [CABECALHO_DO_JOGO[tipo], f'Usar: {usar}'] + conteudo + ['']
+    destino.write_text('\n'.join(linhas), encoding='utf-8')
+
+
+def sugestoes_de_jogos(info, blocos, personagens, recursos=None):
+    """
+    Monta o conteúdo sugerido dos 12 jogos com as palavras e falas da história.
+    Jogo que a história ainda não consegue ter vem com uma linha # explicando o que falta.
     recursos: {'imagens': [endereços dos quadros], 'colorir': bool, 'sete_erros_pronto': bool}
     """
     recursos = recursos or {}
@@ -1008,8 +1058,6 @@ def rascunho_passatempos(destino, info, blocos, personagens, numero=0, recursos=
             texto_falado.append(linha)
     texto = '\n'.join(descricoes + texto_falado + [info.get('tema', '')])
     frases = frases_do_texto(texto)
-    if len(texto) < 40:
-        return False
 
     # 1) Personagens (com uma fala de cada para a pista das cruzadas)
     nomes = []
@@ -1064,58 +1112,46 @@ def rascunho_passatempos(destino, info, blocos, personagens, numero=0, recursos=
     falas_com_nome = falas_da_historia(blocos)
     imagens = recursos.get('imagens', [])
     com_desenho = [i for i, e in enumerate(imagens, start=1) if e]
+    um_quadro = com_desenho[min(1, len(com_desenho) - 1)] if com_desenho else None
+    total_quadros = max(len(blocos), len(imagens))
 
-    # Bloco de cada jogo (None = esta história não consegue ter o jogo)
-    jogos = {
-        'caca-palavras': ['[Caça-palavras]', 'Palavras: ' + ', '.join(caca)] if len(caca) >= 3 else None,
-        'cruzadas': ['[Palavras cruzadas]'] + [f'{r} = {d}' for r, d in cruzadas] if len(cruzadas) >= 3 else None,
-        'embaralhada': ['[Palavra embaralhada]'] + [f'{r} = {d}' for r, d in embaralhadas] if len(embaralhadas) >= 3 else None,
-        'quem-disse': ['[Quem disse?]', 'Quantas: 5']
-                      if len(falas_com_nome) >= 2 and len(set(personagens) | {q for q, _ in falas_com_nome}) >= 2 else None,
-        # Revista de muitas páginas fica cansativa de ordenar: só até 8 quadros/páginas
-        'ordem': ['[Coloque em ordem]'] if 3 <= max(len(blocos), len(imagens)) <= 8 else None,
-        'sudoku': ['[Sudoku]', 'Tamanho: 4'],
-        'memoria': ['[Jogo da memória]', 'Pares: 6'],
-        'labirinto': ['[Labirinto]', 'Personagem: Chico', 'Chegada: o Pouso do Iapó', 'Tamanho: 8'],
-        'colorir': ['[Colorir no site]'] if recursos.get('colorir') else None,
-        'quebra-cabeca': (['[Quebra-cabeça]', f'Quadro: {com_desenho[min(1, len(com_desenho) - 1)]}', 'Tamanho: 3']
-                          if com_desenho else ['[Quebra-cabeça]', 'Imagem: colorir', 'Tamanho: 3']
-                          if recursos.get('colorir') else None),
-        'sete-erros': (['[7 erros]'] if recursos.get('sete_erros_pronto') else
-                       ['[7 erros]', f'Quadro: {com_desenho[min(1, len(com_desenho) - 1)]}'] if com_desenho else None),
+    def ou_falta(condicao, conteudo, falta):
+        return conteudo if condicao else conteudo + ['# ATENÇÃO: ' + falta]
+
+    return {
+        'caca-palavras': ou_falta(len(caca) >= 3, ['Palavras: ' + ', '.join(caca)],
+                                  'escreva de 3 a 12 palavras em "Palavras:".'),
+        'cruzadas': ou_falta(len(cruzadas) >= 3, [f'{r} = {d}' for r, d in cruzadas],
+                             'escreva pelo menos 3 linhas "RESPOSTA = dica".'),
+        'sudoku': ['Tamanho: 4'],
+        'sete-erros': (['# As figuras da pasta "7 erros" já estão prontas.'] if recursos.get('sete_erros_pronto') else
+                       [f'Quadro: {um_quadro}', '# Ou coloque as figuras 1, 2 e 3 na pasta "7 erros" (veja o LEIA-ME de lá).']
+                       if um_quadro else
+                       ['# ATENÇÃO: coloque as figuras 1, 2 e 3 na pasta "7 erros" (veja o LEIA-ME de lá).']),
+        'quem-disse': ou_falta(len(falas_com_nome) >= 2, ['Quantas: 5'],
+                               'o textos.txt precisa de falas com nome (ex.: "Cris: Olá!").'),
+        'ordem': ou_falta(3 <= total_quadros, [] if total_quadros <= 8 else
+                          ['# Esta história tem muitos quadros/páginas: o jogo pode ficar comprido.'],
+                          'a história precisa de pelo menos 3 quadros.'),
+        'embaralhada': ou_falta(len(embaralhadas) >= 3, [f'{r} = {d}' for r, d in embaralhadas],
+                                'escreva pelo menos 3 linhas "PALAVRA = dica".'),
+        'memoria': ['Pares: 6', '# Para usar figuras próprias, coloque-as na pasta "jogo da memoria".'],
+        'labirinto': ['Personagem: Chico', 'Chegada: o Pouso do Iapó', 'Tamanho: 8'],
+        'quebra-cabeca': ([f'Quadro: {um_quadro}', 'Tamanho: 3'] if um_quadro else
+                          ['Imagem: colorir', 'Tamanho: 3'] if recursos.get('colorir') else
+                          ['Tamanho: 3', '# ATENÇÃO: precisa de um quadro com desenho ou da folha colorir.jpg.']),
+        'colorir': ou_falta(recursos.get('colorir'), [],
+                            'coloque a folha para colorir (colorir.jpg) nesta pasta.'),
+        'linha-do-tempo': ['# Escreva os fatos, um por linha (ANO = o que aconteceu) e tire o # da frente:',
+                           '# 1977 = Inauguração do Museu do Tropeiro',
+                           '# ANO = outro fato',
+                           '# ANO = outro fato'],
     }
-    possiveis = [j for j in RODIZIO_DE_JOGOS if jogos.get(j)]
-    escolhidos = []
-    if recursos.get('sete_erros_pronto'):
-        escolhidos.append('sete-erros')        # as figuras da pasta "7 erros" já estão prontas: entram sempre
-    inicio = (numero * 3) % len(possiveis) if possiveis else 0
-    for k in range(len(possiveis)):
-        if len(escolhidos) >= JOGOS_POR_HISTORIA:
-            break
-        jogo = possiveis[(inicio + k) % len(possiveis)]
-        if jogo not in escolhidos:
-            escolhidos.append(jogo)
-    # O primeiro da lista é o que aparece de cara no site
-    escolhidos.sort(key=lambda j: 0 if j != 'sete-erros' else 1)
 
-    linhas = ['# Criado sozinho pelo "ATUALIZAR O SITE" com as palavras da história.',
-              '# Os 4 jogos abaixo aparecem no site (o PRIMEIRO aparece de cara; os',
-              '# outros, no botão "Mais jogos"). Para trocar um jogo, ponha # na frente',
-              '# das linhas dele e tire o # das linhas de outro, lá embaixo.',
-              '# Pode mudar palavras e dicas à vontade. Veja o "_PASSATEMPOS - como usar.txt".',
-              '# Se apagar este arquivo, ele é criado outra vez.', '']
-    for jogo in escolhidos:
-        linhas += jogos[jogo] + ['']
-    linhas += ['# ==================== OUTROS JOGOS ====================',
-               '# Tire o # da frente das linhas de um jogo para ele aparecer no site.', '']
-    for jogo in RODIZIO_DE_JOGOS:
-        if jogo not in escolhidos and jogos.get(jogo):
-            linhas += ['# ' + l for l in jogos[jogo]] + ['']
-    linhas += ['# [Linha do tempo]',
-               '# (escreva os fatos, um por linha: ANO = o que aconteceu; o jogo embaralha)',
-               '# 1977 = Inauguração do Museu do Tropeiro',
-               '# ANO = outro fato', '# ANO = outro fato', '']
-    destino.write_text('\n'.join(linhas), encoding='utf-8')
+
+def rascunho_passatempos(destino, info, blocos, personagens, numero=0, recursos=None):
+    """Cria o passatempos.txt com os 12 jogos preparados, todos em "Usar: não". Devolve True."""
+    escrever_passatempos(destino, sugestoes_de_jogos(info, blocos, personagens, recursos))
     return True
 
 
@@ -1174,13 +1210,20 @@ Depois, dê dois cliques no "ATUALIZAR O SITE.bat".
 GUIA_PASSATEMPOS = '''PASSATEMPOS DESTA HISTÓRIA: COMO USAR
 =====================================
 
-Os jogos ficam no arquivo passatempos.txt (nesta mesma pasta).
-- O PRIMEIRO jogo do arquivo aparece de cara no site.
-- Os outros ficam no botão "Mais jogos". O ideal são 4 jogos por história.
-- Linhas com # na frente são ignoradas: é assim que se "desliga" um jogo.
-- Se não houver passatempos.txt, o "ATUALIZAR O SITE" cria um sozinho,
-  escolhendo 4 jogos diferentes a cada história (para não ficar repetitivo)
-  e deixando os outros com # para você trocar.
+Os jogos ficam no arquivo passatempos.txt (nesta mesma pasta). Os 12
+jogos já vêm preparados lá, com as palavras e as falas desta história.
+VOCÊ ESCOLHE QUAIS APARECEM, pela linha "Usar:" de cada jogo:
+
+   Usar: não    -> o jogo fica de fora
+   Usar: 1      -> aparece de cara no site
+   Usar: 2      -> fica no botão "Mais jogos" (e o 3 e o 4 também)
+
+- O combinado são 4 jogos por história (1, 2, 3 e 4).
+- Se nenhum estiver escolhido, a história fica sem passatempos (o
+  relatório do "ATUALIZAR O SITE" avisa).
+- Se não houver passatempos.txt, o "ATUALIZAR O SITE" cria um com os 12
+  jogos preparados, todos em "Usar: não", para você escolher.
+- Linhas com # na frente são ignoradas (avisos e exemplos).
 - "Título: ..." é opcional em qualquer jogo (ex.: Título: Ache os bichos).
 
 Este arquivo é só de instruções (começa com "_" e não vai para o site).
@@ -1262,20 +1305,28 @@ OS 12 JOGOS
     datas antes de usar.)
 
 
-EXEMPLO DE passatempos.txt COM 4 JOGOS
---------------------------------------
-
-[Quem disse?]
-Quantas: 5
+EXEMPLO: ESCOLHENDO 4 JOGOS
+---------------------------
 
 [Caça-palavras]
+Usar: 2
 Palavras: TROPEIRO, MULA, BRUACA, CHARQUE, MUSEU
 
+[Palavras cruzadas]
+Usar: não
+...
+
+[Quem disse?]
+Usar: 1            <- este aparece de cara
+Quantas: 5
+
 [Labirinto]
+Usar: 3
 Personagem: Capy
 Chegada: a beira do Rio Iapó
 
 [7 erros]
+Usar: 4
 '''
 
 
@@ -1465,8 +1516,8 @@ def gerar_clubinho():
                 pasta / 'passatempos.txt', info, blocos, personagens, numero_do_bloco(pasta.name) or posicao,
                 {'imagens': imagens_quadros, 'colorir': bool(historia.get('folhaColorir')),
                  'sete_erros_pronto': bool(sete_erros)}):
-            avisos.append(f'Clubinho › "{pasta.name}": criei um passatempos.txt com 4 jogos escolhidos para esta '
-                          'história. Confira as palavras e as dicas (e troque os jogos, se quiser).')
+            avisos.append(f'Clubinho › "{pasta.name}": criei um passatempos.txt com os 12 jogos preparados. '
+                          'Escolha até 4 trocando "Usar: não" por 1, 2, 3 ou 4.')
         contexto = {
             'falas': falas_da_historia(blocos),
             'personagens': personagens,
@@ -1475,11 +1526,22 @@ def gerar_clubinho():
             'memoria': figuras_da_memoria(pasta_memoria, destino),
         }
         passatempos = ler_passatempos(pasta / 'passatempos.txt', pasta.name, len(quadros), bool(sete_erros), contexto)
+        escolha = arquivo_com_escolha(pasta / 'passatempos.txt')
+        if escolha:
+            if not passatempos:
+                avisos.append(f'Clubinho › "{pasta.name}": nenhum passatempo escolhido. No passatempos.txt, '
+                              'troque "Usar: não" por 1, 2, 3 ou 4 nos jogos que quiser.')
+            elif len(passatempos) > JOGOS_POR_HISTORIA:
+                avisos.append(f'Clubinho › "{pasta.name}": {len(passatempos)} passatempos escolhidos '
+                              f'(o combinado são {JOGOS_POR_HISTORIA}). Todos vão aparecer.')
         if sete_erros:
-            # Figuras da pasta "7 erros": ocupam o lugar do [7 erros] do passatempos.txt (ou entram no fim)
+            # Figuras da pasta "7 erros": ocupam o lugar do [7 erros] do passatempos.txt.
+            # No arquivo antigo (sem "Usar:"), entram no fim mesmo sem o bloco; no novo, só se você escolheu.
             posicao = next((i for i, j in enumerate(passatempos) if j['tipo'] == 'sete-erros'), None)
-            if posicao is None:
+            if posicao is None and not escolha:
                 passatempos.append(sete_erros)
+            elif posicao is None:
+                pass
             else:
                 passatempos[posicao] = dict(sete_erros, **({'titulo': passatempos[posicao]['titulo']} if 'titulo' in passatempos[posicao] else {}))
         if passatempos:
