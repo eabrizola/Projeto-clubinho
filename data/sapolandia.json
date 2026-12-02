@@ -274,6 +274,14 @@
             "r": 0.0975
           }
         ]
+      },
+      {
+        "tipo": "memoria",
+        "pares": 6
+      },
+      {
+        "tipo": "sudoku",
+        "tamanho": 4
       }
     ]
   },
@@ -374,6 +382,13 @@
             "r": 0.07
           }
         ]
+      },
+      {
+        "tipo": "sudoku",
+        "tamanho": 4
+      },
+      {
+        "tipo": "colorir"
       }
     ]
   },
@@ -460,6 +475,11 @@
       {
         "tipo": "sudoku",
         "tamanho": 4
+      },
+      {
+        "tipo": "quebra-cabeca",
+        "imagem": "./assets/clubinho/sapolandia-2-o-misterio-da-bruaca/colorir.webp?v=b2589ce8",
+        "tamanho": 3
       },
       {
         "tipo": "sete-erros",
@@ -603,6 +623,15 @@
             "dica": "Roupa vermelha que o Dito “Super” usa nas costas"
           }
         ]
+      },
+      {
+        "tipo": "labirinto",
+        "tamanho": 8,
+        "personagem": "Chico",
+        "chegada": "o Pouso do Iapó"
+      },
+      {
+        "tipo": "ordem"
       }
     ]
   },
@@ -702,6 +731,14 @@
             "r": 0.07
           }
         ]
+      },
+      {
+        "tipo": "memoria",
+        "pares": 6
+      },
+      {
+        "tipo": "sudoku",
+        "tamanho": 4
       }
     ]
   },
@@ -763,6 +800,37 @@
       {
         "tipo": "sete-erros",
         "quadro": 2
+      },
+      {
+        "tipo": "quebra-cabeca",
+        "imagem": "./assets/clubinho/tirinha-3-museu-vivo/pagina-02.webp?v=dff00351",
+        "tamanho": 3
+      },
+      {
+        "tipo": "quem-disse",
+        "perguntas": [
+          {
+            "quem": "Sapinha",
+            "fala": "Tudo aqui é original?"
+          },
+          {
+            "quem": "Guia do museu",
+            "fala": "Sim! São objetos autênticos dos tropeiros."
+          },
+          {
+            "quem": "Mala de viagem",
+            "fala": "Autêntica mesmo! Nunca me deram aposentadoria!"
+          }
+        ],
+        "nomes": [
+          "a sapinha",
+          "o guia do museu",
+          "a mala de viagem",
+          "Sapinha",
+          "Guia do museu",
+          "Mala de viagem"
+        ],
+        "quantas": 5
       }
     ]
   },
@@ -845,6 +913,15 @@
       {
         "tipo": "sudoku",
         "tamanho": 4
+      },
+      {
+        "tipo": "labirinto",
+        "tamanho": 8,
+        "personagem": "Chico",
+        "chegada": "o Pouso do Iapó"
+      },
+      {
+        "tipo": "ordem"
       }
     ]
   },
@@ -927,6 +1004,13 @@
       {
         "tipo": "sete-erros",
         "quadro": 2
+      },
+      {
+        "tipo": "ordem"
+      },
+      {
+        "tipo": "memoria",
+        "pares": 6
       }
     ]
   },
@@ -988,6 +1072,11 @@
       {
         "tipo": "sudoku",
         "tamanho": 6
+      },
+      {
+        "tipo": "quebra-cabeca",
+        "imagem": "./assets/clubinho/tirinha-6-o-grande-segredo/pagina-02.webp?v=64416f82",
+        "tamanho": 3
       },
       {
         "tipo": "sete-erros",

@@ -1072,7 +1072,8 @@ def rascunho_passatempos(destino, info, blocos, personagens, numero=0, recursos=
         'embaralhada': ['[Palavra embaralhada]'] + [f'{r} = {d}' for r, d in embaralhadas] if len(embaralhadas) >= 3 else None,
         'quem-disse': ['[Quem disse?]', 'Quantas: 5']
                       if len(falas_com_nome) >= 2 and len(set(personagens) | {q for q, _ in falas_com_nome}) >= 2 else None,
-        'ordem': ['[Coloque em ordem]'] if len(blocos) >= 3 or len(imagens) >= 3 else None,
+        # Revista de muitas páginas fica cansativa de ordenar: só até 8 quadros/páginas
+        'ordem': ['[Coloque em ordem]'] if 3 <= max(len(blocos), len(imagens)) <= 8 else None,
         'sudoku': ['[Sudoku]', 'Tamanho: 4'],
         'memoria': ['[Jogo da memória]', 'Pares: 6'],
         'labirinto': ['[Labirinto]', 'Personagem: Chico', 'Chegada: o Pouso do Iapó', 'Tamanho: 8'],
