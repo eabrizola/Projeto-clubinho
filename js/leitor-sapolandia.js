@@ -157,6 +157,7 @@
     // Estado atual do leitor
     const estado = {
       historia: null,
+      posicao: 0,        // posição da história aberta na lista
       quadros: [],
       indice: 0,
       modo: lerPreferencia(CHAVE_MODO, MODO_QUADRO) === MODO_COMPLETA ? MODO_COMPLETA : MODO_QUADRO,
@@ -360,6 +361,44 @@
     // Caça-palavras, cruzadas, sudoku e 7 erros (campo "passatempos" no JSON)
     const passatempos = criar('section', { classe: 'colorir passatempos', 'aria-labelledby': id + '-passatempos', hidden: true });
 
+    /* ---------- 7. Ir para a história anterior / próxima (fim da página) ---------- */
+
+    function botaoTrocaHistoria(classeExtra, rotulo) {
+      const nomeVizinha = criar('span', { classe: 'troca-historia__titulo' });
+      const botao = criar('button', { type: 'button', classe: 'troca-historia__botao ' + classeExtra }, [
+        criar('span', { classe: 'troca-historia__rotulo' }, rotulo),
+        nomeVizinha
+      ]);
+      return { botao: botao, nome: nomeVizinha };
+    }
+
+    const trocaAnterior = botaoTrocaHistoria('troca-historia__botao--anterior',
+      [criar('span', { 'aria-hidden': 'true', texto: '◀ ' }), 'Anterior']);
+    const trocaProxima = botaoTrocaHistoria('troca-historia__botao--proxima',
+      ['Próxima', criar('span', { 'aria-hidden': 'true', texto: ' ▶' })]);
+
+    const trocaHistoria = criar('nav', { classe: 'troca-historia', 'aria-label': 'Outras histórias' },
+      [trocaAnterior.botao, trocaProxima.botao]);
+
+    function irParaHistoria(passo) {
+      const nova = estado.posicao + passo;
+      if (nova < 0 || nova >= historias.length) return;
+      selecionarHistoria(nova, true);
+      window.scrollTo(0, 0);   // começa a nova história do topo
+    }
+    trocaAnterior.botao.addEventListener('click', () => irParaHistoria(-1));
+    trocaProxima.botao.addEventListener('click', () => irParaHistoria(1));
+
+    function atualizarTrocaHistoria() {
+      const anterior = historias[estado.posicao - 1];
+      const proxima = historias[estado.posicao + 1];
+      trocaAnterior.botao.hidden = !anterior;
+      trocaProxima.botao.hidden = !proxima;
+      trocaAnterior.nome.textContent = anterior ? (anterior.titulo || rotuloEdicao(anterior)) : '';
+      trocaProxima.nome.textContent = proxima ? (proxima.titulo || rotuloEdicao(proxima)) : '';
+      trocaHistoria.hidden = !anterior && !proxima;
+    }
+
     /* ---------- Estrutura final ---------- */
 
     // Ordem pensada para o celular: título e logo a tirinha; controles e detalhes depois
@@ -373,7 +412,8 @@
       anuncio,
       revista,
       colorir,
-      passatempos
+      passatempos,
+      trocaHistoria
     ]);
 
     const raiz = criar('div', { classe: 'leitor' }, [escolha, palco]);
@@ -468,6 +508,7 @@
     function selecionarHistoria(posicao, focar) {
       const historia = historias[posicao];
       estado.historia = historia;
+      estado.posicao = posicao;
       estado.quadros = ordenarQuadros(historia);
       estado.indice = 0;
 
@@ -518,6 +559,7 @@
       atualizarRevista(historia);
       atualizarFolhaColorir(historia);
       atualizarPassatempos(historia);
+      atualizarTrocaHistoria();
       atualizarModo();
 
       if (focar) {
