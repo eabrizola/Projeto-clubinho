@@ -736,11 +736,23 @@ def gerar_sete_erros(pasta, destino, nome_pasta):
     if not imagens:
         return None
     onde = f'Clubinho › "{nome_pasta}" › pasta "{subpasta.name}"'
+    # Terceira imagem (opcional): cópia com os erros circulados
+    circulada = None
+    if len(imagens) == 3:
+        marcadas = [f for f in imagens if eh_circulada(f)]
+        if len(marcadas) == 1:
+            circulada = marcadas[0]
+        else:
+            numeros = [re.findall(r'\d+', f.stem) for f in imagens]
+            if all(numeros):
+                circulada = max(zip(imagens, numeros), key=lambda par: int(par[1][0]))[0]
+        if circulada:
+            imagens = [f for f in imagens if f != circulada]
     original = qual_e_a_original(imagens)
     if not original:
-        problemas.append(f'{onde}: coloque só 2 imagens: a original (com "original" ou "1" no nome, '
-                         'ex.: original.png ou figura 1.png) e a com as diferenças (ex.: figura 2.png). '
-                         f'Encontrei: {", ".join(f.name for f in imagens)}.')
+        problemas.append(f'{onde}: coloque a original (com "original" ou "1" no nome, ex.: figura 1.png), '
+                         'a com as diferenças (ex.: figura 2.png) e, se quiser, a com os erros circulados '
+                         f'(ex.: figura 3.png ou circulado.png). Encontrei: {", ".join(f.name for f in imagens + ([circulada] if circulada else []))}.')
         return None
     diferente = next(f for f in imagens if f != original)
     with Image.open(original) as a, Image.open(diferente) as b:
@@ -753,8 +765,31 @@ def gerar_sete_erros(pasta, destino, nome_pasta):
         b, ajuste = encaixar(a, b)
         if ajuste:
             avisos.append(f'{onde}: {ajuste}.')
+        circulos = None
+        if circulada and marcacoes is None:
+            with Image.open(circulada) as c:
+                c = ImageOps.exif_transpose(c).convert('RGB')
+                if abs(a.width / a.height - c.width / c.height) > 0.02:
+                    problemas.append(f'{onde}: a imagem com os círculos ("{circulada.name}") precisa ter o mesmo '
+                                     f'tamanho das outras ({a.width}×{a.height}; ela tem {c.width}×{c.height}).')
+                    return None
+                c, _ = encaixar(a, c)
+                # Os círculos podem ter sido feitos em cima da original ou da modificada:
+                # usa a que deixa menos sobra (só os traços dos círculos)
+                circulos = min((achar_circulos(base, c) for base in (b, a)), key=lambda l: (not l, len(l)))
+            if not circulos:
+                problemas.append(f'{onde}: não achei círculos em "{circulada.name}". Desenhe os círculos '
+                                 'numa cópia da imagem 2 (ou da 1), com cor forte e traço grosso.')
+                return None
+            if len(circulos) > 12:
+                problemas.append(f'{onde}: achei {len(circulos)} marcas em "{circulada.name}", parece que a '
+                                 'imagem foi redesenhada. Faça os círculos numa cópia da imagem 2 (ou da 1), '
+                                 'sem mudar mais nada.')
+                return None
         if marcacoes is not None:
             diferencas = marcacoes      # marcadas por você: valem mais que a detecção automática
+        elif circulos:
+            diferencas = circulos       # círculos da imagem 3: o lugar exato de cada erro
         else:
             diferencas = achar_diferencas(a, b)
             if len(diferencas) > MAXIMO_AUTOMATICO:
@@ -774,6 +809,10 @@ def gerar_sete_erros(pasta, destino, nome_pasta):
     if marcacoes is not None:
         if len(diferencas) != 7:
             avisos.append(f'{onde}: o diferencas.txt tem {len(diferencas)} marcação(ões); o jogo vai pedir {len(diferencas)}.')
+    elif circulos:
+        if len(diferencas) != 7:
+            avisos.append(f'{onde}: achei {len(diferencas)} círculo(s) em "{circulada.name}"; o jogo vai pedir '
+                          f'{len(diferencas)}. Se você fez 7, talvez dois círculos estejam encostados.')
     elif len(diferencas) != 7:
         avisos.append(f'{onde}: encontrei {len(diferencas)} diferença(s), e o jogo vai pedir {len(diferencas)}. '
                       'Se você fez 7, talvez duas estejam muito juntas (contam como uma) ou alguma seja pequena demais.')
@@ -783,6 +822,228 @@ def gerar_sete_erros(pasta, destino, nome_pasta):
         'diferente': endereco_diferente,
         'diferencas': diferencas,
     }
+
+
+# ----------------------------------------------------------------------------
+# Passatempos automáticos (quando a história não tem passatempos.txt)
+# ----------------------------------------------------------------------------
+# Palavras comuns que não servem para jogo (artigos, pronomes, advérbios...)
+PALAVRAS_VAZIAS = set('''
+a o as os um uma uns umas de do da dos das no na nos nas num numa em por pelo pela pelos pelas para pra
+com sem sob sobre entre ate até desde contra perto longe dentro fora cima baixo frente atras atrás
+e ou mas nem que se porque pois quando onde como qual quais quem cujo enquanto entao então tambem também
+ja já nao não sim so só mais menos muito muita muitos muitas pouco pouca poucos poucas tao tão tanto tanta
+bem mal logo agora hoje ontem amanha amanhã sempre nunca ainda assim aqui ali la lá aí ai cá
+eu tu ele ela nos nós vos eles elas voce você voces vocês gente me te lhe lhes mim ti si comigo contigo
+meu minha meus minhas teu tua seu sua seus suas nosso nossa nossos nossas dele dela deles delas
+este esta estes estas esse essa esses essas aquele aquela aqueles aquelas isto isso aquilo
+todo toda todos todas tudo nada cada outro outra outros outras mesmo mesma mesmos mesmas algum alguma
+alguns algumas nenhum nenhuma qualquer vez vezes coisa coisas lado parte tipo jeito metros metro
+ser estar ter haver fazer ir vir dar ver dizer era foi sao são esta está estao estão tem têm tinha
+tinham vai vao vão fica ficou continua estava estavam seria pode podia deve sera será havia
+seo seu nho nhô dona senhor senhora dom sr sra dr taí tai ei oi olha ah oh opa
+bom boa bons boas grande grandes pequeno pequena novo nova velho velha bonito bonita certo certa
+primeiro primeira ultimo último proximo próximo enorme curioso curiosa tranquilo depressa pressa
+quadro quadros pagina página historia história cena fundo
+'''.split())
+
+TERMINACOES_DE_VERBO = ('ar', 'er', 'ir', 'ando', 'endo', 'indo', 'ou', 'ava', 'avam', 'iam', 'am', 'ei')
+TITULOS_DE_NOME = {'seo', 'seu', 'nho', 'nhô', 'dona', 'senhor', 'senhora', 'dom', 'sr', 'sra', 'dr', 'a', 'o', 'os', 'as'}
+
+
+def letras_da_palavra(palavra):
+    return re.sub(r'[^A-Z]', '', sem_acentos(palavra).upper())
+
+
+def palavra_do_personagem(nome):
+    """'Seo Nenê' -> 'NENÊ'; 'Dunkenfield Jones' -> 'DUNKENFIELD'; 'Dito “Super”' -> 'DITO'."""
+    partes = [p for p in re.findall(r"[A-Za-zÀ-ÿ]+", nome) if p.lower() not in TITULOS_DE_NOME]
+    if not partes:
+        return None
+    palavra = partes[0].upper()
+    return palavra if 3 <= len(letras_da_palavra(palavra)) <= 12 else None
+
+
+def frases_do_texto(texto):
+    return [f.strip() for f in re.split(r'(?<=[.!?…])\s+|\n', texto) if f.strip()]
+
+
+def dica_de_completar(palavra, frases):
+    """Pista do tipo 'Complete: “Pescaria boa não tem ____.”' a partir da frase mais curta que tem a palavra."""
+    padrao = re.compile(r'(?<![A-Za-zÀ-ÿ])' + re.escape(palavra) + r'(?![A-Za-zÀ-ÿ])', re.IGNORECASE)
+    candidatas = sorted((f for f in frases if padrao.search(f) and '=' not in f), key=len)
+    if not candidatas:
+        return None
+    frase = candidatas[0]
+    if len(frase) > 110:                                 # frase longa: só o trecho em volta da palavra
+        m = padrao.search(frase)
+        inicio, fim = max(0, m.start() - 50), min(len(frase), m.end() + 50)
+        frase = ('…' if inicio else '') + frase[inicio:fim].strip() + ('…' if fim < len(frase) else '')
+    return 'Complete: “' + padrao.sub('____', frase, count=1) + '”'
+
+
+def rascunho_passatempos(destino, info, blocos, personagens):
+    """
+    Cria um passatempos.txt com caça-palavras, palavras cruzadas e sudoku de
+    figuras, usando as palavras da própria história (textos.txt e info.txt).
+    A pessoa pode abrir, trocar palavras e dicas e rodar de novo.
+    Devolve True se criou o arquivo.
+    """
+    falas, descricoes = [], []
+    for bloco in blocos.values():
+        descricoes.append(bloco.get('descricao', ''))
+        falas.append(bloco.get('texto', ''))
+    linhas_fala = [l.strip() for f in falas for l in f.split('\n') if l.strip()]
+    falas_por_quem = []                                  # [(quem, fala)]
+    texto_falado = []
+    for linha in linhas_fala:
+        m = re.match(r'^([^:\n]{1,40}):\s+(.+)$', linha)
+        if m:
+            falas_por_quem.append((m.group(1).strip(), m.group(2).strip()))
+            texto_falado.append(m.group(2).strip())
+        else:
+            texto_falado.append(linha)
+    texto = '\n'.join(descricoes + texto_falado + [info.get('tema', '')])
+    frases = frases_do_texto(texto)
+    if len(texto) < 40:
+        return False
+
+    # 1) Personagens (com uma fala de cada para a pista das cruzadas)
+    nomes = []
+    for nome in personagens:
+        palavra = palavra_do_personagem(nome)
+        if not palavra or any(letras_da_palavra(palavra) == letras_da_palavra(n) for n, _ in nomes):
+            continue
+        fala = next((f for quem, f in falas_por_quem
+                     if letras_da_palavra(palavra) in letras_da_palavra(quem)), None)
+        if fala:
+            fala = fala if len(fala) <= 80 else fala[:77].rsplit(' ', 1)[0] + '…'
+            dica = f'Quem diz: “{fala}”'
+        else:
+            dica = dica_de_completar(palavra, frases) or 'Personagem desta história'
+        nomes.append((palavra, dica))
+
+    # 2) Palavras da história: substantivos prováveis, os mais repetidos e compridos primeiro
+    nomes_letras = {letras_da_palavra(n) for n, _ in nomes} | {letras_da_palavra(p) for p in
+                                                               re.findall(r'[A-Za-zÀ-ÿ]+', ' '.join(personagens))}
+    todas = re.findall(r'[A-Za-zÀ-ÿ]+', texto)
+    em_minuscula = {p for p in todas if p[0].islower()}  # palavra com maiúscula só vale se aparece também em minúscula
+    contagem, forma = {}, {}
+    for i, palavra in enumerate(todas):
+        minuscula = palavra.lower()
+        letras = letras_da_palavra(palavra)
+        anterior = todas[i - 1] if i else ''
+        # Logo depois de um nome ou de "se/não/nem/gente/ele/ela", quase sempre é verbo ("Rosinha estende")
+        depois_de_sujeito = (anterior.lower() in ('se', 'não', 'nao', 'nem', 'gente', 'ele', 'ela', 'eles', 'elas', 'tudo')
+                             or letras_da_palavra(anterior) in nomes_letras)
+        if (minuscula in PALAVRAS_VAZIAS or not 4 <= len(letras) <= 12 or letras in nomes_letras
+                or minuscula.endswith(TERMINACOES_DE_VERBO) or depois_de_sujeito
+                or (palavra[0].isupper() and minuscula not in em_minuscula)):
+            continue
+        raiz_palavra = letras[:-1] if letras.endswith('S') else letras     # "bruacas" e "bruaca" contam juntas
+        contagem[raiz_palavra] = contagem.get(raiz_palavra, 0) + 1
+        forma.setdefault(raiz_palavra, minuscula)
+    escolhidas = sorted(contagem, key=lambda r: (-contagem[r], -len(r)))
+    palavras = [forma[r].upper() for r in escolhidas]
+
+    caca = [n for n, _ in nomes][:4]
+    caca += [p for p in palavras if p not in caca][:10 - len(caca)]
+
+    cruzadas = nomes[:3]
+    for palavra in palavras:
+        if len(cruzadas) >= 8:
+            break
+        dica = dica_de_completar(palavra, frases)
+        if dica and all(palavra != r for r, _ in cruzadas):
+            cruzadas.append((palavra, dica))
+
+    linhas = ['# Criado sozinho pelo "ATUALIZAR O SITE" com as palavras da história.',
+              '# Pode mudar à vontade: troque palavras e dicas e rode de novo.',
+              '# Se apagar este arquivo, ele é criado outra vez.', '']
+    if len(caca) >= 3:
+        linhas += ['[Caça-palavras]', 'Palavras: ' + ', '.join(caca), '']
+    if len(cruzadas) >= 3:
+        linhas += ['[Palavras cruzadas]'] + [f'{r} = {d}' for r, d in cruzadas] + ['']
+    linhas += ['[Sudoku]', 'Tamanho: 4', '']
+    destino.write_text('\n'.join(linhas), encoding='utf-8')
+    return True
+
+
+LEIA_ME_SETE_ERROS = '''JOGO DOS 7 ERROS COM DESENHOS PRÓPRIOS
+======================================
+
+Coloque nesta pasta as imagens do jogo:
+
+  1) a original, com "original" ou "1" no nome     -> ex.: original.png ou figura 1.png
+  2) a mesma imagem com as 7 diferenças           -> ex.: diferente.png ou figura 2.png
+  3) (recomendado) uma cópia com os erros CIRCULADOS
+     -> com "circulado", "gabarito" ou "3" no nome -> ex.: circulado.png ou figura 3.png
+
+Depois, dê dois cliques no "ATUALIZAR O SITE.bat".
+
+Com a imagem 3, o gerador acha os círculos e usa cada um como o lugar
+exato de um erro: é o jeito mais certeiro, e funciona mesmo quando a
+imagem com as diferenças foi feita por inteligência artificial.
+
+Dicas para a imagem com os círculos:
+- Faça a partir de uma cópia da imagem 2 (ou da 1), sem mudar o tamanho.
+- Use uma cor bem forte (vermelho é ótimo) e traço grosso.
+- Um círculo (ou oval) em volta de cada erro, sem encostar um no outro.
+- Não escreva números nem setas: só os círculos.
+
+Sem a imagem 3, o gerador compara a 1 com a 2 e tenta achar as
+diferenças sozinho. Se ele não conseguir, o relatório avisa.
+
+As duas imagens precisam ter o MESMO tamanho. O relatório do .bat diz
+quantos erros encontrou (o jogo pede esse número).
+
+Se a pasta estiver vazia, a história fica sem o 7 erros (sem problema).
+'''
+
+
+def preparar_pasta_sete_erros(pasta):
+    """Garante a pasta "7 erros" com o LEIA-ME atualizado em cada história."""
+    subpasta = next((p for p in pasta.iterdir() if p.is_dir()
+                     and chave(p.name).replace(' ', '') in ('7erros', 'seteerros')), None)
+    if not subpasta:
+        subpasta = pasta / '7 erros'
+        subpasta.mkdir()
+    leia_me = subpasta / 'LEIA-ME.txt'
+    if not leia_me.exists() or ler_texto(leia_me) != LEIA_ME_SETE_ERROS:
+        leia_me.write_text(LEIA_ME_SETE_ERROS, encoding='utf-8')
+
+
+def eh_circulada(arquivo):
+    nome = chave(arquivo.stem)
+    return any(p in nome for p in ('circul', 'gabarito', 'marcad', 'resposta'))
+
+
+def achar_circulos(base, circulada):
+    """
+    Compara a imagem com os erros circulados com a imagem de onde ela foi feita
+    (já encaixadas): o que sobra são os traços dos círculos. Cada traço fechado
+    vira um erro: centro e raio do círculo, em frações da largura/altura.
+    """
+    largura = 400
+    altura = max(1, round(largura * base.height / base.width))
+    pa = base.resize((largura, altura), Image.LANCZOS)
+    pc = circulada.resize((largura, altura), Image.LANCZOS)
+    canais = ImageChops.difference(pa, pc).split()
+    dif = ImageChops.lighter(ImageChops.lighter(canais[0], canais[1]), canais[2])
+    mascara = dif.point(lambda v: 255 if v > 60 else 0)
+    mascara = mascara.filter(ImageFilter.MaxFilter(5))   # fecha falhas no traço do círculo
+    circulos = []
+    for x0, y0, x1, y1, n in regioes_brancas(mascara):
+        lado = max(x1 - x0, y1 - y0)
+        if n < 40 or lado < largura * 0.02:              # sujeira ou pontinho
+            continue
+        raio = lado / 2
+        circulos.append({
+            'x': round((x0 + x1) / 2 / largura, 4),
+            'y': round((y0 + y1) / 2 / altura, 4),
+            'r': round(min(0.2, max(0.035, raio / largura)), 4),
+        })
+    return sorted(circulos, key=lambda d: (round(d['y'] * 5), d['x']))
 
 
 def gerar_clubinho():
@@ -898,6 +1159,10 @@ def gerar_clubinho():
         colorir = achar_imagem(pasta, 'colorir')
         if colorir:
             historia['folhaColorir'] = converter_imagem(colorir, destino / 'colorir.webp', LADO_COLORIR, qualidade=88)
+        preparar_pasta_sete_erros(pasta)
+        if not (pasta / 'passatempos.txt').exists() and rascunho_passatempos(pasta / 'passatempos.txt', info, blocos, personagens):
+            avisos.append(f'Clubinho › "{pasta.name}": criei um passatempos.txt (caça-palavras, cruzadas e sudoku) '
+                          'com as palavras da história. Confira as palavras e as dicas.')
         sete_erros = gerar_sete_erros(pasta, destino, pasta.name)
         passatempos = ler_passatempos(pasta / 'passatempos.txt', pasta.name, len(quadros), bool(sete_erros))
         if sete_erros:

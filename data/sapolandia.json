@@ -1072,6 +1072,64 @@
         "fala": "Dito: Era um resgate em duas etapas!",
         "alt": "Todos brancos de farinha. A mula encara Dito. Cris segura o riso."
       }
+    ],
+    "passatempos": [
+      {
+        "tipo": "caca-palavras",
+        "palavras": [
+          "BURRINHO",
+          "CRIS",
+          "DITO",
+          "CAPY",
+          "MULA",
+          "FARINHA",
+          "ESTRADA",
+          "BRUACAS",
+          "ARAUCÁRIAS",
+          "ADIANTE"
+        ]
+      },
+      {
+        "tipo": "cruzadas",
+        "pistas": [
+          {
+            "resposta": "BURRINHO",
+            "dica": "Complete: “O ____, carregado de bruacas, empaca de orelhas em pé.”"
+          },
+          {
+            "resposta": "CRIS",
+            "dica": "Quem diz: “Na estrada a gente aprende logo: mula não empaca à toa.”"
+          },
+          {
+            "resposta": "DITO",
+            "dica": "Quem diz: “Deixem comigo!”"
+          },
+          {
+            "resposta": "MULA",
+            "dica": "Complete: “A ____ encara Dito.”"
+          },
+          {
+            "resposta": "FARINHA",
+            "dica": "Complete: “Bruacas e ____ voam.”"
+          },
+          {
+            "resposta": "ESTRADA",
+            "dica": "Complete: “Na ____ a gente aprende logo: mula não empaca à toa.”"
+          },
+          {
+            "resposta": "BRUACAS",
+            "dica": "Complete: “____ e farinha voam.”"
+          },
+          {
+            "resposta": "ARAUCÁRIAS",
+            "dica": "Complete: “Trilha entre ____.”"
+          }
+        ]
+      },
+      {
+        "tipo": "sudoku",
+        "tamanho": 4
+      }
     ]
   },
   {
@@ -1112,6 +1170,64 @@
         "imagem": "",
         "fala": "Dunkenfield: E não é que o transmissor funciona?",
         "alt": "O Burrinho aparece e para bem em cima das anotações. Seo Jonas escreve depressa."
+      }
+    ],
+    "passatempos": [
+      {
+        "tipo": "caca-palavras",
+        "palavras": [
+          "JONAS",
+          "DUNKENFIELD",
+          "NENÊ",
+          "BURRINHO",
+          "TRANSMISSOR",
+          "ANOTAÇÕES",
+          "CINCERRO",
+          "MADRINHA",
+          "PESCOÇO",
+          "OBJETO"
+        ]
+      },
+      {
+        "tipo": "cruzadas",
+        "pistas": [
+          {
+            "resposta": "JONAS",
+            "dica": "Quem diz: “Isso aqui rende história.”"
+          },
+          {
+            "resposta": "DUNKENFIELD",
+            "dica": "Quem diz: “Formato curioso... Pode ser um transmissor de outra época!”"
+          },
+          {
+            "resposta": "NENÊ",
+            "dica": "Quem diz: “É um cincerro. A égua madrinha da tropa levava no pescoço.”"
+          },
+          {
+            "resposta": "TRANSMISSOR",
+            "dica": "Complete: “E não é que o ____ funciona?”"
+          },
+          {
+            "resposta": "ANOTAÇÕES",
+            "dica": "Complete: “O Burrinho aparece e para bem em cima das ____.”"
+          },
+          {
+            "resposta": "CINCERRO",
+            "dica": "Complete: “É um ____.”"
+          },
+          {
+            "resposta": "MADRINHA",
+            "dica": "Complete: “A égua ____ da tropa levava no pescoço.”"
+          },
+          {
+            "resposta": "PESCOÇO",
+            "dica": "Complete: “A égua madrinha da tropa levava no ____.”"
+          }
+        ]
+      },
+      {
+        "tipo": "sudoku",
+        "tamanho": 4
       }
     ]
   },
@@ -1154,6 +1270,64 @@
         "fala": "Berna: Eu avisei!\nRosinha: Avisou. Só faltou dizer o quê.",
         "alt": "Rosinha arrasta a toalha para longe da toca e sorri para Fifi. Berna estufa o peito."
       }
+    ],
+    "passatempos": [
+      {
+        "tipo": "caca-palavras",
+        "palavras": [
+          "ROSINHA",
+          "BERNA",
+          "CACO",
+          "FIFI",
+          "TOALHA",
+          "CAMPO",
+          "PIQUENIQUE",
+          "RASANTE",
+          "CALOMBO",
+          "TELHADO"
+        ]
+      },
+      {
+        "tipo": "cruzadas",
+        "pistas": [
+          {
+            "resposta": "ROSINHA",
+            "dica": "Quem diz: “Avisou. Só faltou dizer o quê.”"
+          },
+          {
+            "resposta": "BERNA",
+            "dica": "Quem diz: “Alerta no campo!”"
+          },
+          {
+            "resposta": "CACO",
+            "dica": "Quem diz: “Fica de olho no chão!”"
+          },
+          {
+            "resposta": "TOALHA",
+            "dica": "Complete: “Um calombo se mexe sob a ____.”"
+          },
+          {
+            "resposta": "CAMPO",
+            "dica": "Complete: “____ aberto.”"
+          },
+          {
+            "resposta": "PIQUENIQUE",
+            "dica": "Complete: “Um ____ no campo e um aviso que chegou pela metade.”"
+          },
+          {
+            "resposta": "RASANTE",
+            "dica": "Complete: “Berna dá um ____.”"
+          },
+          {
+            "resposta": "CALOMBO",
+            "dica": "Complete: “Um ____ se mexe sob a toalha.”"
+          }
+        ]
+      },
+      {
+        "tipo": "sudoku",
+        "tamanho": 4
+      }
     ]
   },
   {
@@ -1194,6 +1368,64 @@
         "fala": "Seo Nenê: Taí um causo que eu vou contar.\nGarça Graça: Sem aumentar.",
         "alt": "Seo Nenê, ensopado, encontra um peixinho dentro do chapéu. Garça Graça continua sequinha."
       }
+    ],
+    "passatempos": [
+      {
+        "tipo": "caca-palavras",
+        "palavras": [
+          "NENÊ",
+          "GARÇA",
+          "CAPY",
+          "ÁGUA",
+          "PESCARIA",
+          "BEIRA",
+          "LINHA",
+          "CAUSO",
+          "ENROLADA",
+          "ENCONTRA"
+        ]
+      },
+      {
+        "tipo": "cruzadas",
+        "pistas": [
+          {
+            "resposta": "NENÊ",
+            "dica": "Quem diz: “Pescaria boa não tem pressa.”"
+          },
+          {
+            "resposta": "GARÇA",
+            "dica": "Quem diz: “A água mudou.”"
+          },
+          {
+            "resposta": "CAPY",
+            "dica": "Complete: “A ____ irrompe do rio e dispara pela margem, enrolada na linha.”"
+          },
+          {
+            "resposta": "ÁGUA",
+            "dica": "Complete: “A ____ mudou.”"
+          },
+          {
+            "resposta": "PESCARIA",
+            "dica": "Complete: “____ boa não tem pressa.”"
+          },
+          {
+            "resposta": "BEIRA",
+            "dica": "Complete: “____ do Rio Iapó.”"
+          },
+          {
+            "resposta": "LINHA",
+            "dica": "Complete: “A água faz círculos e a ____ estica.”"
+          },
+          {
+            "resposta": "CAUSO",
+            "dica": "Complete: “Taí um ____ que eu vou contar.”"
+          }
+        ]
+      },
+      {
+        "tipo": "sudoku",
+        "tamanho": 4
+      }
     ]
   },
   {
@@ -1233,6 +1465,64 @@
         "imagem": "",
         "fala": "Dito: Eu tinha tudo sob controle!\nLili: Tinha, sim. Só estava do avesso.",
         "alt": "Dito continua de cabeça para baixo."
+      }
+    ],
+    "passatempos": [
+      {
+        "tipo": "caca-palavras",
+        "palavras": [
+          "DITO",
+          "LILI",
+          "CAPY",
+          "FORÇA",
+          "ATRAVESSADA",
+          "PENDURADO",
+          "ARAUCÁRIA",
+          "CONTROLE",
+          "OBSERVA",
+          "BALANÇA"
+        ]
+      },
+      {
+        "tipo": "cruzadas",
+        "pistas": [
+          {
+            "resposta": "DITO",
+            "dica": "Quem diz: “Deixem comigo!”"
+          },
+          {
+            "resposta": "LILI",
+            "dica": "Quem diz: “Nem tudo se resolve na força.”"
+          },
+          {
+            "resposta": "CAPY",
+            "dica": "Complete: “A ____ levanta e vai atrás.”"
+          },
+          {
+            "resposta": "FORÇA",
+            "dica": "Complete: “Nem tudo se resolve na ____.”"
+          },
+          {
+            "resposta": "ATRAVESSADA",
+            "dica": "Complete: “A Capy dorme ____ na trilha.”"
+          },
+          {
+            "resposta": "PENDURADO",
+            "dica": "Complete: “Na pressa, Dito se enrosca na capa e fica ____ num galho de araucária.”"
+          },
+          {
+            "resposta": "ARAUCÁRIA",
+            "dica": "Complete: “Na pressa, Dito se enrosca na capa e fica pendurado num galho de ____.”"
+          },
+          {
+            "resposta": "CONTROLE",
+            "dica": "Complete: “Eu tinha tudo sob ____!”"
+          }
+        ]
+      },
+      {
+        "tipo": "sudoku",
+        "tamanho": 4
       }
     ]
   }
