@@ -160,26 +160,80 @@
       quadros: [],
       indice: 0,
       modo: lerPreferencia(CHAVE_MODO, MODO_QUADRO) === MODO_COMPLETA ? MODO_COMPLETA : MODO_QUADRO,
-      falas: lerPreferencia(CHAVE_FALAS, 'sim') !== 'nao'
+      // Falas desligadas por padrão: a opção fica como recurso de acessibilidade
+      falas: lerPreferencia(CHAVE_FALAS, 'nao') === 'sim'
     };
 
-    /* ---------- 1. Escolha da história ---------- */
+    /* ---------- 1. Menu com todas as histórias ---------- */
 
     const botoesHistoria = historias.map((historia, posicao) => {
       const botao = criar('button', { type: 'button', classe: 'historia-opcao' }, [
         criar('span', { classe: 'historia-opcao__edicao', texto: rotuloEdicao(historia) }),
         criar('span', { classe: 'historia-opcao__titulo', texto: historia.titulo || 'História sem título' })
       ]);
-      botao.addEventListener('click', () => selecionarHistoria(posicao, true));
+      botao.addEventListener('click', () => {
+        fecharMenu(false);
+        selecionarHistoria(posicao, true);
+      });
       return botao;
     });
 
-    const escolha = criar('section', { classe: 'leitor__escolha', 'aria-labelledby': id + '-escolha' }, [
-      criar('h2', { classe: 'clubinho__subtitulo', id: id + '-escolha', texto: 'Escolha uma história' }),
-      criar('ul', { classe: 'historias', role: 'list' },
-        botoesHistoria.map((botao) => criar('li', {}, [botao]))
-      )
+    // Agrupa pela série ("Sapos, Mulas & Tropeiros – Tirinha 2" -> "Sapos, Mulas & Tropeiros")
+    const grupos = [];
+    historias.forEach((historia, posicao) => {
+      const nome = historia.serie ? String(historia.serie).split(/\s+[–-]\s+/)[0] : 'Sapolândia';
+      let grupo = grupos.find((g) => g.nome === nome);
+      if (!grupo) { grupo = { nome: nome, botoes: [] }; grupos.push(grupo); }
+      grupo.botoes.push(botoesHistoria[posicao]);
+    });
+
+    const painelMenu = criar('div', { classe: 'menu-historias__painel', id: id + '-menu', hidden: true }, [
+      criar('p', {
+        classe: 'clubinho__apresentacao',
+        texto: 'Oi, criançada! A turma de Sapolândia conta histórias de Castro. Escolha uma, leia quadro a quadro e depois pinte a folha para colorir e brinque com os passatempos!'
+      }),
+      ...grupos.map((grupo, i) => criar('section', { classe: 'menu-historias__grupo', 'aria-labelledby': id + '-grupo-' + i }, [
+        criar('h2', { classe: 'menu-historias__serie', id: id + '-grupo-' + i, texto: grupo.nome }),
+        criar('ul', { classe: 'historias', role: 'list' }, grupo.botoes.map((botao) => criar('li', {}, [botao])))
+      ]))
     ]);
+
+    const botaoMenu = criar('button', {
+      type: 'button',
+      classe: 'menu-historias__botao',
+      'aria-expanded': 'false',
+      'aria-controls': painelMenu.id
+    }, [
+      criar('span', { classe: 'menu-historias__icone', 'aria-hidden': 'true' }),
+      criar('span', { classe: 'menu-historias__rotulo', texto: 'Todas as histórias' }),
+      criar('span', { classe: 'menu-historias__total', texto: String(historias.length) })
+    ]);
+    botaoMenu.addEventListener('click', () => {
+      if (painelMenu.hidden) abrirMenu(); else fecharMenu(true);
+    });
+
+    const escolha = criar('nav', { classe: 'menu-historias', 'aria-label': 'Histórias da Sapolândia' }, [botaoMenu, painelMenu]);
+
+    function abrirMenu() {
+      painelMenu.hidden = false;
+      botaoMenu.setAttribute('aria-expanded', 'true');
+      const atual = botoesHistoria.find((b) => b.getAttribute('aria-current') === 'true') || botoesHistoria[0];
+      atual.focus();
+    }
+
+    function fecharMenu(focarBotao) {
+      painelMenu.hidden = true;
+      botaoMenu.setAttribute('aria-expanded', 'false');
+      if (focarBotao) botaoMenu.focus();
+    }
+
+    // Esc fecha o menu
+    escolha.addEventListener('keydown', (evento) => {
+      if (evento.key === 'Escape' && !painelMenu.hidden) {
+        evento.preventDefault();
+        fecharMenu(true);
+      }
+    });
 
     /* ---------- 2. Metadados da história escolhida ---------- */
 
@@ -308,26 +362,21 @@
 
     /* ---------- Estrutura final ---------- */
 
+    // Ordem pensada para o celular: título e logo a tirinha; controles e detalhes depois
     const palco = criar('section', { classe: 'leitor__palco', 'aria-labelledby': id + '-titulo' }, [
-      criar('header', { classe: 'leitor__cabecalho' }, [edicao, titulo, tema, blocoPersonagens, creditos]),
-      controles,
+      criar('header', { classe: 'leitor__cabecalho' }, [edicao, titulo]),
       area,
       navegacao,
       dica,
+      controles,
+      criar('div', { classe: 'leitor__sobre' }, [tema, blocoPersonagens, creditos]),
       anuncio,
       revista,
       colorir,
       passatempos
     ]);
 
-    const raiz = criar('div', { classe: 'leitor' }, [
-      criar('p', {
-        classe: 'clubinho__apresentacao',
-        texto: 'Oi, criançada! A turma de Sapolândia conta histórias de Castro. Escolha uma, leia quadro a quadro e depois pinte a folha para colorir e brinque com os passatempos!'
-      }),
-      escolha,
-      palco
-    ]);
+    const raiz = criar('div', { classe: 'leitor' }, [escolha, palco]);
 
     /* ======================================================================
        Comportamento
@@ -389,24 +438,13 @@
         mostrarAviso();
       }
 
-      // Revista: link para abrir a página em tamanho real (no celular, o texto da arte é pequeno)
-      const ampliar = ehRevista(estado.historia) && quadro.imagem
-        ? criar('a', {
-          classe: 'botao botao--secundario quadro__ampliar',
-          href: quadro.imagem,
-          target: '_blank',
-          rel: 'noopener'
-        }, ['Ampliar página', criar('span', { classe: 'somente-leitor', texto: ' ' + posicao + ' (abre em nova aba)' })])
-        : null;
-
       return criar('li', { classe: 'quadro', 'data-posicao': String(posicao) }, [
         criar('figure', { classe: 'quadro__figura' }, [
           // Número visual; o leitor de tela já ouve a posição pela lista e pelo anúncio
           criar('span', { classe: 'quadro__numero', 'aria-hidden': 'true', texto: String(posicao) }),
           arte,
           criarFalas(quadro.fala)
-        ]),
-        ampliar
+        ])
       ]);
     }
 
