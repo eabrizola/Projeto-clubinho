@@ -1,0 +1,3317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Sapolândia — Campos Gerais</title>
+  <style>
+    :root {
+      --bg-paper: #FAF6EE;
+      --bg-paper-dark: #EFE6D5;
+      --ink: #2C241B;
+      --pine: #2D5A3C;
+      --pine-dark: #1E3D28;
+      --ochre: #C86D2D;
+      --gold: #E5A93B;
+      --river: #3B7A9E;
+      --border: #CBBBA0;
+      --shadow: 0 8px 24px rgba(30, 22, 14, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1B2A20;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      user-select: none;
+    }
+
+    #gameContainer {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #4E7C44;
+    }
+
+    /* ==================== HUD ==================== */
+    #hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+      z-index: 10;
+      transition: opacity 0.25s ease;
+    }
+    #hud.hidden { opacity: 0; pointer-events: none; }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hud-card {
+      pointer-events: auto;
+      background: rgba(250, 246, 238, 0.92);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(4px);
+    }
+
+    .area-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--pine-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-stats {
+      display: flex;
+      gap: 12px;
+      margin-top: 4px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #5A4A3A;
+      flex-wrap: wrap;
+    }
+
+    .stamina-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--pine);
+    }
+    .stamina-bar {
+      width: 110px;
+      height: 8px;
+      background: #D9CEBA;
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid #B8A88A;
+    }
+    .stamina-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #4CAF50, #8BC34A);
+      transition: width 0.08s linear;
+    }
+
+    .hud-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .btn-hud {
+      background: var(--bg-paper);
+      border: 2px solid var(--border);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+      transition: transform 0.12s, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-hud:hover { background: #FFFDF8; transform: translateY(-1px); }
+    .btn-hud:active { transform: translateY(1px); }
+
+    #minimapWrap {
+      pointer-events: auto;
+      background: rgba(250, 246, 238, 0.9);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      box-shadow: var(--shadow);
+    }
+    #minimapCanvas {
+      display: block;
+      width: 128px;
+      height: 92px;
+      border-radius: 8px;
+      background: #3B5F35;
+    }
+
+    /* Banner de desafio ativo */
+    #challengeBanner {
+      position: absolute;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(44, 36, 27, 0.92);
+      color: #FAF6EE;
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 8px 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: var(--shadow);
+      z-index: 15;
+      display: none;
+      max-width: 90vw;
+    }
+
+    /* Toast de notificação */
+    #toast {
+      position: absolute;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--pine-dark);
+      color: #FAF6EE;
+      border: 2px solid var(--gold);
+      border-radius: 99px;
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 45;
+      text-align: center;
+      max-width: 92vw;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ==================== CAIXA DE DIÁLOGO ==================== */
+    #dialogueBox {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(680px, 94vw);
+      background: var(--bg-paper);
+      border: 3px solid var(--pine-dark);
+      border-radius: 18px;
+      padding: 16px 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+      z-index: 30;
+      display: none;
+      pointer-events: auto;
+    }
+    .dlg-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .dlg-name {
+      background: var(--pine);
+      color: #FFF;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+    .dlg-text {
+      font-size: 1rem;
+      line-height: 1.5;
+      color: var(--ink);
+      min-height: 44px;
+    }
+    .dlg-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      justify-content: flex-end;
+    }
+    .btn-primary {
+      background: var(--pine);
+      color: #FFF;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--pine-dark);
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:active { transform: translateY(2px); }
+
+    .btn-secondary {
+      background: var(--bg-paper-dark);
+      color: var(--ink);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: #E7DAC4; }
+
+    /* ==================== CONTROLES MOBILE ==================== */
+    #mobileControls {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      display: none;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 20;
+    }
+    @media (pointer: coarse), (max-width: 820px) {
+      #mobileControls.active { display: flex; }
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(3, 46px);
+      gap: 4px;
+      pointer-events: auto;
+    }
+    .dpad-btn {
+      background: rgba(250, 246, 238, 0.78);
+      border: 2px solid var(--pine-dark);
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--pine-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    .dpad-btn:active { background: var(--gold); }
+    .action-btns {
+      display: flex;
+      gap: 12px;
+      pointer-events: auto;
+    }
+    .act-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 3px solid var(--pine-dark);
+      font-weight: 900;
+      font-size: 1rem;
+      color: #FFF;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      touch-action: none;
+    }
+    .act-a { background: var(--ochre); }
+    .act-b { background: var(--pine); }
+
+    /* ==================== MODAIS (MENU, CADERNO, MINIGAMES) ==================== */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 28, 22, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-card {
+      background: var(--bg-paper);
+      border: 3px solid var(--pine-dark);
+      border-radius: 22px;
+      width: min(820px, 96vw);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+
+    .modal-header {
+      background: var(--pine-dark);
+      color: #FAF6EE;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h2 { font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+    .btn-close {
+      background: rgba(255,255,255,0.16);
+      border: none;
+      color: #FFF;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .btn-close:hover { background: rgba(255,255,255,0.28); }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* Menu Principal */
+    .menu-card {
+      max-width: 520px;
+      text-align: center;
+      padding: 28px 24px;
+      background: linear-gradient(180deg, #FAF6EE 0%, #EFE5D1 100%);
+    }
+    .menu-title {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--pine-dark);
+      margin-bottom: 4px;
+    }
+    .menu-sub {
+      font-size: 0.95rem;
+      color: #6B5742;
+      margin-bottom: 20px;
+    }
+    .menu-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 300px;
+      margin: 0 auto;
+    }
+
+    /* Abas do Caderno */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 16px;
+      background: var(--bg-paper-dark);
+      border-bottom: 2px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: #5A4A3A;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--bg-paper);
+      border-color: var(--pine);
+      color: var(--pine-dark);
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .info-card {
+      background: #FFFDF8;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .info-card.done { border-color: var(--pine); background: #F1F8F3; }
+    .info-card h4 { font-size: 0.94rem; color: var(--pine-dark); margin-bottom: 4px; }
+    .info-card p { font-size: 0.82rem; color: #5A4A3A; line-height: 1.4; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+    .badge-ok { background: #D4EDDA; color: #1E5631; }
+    .badge-wait { background: #F3E6CC; color: #7A541C; }
+
+    /* Barra de Progresso */
+    .progress-box {
+      background: var(--bg-paper-dark);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .progress-track {
+      height: 12px;
+      background: #D7C8AF;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--pine), var(--gold));
+      transition: width 0.3s;
+    }
+
+    /* Mapa de Viagem Rápida */
+    .fast-map {
+      position: relative;
+      background: linear-gradient(180deg, #E8F0E2, #DCE7D3);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      min-height: 310px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, auto);
+      gap: 14px;
+      align-items: center;
+      justify-items: center;
+    }
+    .map-node {
+      width: 100%;
+      max-width: 210px;
+      background: #FFFDF8;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+    .map-node:hover:not(.locked) { transform: translateY(-2px); border-color: var(--pine); }
+    .map-node.current { border: 3px solid var(--ochre); background: #FFF6EB; }
+    .map-node.locked { opacity: 0.55; cursor: not-allowed; background: #EAE4D7; }
+    .map-node strong { display: block; font-size: 0.86rem; color: var(--pine-dark); }
+    .map-node span { font-size: 0.74rem; color: #6B5742; }
+
+    /* Álbum de Cartões-Postais */
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .photo-card {
+      background: #FFF;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .photo-card img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .photo-meta {
+      font-size: 0.76rem;
+      color: #5A4A3A;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ==================== GAVETA LATERAL DE SPRITES ==================== */
+    #spriteDrawer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: min(360px, 92vw);
+      height: 100%;
+      background: var(--bg-paper);
+      border-left: 3px solid var(--pine-dark);
+      box-shadow: -8px 0 30px rgba(0,0,0,0.35);
+      transform: translateX(100%);
+      transition: transform 0.25s ease;
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+    }
+    #spriteDrawer.open { transform: translateX(0); }
+    .sprite-list {
+      padding: 12px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sprite-row {
+      background: #FFFDF8;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sprite-info { font-size: 0.8rem; }
+    .sprite-info strong { display: block; color: var(--pine-dark); }
+    .sprite-actions { display: flex; gap: 6px; }
+    .btn-mini {
+      padding: 5px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-paper-dark);
+      cursor: pointer;
+    }
+
+    /* ==================== MODO CARTÃO-POSTAL ==================== */
+    #postcardOverlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      z-index: 35;
+    }
+    #postcardOverlay.open { display: flex; }
+    .postcard-frame {
+      position: absolute;
+      inset: 18px;
+      border: 10px solid #FAF6EE;
+      border-radius: 12px;
+      box-shadow: inset 0 0 0 2px #C86D2D, 0 0 0 9999px rgba(20, 16, 12, 0.32);
+      pointer-events: none;
+    }
+    .postcard-stamp {
+      position: relative;
+      z-index: 2;
+      background: rgba(250, 246, 238, 0.94);
+      border: 2px dashed var(--ochre);
+      border-radius: 10px;
+      padding: 6px 16px;
+      font-weight: 800;
+      color: var(--pine-dark);
+      font-size: 0.92rem;
+      letter-spacing: 0.4px;
+    }
+    .postcard-controls {
+      position: relative;
+      z-index: 2;
+      pointer-events: auto;
+      background: rgba(250, 246, 238, 0.95);
+      border: 2px solid var(--pine-dark);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+    }
+    .filter-btn.active {
+      background: var(--pine);
+      color: #FFF;
+      border-color: var(--pine-dark);
+    }
+
+    /* ==================== MINIGAMES (VIOLA, PEDRAS, PESCA) ==================== */
+    .minigame-box {
+      text-align: center;
+      padding: 8px 4px;
+    }
+    .viola-lanes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 360px;
+      margin: 12px auto;
+    }
+    .viola-lane {
+      height: 220px;
+      background: #2C241B;
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+    }
+    .viola-hitline {
+      position: absolute;
+      bottom: 24px;
+      left: 0;
+      right: 0;
+      height: 22px;
+      background: rgba(229, 169, 59, 0.35);
+      border-top: 2px solid var(--gold);
+      border-bottom: 2px solid var(--gold);
+    }
+    .viola-note {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 20px;
+      border-radius: 99px;
+      background: #E5A93B;
+      border: 2px solid #FFF;
+    }
+    .stones-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 110px);
+      gap: 14px;
+      justify-content: center;
+      margin: 16px auto;
+    }
+    .stone-btn {
+      height: 90px;
+      border-radius: 18px;
+      border: 3px solid #2C241B;
+      font-size: 1.6rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.12s, filter 0.12s;
+    }
+    .stone-btn.lit { transform: scale(1.08); filter: brightness(1.45); box-shadow: 0 0 22px #FFF; }
+
+    /* Minigame de Pesca */
+    .fishing-pond {
+      background: linear-gradient(180deg, #4B93B8, #2B6282);
+      border-radius: 16px;
+      padding: 20px;
+      color: #FFF;
+      margin: 12px auto;
+      max-width: 440px;
+      border: 3px solid #1E445A;
+    }
+    .fishing-bar-wrap {
+      position: relative;
+      height: 28px;
+      background: #1B2A20;
+      border-radius: 99px;
+      margin: 16px 0;
+      overflow: hidden;
+      border: 2px solid #FAF6EE;
+    }
+    .fishing-green {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: #4CAF50;
+      opacity: 0.9;
+    }
+    .fishing-cursor {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 10px;
+      background: #FFD54F;
+      border: 1px solid #2C241B;
+      border-radius: 4px;
+    }
+
+    /* Transição de área */
+    #fadeOverlay {
+      position: absolute;
+      inset: 0;
+      background: #141E16;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+      z-index: 50;
+    }
+    #fadeOverlay.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="gameContainer">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD Principal -->
+    <div id="hud">
+      <div class="hud-top">
+        <div class="hud-card">
+          <div class="area-title" id="hudAreaName">🌊 Beira do Rio Iapó</div>
+          <div class="hud-stats">
+            <span id="hudPinhoes">🌰 Pinhões: 0/3</span>
+            <span id="hudDesafios">🏆 Desafios: 0/8</span>
+            <span id="hudHat">🎩 Nenhum</span>
+          </div>
+          <div class="stamina-wrap">
+            <span>⚡ Fôlego</span>
+            <div class="stamina-bar"><div class="stamina-fill" id="staminaFill"></div></div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-buttons">
+            <button class="btn-hud" id="btnNotebook" title="Caderno de Campo (C/Tab)">📖 Caderno</button>
+            <button class="btn-hud" id="btnPostcard" title="Modo Cartão-Postal (P)">📸 Postal</button>
+            <button class="btn-hud" id="btnTime" title="Alternar Horário (T)">☀️ Manhã</button>
+            <button class="btn-hud" id="btnWeather" title="Alternar Clima (C)">🌤️ Limpo</button>
+            <button class="btn-hud" id="btnAudio" title="Som">🔊</button>
+            <button class="btn-hud" id="btnSprites" title="Sprites .webp">🎨 Sprites</button>
+          </div>
+          <div id="minimapWrap">
+            <canvas id="minimapCanvas" width="128" height="92"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Banner de Desafio Ativo -->
+    <div id="challengeBanner"></div>
+
+    <!-- Toast -->
+    <div id="toast"></div>
+
+    <!-- Caixa de Diálogo -->
+    <div id="dialogueBox">
+      <div class="dlg-header">
+        <span class="dlg-name" id="dlgName">Personagem</span>
+        <span style="font-size:0.75rem;color:#7A6A58;">Espaço / E</span>
+      </div>
+      <div class="dlg-text" id="dlgText"></div>
+      <div class="dlg-actions" id="dlgActions"></div>
+    </div>
+
+    <!-- Controles Mobile -->
+    <div id="mobileControls" class="active">
+      <div class="dpad">
+        <div></div>
+        <button class="dpad-btn" data-dir="up">▲</button>
+        <div></div>
+        <button class="dpad-btn" data-dir="left">◀</button>
+        <div></div>
+        <button class="dpad-btn" data-dir="right">▶</button>
+        <div></div>
+        <button class="dpad-btn" data-dir="down">▼</button>
+        <div></div>
+      </div>
+      <div class="action-btns">
+        <button class="act-btn act-b" id="btnMobileDash">B</button>
+        <button class="act-btn act-a" id="btnMobileAct">A</button>
+      </div>
+    </div>
+
+    <!-- Modo Cartão-Postal -->
+    <div id="postcardOverlay">
+      <div class="postcard-frame"></div>
+      <div class="postcard-stamp" id="postcardStamp">📮 Lembrança de Sapolândia — Campos Gerais</div>
+      <div class="postcard-controls">
+        <button class="btn-secondary filter-btn active" data-filter="color">🎨 Colorido</button>
+        <button class="btn-secondary filter-btn" data-filter="sepia">📜 Sépia Antigo</button>
+        <button class="btn-secondary filter-btn" data-filter="ink">🖋️ Bico de Pena P&amp;B</button>
+        <button class="btn-primary" id="btnTakePhoto">📸 Bater Foto &amp; Baixar (.png)</button>
+        <button class="btn-secondary" id="btnExitPostcard">Fechar (P)</button>
+      </div>
+    </div>
+
+    <!-- Modal: Menu Principal -->
+    <div class="modal-overlay open" id="menuModal">
+      <div class="modal-card menu-card">
+        <div style="font-size:2.6rem;margin-bottom:6px;">🐸🌲🚂</div>
+        <div class="menu-title">Sapolândia</div>
+        <div class="menu-sub">Aventura nos Campos Gerais — 6 Áreas • 12 Personagens • 8 Desafios</div>
+        <div class="menu-stack">
+          <button class="btn-primary" id="btnContinue" style="display:none;">▶ Continuar Aventura</button>
+          <button class="btn-primary" id="btnNewGame">✨ Nova Aventura</button>
+          <button class="btn-secondary" id="btnHowTo">🎮 Como Jogar</button>
+          <button class="btn-secondary" id="btnCredits">💚 Créditos</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Caderno de Campo -->
+    <div class="modal-overlay" id="notebookModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>📖 Caderno de Campo de Sapolândia</h2>
+          <button class="btn-close" id="closeNotebook">✕</button>
+        </div>
+        <div class="tabs" id="notebookTabs">
+          <button class="tab-btn active" data-tab="chars">👥 Personagens</button>
+          <button class="tab-btn" data-tab="quests">📜 Missões</button>
+          <button class="tab-btn" data-tab="challenges">🏆 Desafios</button>
+          <button class="tab-btn" data-tab="memories">✨ Memórias</button>
+          <button class="tab-btn" data-tab="hats">🎒 Visual</button>
+          <button class="tab-btn" data-tab="map">🗺️ Mapa</button>
+          <button class="tab-btn" data-tab="album">📸 Álbum</button>
+        </div>
+        <div class="modal-body" id="notebookContent"></div>
+      </div>
+    </div>
+
+    <!-- Modal: Minigames (Viola, Pedras, Pesca, Como Jogar, Créditos) -->
+    <div class="modal-overlay" id="genericModal">
+      <div class="modal-card" style="max-width:560px;">
+        <div class="modal-header">
+          <h2 id="genericTitle">Título</h2>
+          <button class="btn-close" id="closeGeneric">✕</button>
+        </div>
+        <div class="modal-body" id="genericBody"></div>
+      </div>
+    </div>
+
+    <!-- Gaveta Lateral de Sprites .webp -->
+    <aside id="spriteDrawer">
+      <div class="modal-header">
+        <h2>🎨 Sprites (.webp)</h2>
+        <button class="btn-close" id="closeSprites">✕</button>
+      </div>
+      <div style="padding:10px 14px;font-size:0.78rem;background:#EFE6D5;border-bottom:1px solid #CBBBA0;">
+        Carregue seus arquivos <b>.webp</b> ou <b>.png</b> para testar na hora. Sem imagem, o jogo usa o desenho artesanal no Canvas.
+      </div>
+      <div class="sprite-list" id="spriteList"></div>
+    </aside>
+
+    <!-- Fade de transição -->
+    <div id="fadeOverlay"></div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. MANIFESTO DE ASSETS (.webp) + ASSET MANAGER COM FALLBACK PROCEDURAL
+    ========================================================================= */
+    const ASSETS_MANIFEST = [
+      { key: 'player', label: 'Sapinho (Jogador)', path: 'assets/sprites/player.webp' },
+      { key: 'seo-nene', label: 'Seo Nenê', path: 'assets/sprites/seo-nene.webp' },
+      { key: 'cris', label: 'Cris', path: 'assets/sprites/cris.webp' },
+      { key: 'dito', label: 'Dito "Super"', path: 'assets/sprites/dito.webp' },
+      { key: 'dunkenfield', label: 'Dunkenfield Jones', path: 'assets/sprites/dunkenfield.webp' },
+      { key: 'seo-jonas', label: 'Seo Jonas', path: 'assets/sprites/seo-jonas.webp' },
+      { key: 'rosinha', label: 'Rosinha', path: 'assets/sprites/rosinha.webp' },
+      { key: 'capy', label: 'Capy', path: 'assets/sprites/capy.webp' },
+      { key: 'garca', label: 'Garça Graça', path: 'assets/sprites/garca.webp' },
+      { key: 'burrinho', label: 'Burrinho', path: 'assets/sprites/burrinho.webp' },
+      { key: 'caco', label: 'Caco', path: 'assets/sprites/caco.webp' },
+      { key: 'fifi', label: 'Fifi', path: 'assets/sprites/fifi.webp' },
+      { key: 'berna', label: 'Berna', path: 'assets/sprites/berna.webp' },
+      { key: 'pinhao', label: 'Pinhão', path: 'assets/sprites/pinhao.webp' },
+      { key: 'bruaca', label: 'Bruaca Antiga', path: 'assets/sprites/bruaca.webp' },
+      { key: 'postal', label: 'Cartão-Postal', path: 'assets/sprites/postal.webp' },
+      { key: 'peixe', label: 'Peixe / Tesouro do Iapó', path: 'assets/sprites/peixe.webp' },
+      { key: 'araucaria', label: 'Araucária', path: 'assets/tiles/araucaria.webp' },
+      { key: 'locomotiva', label: 'Maria-Fumaça', path: 'assets/tiles/locomotiva.webp' },
+      { key: 'estacao', label: 'Estação Ferroviária', path: 'assets/tiles/estacao.webp' }
+    ];
+
+    const AssetManager = {
+      images: {},
+      status: {},
+      init() {
+        ASSETS_MANIFEST.forEach(item => {
+          this.status[item.key] = 'fallback';
+          const img = new Image();
+          img.onload = () => {
+            this.images[item.key] = img;
+            this.status[item.key] = 'loaded';
+            renderSpriteDrawer();
+          };
+          img.onerror = () => {
+            this.status[item.key] = 'fallback';
+          };
+          img.src = item.path;
+        });
+      },
+      loadLocalFile(key, file) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            this.images[key] = img;
+            this.status[key] = 'custom';
+            renderSpriteDrawer();
+            showToast(`🎨 Sprite "${key}" atualizado!`);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      },
+      reset(key) {
+        delete this.images[key];
+        this.status[key] = 'fallback';
+        renderSpriteDrawer();
+      },
+      drawOrFallback(ctx, key, x, y, targetH, flipX, fallbackFn) {
+        const img = this.images[key];
+        if (img && img.complete && img.naturalWidth > 0) {
+          const ratio = img.naturalWidth / img.naturalHeight;
+          const w = targetH * ratio;
+          ctx.save();
+          ctx.translate(x, y);
+          if (flipX) ctx.scale(-1, 1);
+          ctx.drawImage(img, -w / 2, -targetH, w, targetH);
+          ctx.restore();
+          return true;
+        }
+        fallbackFn();
+        return false;
+      }
+    };
+
+    /* =========================================================================
+       2. ÁUDIO SINTETIZADO (WEB AUDIO API)
+    ========================================================================= */
+    const Sound = {
+      ctx: null,
+      enabled: true,
+      ensure() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        return this.ctx;
+      },
+      tone(freq, dur = 0.12, type = 'sine', vol = 0.12, slideTo = null) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + dur);
+        gain.gain.setValueAtTime(vol, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+      },
+      step() { this.tone(180 + Math.random() * 40, 0.04, 'triangle', 0.03); },
+      dash() { this.tone(260, 0.14, 'sine', 0.1, 520); },
+      pickup() {
+        this.tone(523, 0.09, 'triangle', 0.12);
+        setTimeout(() => this.tone(659, 0.09, 'triangle', 0.12), 70);
+        setTimeout(() => this.tone(784, 0.16, 'triangle', 0.12), 140);
+      },
+      talk() { this.tone(360 + Math.random() * 90, 0.05, 'square', 0.04); },
+      splash() { this.tone(420, 0.18, 'sine', 0.12, 140); },
+      lever() { this.tone(220, 0.08, 'sawtooth', 0.09, 340); },
+      whistle() {
+        // Apito clássico da Maria-Fumaça (duas notas harmônicas)
+        const ctx = this.ensure();
+        if (!ctx) return;
+        [520, 655].forEach(f => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, ctx.currentTime);
+          osc.frequency.linearRampToValueAtTime(f * 0.96, ctx.currentTime + 0.65);
+          gain.gain.setValueAtTime(0.01, ctx.currentTime);
+          gain.gain.linearRampToValueAtTime(0.11, ctx.currentTime + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.72);
+        });
+      },
+      win() {
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.18, 'triangle', 0.13), i * 110));
+      }
+    };
+
+    /* =========================================================================
+       3. DADOS DO MUNDO: 6 ÁREAS, 12 PERSONAGENS, 8 DESAFIOS, 7 CHAPÉUS
+    ========================================================================= */
+    const AREAS = {
+      rio: {
+        id: 'rio', name: 'Beira do Rio Iapó', icon: '🌊', w: 1400, h: 1000,
+        ground: '#5A8F4A', gridRow: 2, gridCol: 2, hint: 'Área inicial (Centro)',
+        portals: [
+          { x: 700, y: 36, w: 150, h: 42, to: 'vila', tx: 700, ty: 880, label: '↑ Vila de Sapolândia' },
+          { x: 36, y: 380, w: 42, h: 150, to: 'bosque', tx: 1280, ty: 500, label: '← Bosque das Araucárias' },
+          { x: 1364, y: 380, w: 42, h: 150, to: 'trilha', tx: 110, ty: 500, label: '→ Trilha dos Tropeiros' },
+          { x: 700, y: 964, w: 150, h: 42, to: 'fazenda', tx: 700, ty: 110, label: '↓ Fazenda Histórica' }
+        ],
+        trees: [
+          { x: 180, y: 180 }, { x: 310, y: 240 }, { x: 1120, y: 200 }, { x: 1240, y: 310 },
+          { x: 220, y: 820 }, { x: 1180, y: 810 }, { x: 460, y: 150 }, { x: 960, y: 160 }
+        ]
+      },
+      vila: {
+        id: 'vila', name: 'Vila de Sapolândia', icon: '🏘️', w: 1400, h: 1000,
+        ground: '#6A9754', gridRow: 1, gridCol: 2, hint: 'Norte da Beira do Rio',
+        portals: [
+          { x: 700, y: 964, w: 150, h: 42, to: 'rio', tx: 700, ty: 120, label: '↓ Beira do Rio Iapó' },
+          { x: 1364, y: 500, w: 42, h: 150, to: 'estacao', tx: 120, ty: 520, label: '→ Estação Ferroviária' }
+        ],
+        trees: [
+          { x: 150, y: 160 }, { x: 1250, y: 170 }, { x: 180, y: 840 }, { x: 1210, y: 850 }
+        ]
+      },
+      bosque: {
+        id: 'bosque', name: 'Bosque das Araucárias', icon: '🌲', w: 1400, h: 1000,
+        ground: '#3F6E39', gridRow: 2, gridCol: 1, hint: 'Oeste da Beira do Rio',
+        portals: [
+          { x: 1364, y: 500, w: 42, h: 150, to: 'rio', tx: 120, ty: 380, label: '→ Beira do Rio Iapó' }
+        ],
+        trees: [
+          { x: 200, y: 180 }, { x: 380, y: 260 }, { x: 620, y: 170 }, { x: 900, y: 220 },
+          { x: 1120, y: 200 }, { x: 240, y: 560 }, { x: 480, y: 690 }, { x: 790, y: 760 },
+          { x: 1080, y: 780 }, { x: 310, y: 860 }, { x: 960, y: 460 }
+        ]
+      },
+      trilha: {
+        id: 'trilha', name: 'Trilha dos Tropeiros & Escarpa', icon: '⛰️', w: 1400, h: 1000,
+        ground: '#7C8F4B', gridRow: 2, gridCol: 3, hint: 'Leste da Beira do Rio',
+        portals: [
+          { x: 36, y: 500, w: 42, h: 150, to: 'rio', tx: 1280, ty: 380, label: '← Beira do Rio Iapó' }
+        ],
+        trees: [
+          { x: 190, y: 190 }, { x: 340, y: 790 }, { x: 1180, y: 210 }, { x: 1230, y: 810 }
+        ]
+      },
+      fazenda: {
+        id: 'fazenda', name: 'Fazenda Histórica & Mirante', icon: '🏡', w: 1400, h: 1000,
+        ground: '#6E9149', gridRow: 3, gridCol: 2, hint: 'Sul da Beira do Rio',
+        portals: [
+          { x: 700, y: 36, w: 150, h: 42, to: 'rio', tx: 700, ty: 880, label: '↑ Beira do Rio Iapó' }
+        ],
+        trees: [
+          { x: 160, y: 200 }, { x: 1220, y: 220 }, { x: 200, y: 760 }, { x: 1210, y: 760 }
+        ]
+      },
+      estacao: {
+        id: 'estacao', name: 'Estação Ferroviária & Ponte de Ferro', icon: '🚂', w: 1400, h: 1000,
+        ground: '#7A8C56', gridRow: 1, gridCol: 3, hint: 'Leste da Vila de Sapolândia',
+        portals: [
+          { x: 36, y: 520, w: 42, h: 150, to: 'vila', tx: 1270, ty: 500, label: '← Vila de Sapolândia' }
+        ],
+        trees: [
+          { x: 160, y: 160 }, { x: 1260, y: 180 }, { x: 180, y: 860 }, { x: 1220, y: 860 }
+        ]
+      }
+    };
+
+    const NPCS = [
+      { id: 'seo-nene', name: 'Seo Nenê', area: 'rio', x: 560, y: 420, color: '#3E8E41', role: 'Guardião da Ponte' },
+      { id: 'cris', name: 'Cris', area: 'rio', x: 860, y: 390, color: '#D96B43', role: 'Historiadora do Iapó' },
+      { id: 'dito', name: 'Dito "Super"', area: 'rio', x: 980, y: 690, color: '#2F7EC2', role: 'Corredor dos Campos' },
+      { id: 'dunkenfield', name: 'Dunkenfield Jones', area: 'vila', x: 520, y: 440, color: '#8A5A2B', role: 'Viajante Tropeiro' },
+      { id: 'seo-jonas', name: 'Seo Jonas', area: 'vila', x: 900, y: 460, color: '#6E508C', role: 'Colecionador de Postais' },
+      { id: 'rosinha', name: 'Rosinha', area: 'bosque', x: 640, y: 480, color: '#D95B86', role: 'Amiga dos Vaga-lumes' },
+      { id: 'capy', name: 'Capy', area: 'trilha', x: 320, y: 470, color: '#9C6B3B', role: 'Guia da Correnteza' },
+      { id: 'garca', name: 'Garça Graça', area: 'trilha', x: 1080, y: 360, color: '#EAEAEA', role: 'Sábia da Escarpa' },
+      { id: 'burrinho', name: 'Burrinho', area: 'trilha', x: 1060, y: 680, color: '#7D6F63', role: 'Companheiro Tropeiro' },
+      { id: 'caco', name: 'Caco', area: 'fazenda', x: 420, y: 460, color: '#C98A2C', role: 'Zelador do Moinho' },
+      { id: 'fifi', name: 'Fifi', area: 'fazenda', x: 760, y: 440, color: '#C44B4B', role: 'Violeira da Fazenda' },
+      { id: 'berna', name: 'Berna', area: 'fazenda', x: 960, y: 690, color: '#4B8B7A', role: 'Artista Paranista' }
+    ];
+
+    const WORLD_ITEMS = [
+      { id: 'pinhao1', type: 'pinhao', name: 'Pinhão', area: 'rio', x: 260, y: 320 },
+      { id: 'pinhao2', type: 'pinhao', name: 'Pinhão', area: 'rio', x: 1140, y: 340 },
+      { id: 'pinhao3', type: 'pinhao', name: 'Pinhão', area: 'bosque', x: 420, y: 410 },
+      { id: 'bruaca', type: 'bruaca', name: 'Bruaca Antiga', area: 'bosque', x: 280, y: 740 },
+      { id: 'postal', type: 'postal', name: 'Cartão-Postal', area: 'bosque', x: 940, y: 300 }
+    ];
+
+    const CHALLENGES_META = [
+      { id: 'corrida', title: '1. Corrida dos Campos', area: 'Beira do Rio Iapó', desc: 'Passe pelos 6 anéis dourados em 35s com Dito "Super".' },
+      { id: 'correnteza', title: '2. Travessia da Correnteza', area: 'Trilha dos Tropeiros', desc: 'Cruze a corredeira desviando dos troncos e pegue a Bússola Tropeira.' },
+      { id: 'enigma', title: '3. Enigma da Garça Graça', area: 'Trilha dos Tropeiros', desc: 'Responda corretamente às perguntas sobre os Campos Gerais.' },
+      { id: 'vagalumes', title: '4. Caça aos Vaga-lumes Musicais', area: 'Bosque das Araucárias', desc: 'Reúna 5 vaga-lumes luminosos com a Rosinha.' },
+      { id: 'viola', title: '5. Ritmo da Viola', area: 'Fazenda Histórica', desc: 'Acerte a melodia caipira nas 3 cordas com a Fifi.' },
+      { id: 'pedras', title: '6. Harmonia das Pedras Paranistas', area: 'Fazenda Histórica', desc: 'Repita 3 sequências musicais com a Berna no Mirante.' },
+      { id: 'pesca', title: '7. Pesca no Rio Iapó', area: 'Beira do Rio Iapó', desc: 'Capture 3 peixes/tesouros regionais no Píer de Madeira.' },
+      { id: 'ferrovia', title: '8. Sinalização da Maria-Fumaça', area: 'Estação Ferroviária', desc: 'Acione as 3 alavancas na ordem do Quadro de Despachos em 45s e toque o apito!' }
+    ];
+
+    const HATS_META = [
+      { id: 'none', name: 'Sem Chapéu', desc: 'Visual natural de sapinho explorador.', icon: '🐸' },
+      { id: 'pinhao', name: 'Gorro de Pinhão', desc: 'Presente do Seo Nenê pelos 3 pinhões.', icon: '🌰' },
+      { id: 'tropeiro', name: 'Chapéu de Tropeiro', desc: 'Recompensa da Corrida dos Campos.', icon: '🤠' },
+      { id: 'vagalume', name: 'Coroa de Vaga-lumes', desc: 'Brilha suavemente à noite! (Bosque)', icon: '✨' },
+      { id: 'boina', name: 'Boina de Artista', desc: 'Recompensa do Enigma da Garça Graça.', icon: '🎨' },
+      { id: 'guardiao', name: 'Chapéu do Guardião', desc: 'Recompensa do Ritmo da Viola.', icon: '👒' },
+      { id: 'pescador', name: 'Chapéu de Pescador', desc: 'Recompensa da Pesca no Rio Iapó.', icon: '🎣' },
+      { id: 'maquinista', name: 'Quepe de Maquinista', desc: 'Recompensa da Sinalização da Maria-Fumaça.', icon: '🚂' }
+    ];
+
+    /* =========================================================================
+       4. ESTADO DO JOGO + SAVE AUTOMÁTICO COM MIGRAÇÃO SEGURA
+    ========================================================================= */
+    function createDefaultState() {
+      return {
+        area: 'rio',
+        player: { x: 700, y: 580, vx: 0, vy: 0, dir: 1, stamina: 100, dashTimer: 0, dashCd: 0 },
+        collected: [],
+        metNpcs: [],
+        visitedAreas: ['rio'],
+        quests: { pinhoes: false, bruaca: false, postal: false },
+        challenges: {
+          corrida: false, correnteza: false, enigma: false, vagalumes: false,
+          viola: false, pedras: false, pesca: false, ferrovia: false
+        },
+        memories: [],
+        unlockedHats: ['none'],
+        equippedHat: 'none',
+        timeOfDay: 'manha', // manha | entardecer | noite
+        weather: 'limpo',   // limpo | neblina | chuva
+        album: []           // até 6 fotos { dataUrl, area, filter, time, date }
+      };
+    }
+
+    let state = createDefaultState();
+    const SAVE_KEY = 'sapolandia_save_v3';
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem('sapolandia_save_v2') || localStorage.getItem('sapolandia_save');
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        state = {
+          ...def,
+          ...parsed,
+          player: { ...def.player, ...(parsed.player || {}) },
+          quests: { ...def.quests, ...(parsed.quests || {}) },
+          challenges: { ...def.challenges, ...(parsed.challenges || {}) },
+          collected: Array.isArray(parsed.collected) ? parsed.collected : [],
+          metNpcs: Array.isArray(parsed.metNpcs) ? parsed.metNpcs : [],
+          visitedAreas: Array.isArray(parsed.visitedAreas) ? Array.from(new Set(['rio', ...parsed.visitedAreas])) : ['rio'],
+          memories: Array.isArray(parsed.memories) ? parsed.memories : [],
+          unlockedHats: Array.isArray(parsed.unlockedHats) ? Array.from(new Set(['none', ...parsed.unlockedHats])) : ['none'],
+          album: Array.isArray(parsed.album) ? parsed.album.slice(0, 6) : []
+        };
+        if (!AREAS[state.area]) state.area = 'rio';
+        // Destrava automaticamente caso o save anterior tenha ficado dentro do Rio Iapó
+        if (state.area === 'rio' && state.player.y > 480 && state.player.y < 580 && !(state.player.x > 635 && state.player.x < 765)) {
+          state.player.y = 450;
+        }
+        return true;
+      } catch (e) {
+        console.warn('Falha ao migrar save:', e);
+        return false;
+      }
+    }
+
+    function saveGame() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Se estourar cota por causa de fotos, remove a foto mais antiga e tenta de novo
+        if (state.album.length > 1) {
+          state.album.pop();
+          try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {}
+        }
+      }
+    }
+
+    /* =========================================================================
+       5. ESTADOS TEMPORÁRIOS (DESAFIOS ATIVOS, FAUNA, CLIMA, CÂMERA, POSTAL)
+    ========================================================================= */
+    const camera = { x: 0, y: 0 };
+    const keys = {};
+    const mobileDir = { up: false, down: false, left: false, right: false };
+    let paused = true;
+    let postcardMode = false;
+    let postcardFilter = 'color'; // color | sepia | ink
+    let stepTimer = 0;
+    let worldTime = 0;
+
+    // Estado do sistema Click-to-Move (Point-and-Click)
+    let clickTarget = null;        // { x, y, pulse }
+    let pendingInteraction = null; // { type, x, y, radius }
+    let isMouseHolding = false;
+    let stuckTimer = 0;
+    let dashVec = null;            // { x, y } direção opcional do Dash com botão direito
+
+    function clearClickTarget() {
+      clickTarget = null;
+      pendingInteraction = null;
+      isMouseHolding = false;
+      stuckTimer = 0;
+    }
+
+    // Partículas (fumaça da Maria-Fumaça, dash, confete, respingos)
+    const particles = [];
+    // Gotas de chuva
+    const rainDrops = Array.from({ length: 85 }, () => ({
+      x: Math.random() * 1400, y: Math.random() * 1000, len: 10 + Math.random() * 10, spd: 460 + Math.random() * 180
+    }));
+    // Fauna ambiente
+    const fauna = {
+      birds: Array.from({ length: 4 }, (_, i) => ({
+        x: 150 + i * 320, y: 180 + i * 160, vx: 45 + i * 8, vy: 12 - i * 4, wing: Math.random() * 6
+      })),
+      fish: Array.from({ length: 4 }, (_, i) => ({
+        x: 240 + i * 280, y: 520 + (i % 2) * 36, timer: 1.5 + i * 1.4, jumping: 0
+      })),
+      butterflies: Array.from({ length: 7 }, (_, i) => ({
+        x: 160 + i * 180, y: 240 + (i % 3) * 240, phase: i * 1.1, color: i % 2 ? '#FFD54F' : '#80DEEA'
+      }))
+    };
+
+    // Estado dos desafios em tempo real no mapa
+    const activeRace = { on: false, timer: 0, idx: 0, rings: [] };
+    const activeFireflies = { on: false, list: [] };
+    const activeRail = {
+      on: false, timer: 0, sequence: [], step: 0, readyForWhistle: false,
+      levers: [
+        { id: 1, x: 350, y: 690, color: '#E53935', name: 'Alavanca 1 (Vermelha)', pulled: false },
+        { id: 2, x: 700, y: 740, color: '#FDD835', name: 'Alavanca 2 (Amarela)', pulled: false },
+        { id: 3, x: 1060, y: 690, color: '#43A047', name: 'Alavanca 3 (Verde)', pulled: false }
+      ]
+    };
+    const riverLogs = [
+      { x: 640, y: 260, vy: 110, h: 74 },
+      { x: 740, y: 680, vy: -125, h: 74 },
+      { x: 840, y: 380, vy: 135, h: 74 }
+    ];
+    let rapidsHearts = 3;
+    let rapidsHitCd = 0;
+
+    /* =========================================================================
+       6. HELPERS DE UI, TOAST, CONFETE E RECOMPENSAS
+    ========================================================================= */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const miniCanvas = document.getElementById('minimapCanvas');
+    const miniCtx = miniCanvas.getContext('2d');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._tid);
+      t._tid = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function spawnConfetti(x, y, count = 35) {
+      const colors = ['#E5A93B', '#4CAF50', '#E53935', '#29B6F6', '#FFF'];
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = 60 + Math.random() * 140;
+        particles.push({
+          x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40,
+          life: 1.2 + Math.random() * 0.6, maxLife: 1.8,
+          size: 4 + Math.random() * 4, color: colors[i % colors.length], type: 'confetti'
+        });
+      }
+    }
+
+    function unlockHat(hatId) {
+      if (!state.unlockedHats.includes(hatId)) {
+        state.unlockedHats.push(hatId);
+        const h = HATS_META.find(x => x.id === hatId);
+        showToast(`🎩 Novo chapéu desbloqueado: ${h ? h.name : hatId}!`);
+        saveGame();
+      }
+    }
+
+    function addMemory(title, text) {
+      if (!state.memories.some(m => m.title === title)) {
+        state.memories.push({ title, text });
+        saveGame();
+      }
+    }
+
+    function completeChallenge(id, hatId, memTitle, memText) {
+      const firstTime = !state.challenges[id];
+      state.challenges[id] = true;
+      if (hatId) unlockHat(hatId);
+      if (memTitle) addMemory(memTitle, memText);
+      Sound.win();
+      spawnConfetti(state.player.x, state.player.y - 20, 42);
+      updateHUD();
+      saveGame();
+
+      const totalDone = Object.values(state.challenges).filter(Boolean).length;
+      if (firstTime && totalDone === CHALLENGES_META.length) {
+        setTimeout(() => {
+          showToast('👑 PARABÉNS! Você conquistou o selo Mestre Explorador de Sapolândia (8/8)!');
+          spawnConfetti(state.player.x, state.player.y - 30, 80);
+        }, 1200);
+      }
+    }
+
+    function updateHUD() {
+      const area = AREAS[state.area];
+      document.getElementById('hudAreaName').textContent = `${area.icon} ${area.name}`;
+      const pinhoes = state.collected.filter(id => id.startsWith('pinhao')).length;
+      document.getElementById('hudPinhoes').textContent = `🌰 Pinhões: ${pinhoes}/3`;
+      const done = Object.values(state.challenges).filter(Boolean).length;
+      document.getElementById('hudDesafios').textContent = `🏆 Desafios: ${done}/${CHALLENGES_META.length}`;
+      const hat = HATS_META.find(h => h.id === state.equippedHat) || HATS_META[0];
+      document.getElementById('hudHat').textContent = `${hat.icon} ${hat.name}`;
+
+      const timeLabels = { manha: '☀️ Manhã', entardecer: '🌅 Entardecer', noite: '🌙 Noite' };
+      document.getElementById('btnTime').textContent = timeLabels[state.timeOfDay];
+
+      const weatherLabels = { limpo: '🌤️ Limpo', neblina: '🌫️ Neblina', chuva: '🌧️ Chuva' };
+      document.getElementById('btnWeather').textContent = weatherLabels[state.weather];
+
+      document.getElementById('btnAudio').textContent = Sound.enabled ? '🔊' : '🔇';
+    }
+
+    function setBanner(text) {
+      const b = document.getElementById('challengeBanner');
+      if (!text) { b.style.display = 'none'; return; }
+      b.textContent = text;
+      b.style.display = 'block';
+    }
+
+    /* =========================================================================
+       7. DIÁLOGOS E INTERAÇÕES
+    ========================================================================= */
+    let currentDialogue = null;
+
+    function openDialogue(name, lines, options = null) {
+      clearClickTarget();
+      currentDialogue = { name, lines, idx: 0, options };
+      paused = true;
+      document.getElementById('dialogueBox').style.display = 'block';
+      renderDialogue();
+      Sound.talk();
+    }
+
+    function renderDialogue() {
+      if (!currentDialogue) return;
+      document.getElementById('dlgName').textContent = currentDialogue.name;
+      document.getElementById('dlgText').textContent = currentDialogue.lines[currentDialogue.idx];
+      const act = document.getElementById('dlgActions');
+      act.innerHTML = '';
+
+      const isLast = currentDialogue.idx >= currentDialogue.lines.length - 1;
+      if (isLast && currentDialogue.options && currentDialogue.options.length > 0) {
+        currentDialogue.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = opt.secondary ? 'btn-secondary' : 'btn-primary';
+          btn.textContent = opt.label;
+          btn.onclick = () => { closeDialogue(); opt.action(); };
+          act.appendChild(btn);
+        });
+      } else {
+        const btn = document.createElement('button');
+        btn.className = 'btn-primary';
+        btn.textContent = isLast ? 'Fechar' : 'Próximo ▶';
+        btn.onclick = advanceDialogue;
+        act.appendChild(btn);
+      }
+    }
+
+    function advanceDialogue() {
+      if (!currentDialogue) return;
+      if (currentDialogue.idx < currentDialogue.lines.length - 1) {
+        currentDialogue.idx++;
+        renderDialogue();
+        Sound.talk();
+      } else if (!currentDialogue.options || currentDialogue.options.length === 0) {
+        closeDialogue();
+      }
+    }
+
+    function closeDialogue() {
+      currentDialogue = null;
+      document.getElementById('dialogueBox').style.display = 'none';
+      paused = false;
+    }
+
+    function interact() {
+      if (postcardMode) return;
+      if (currentDialogue) { advanceDialogue(); return; }
+      if (paused) return;
+
+      const px = state.player.x, py = state.player.y;
+
+      // 1. Interagir com NPCs próximos
+      const areaNpcs = NPCS.filter(n => n.area === state.area);
+      for (const npc of areaNpcs) {
+        if (Math.hypot(px - npc.x, py - npc.y) < 76) {
+          if (!state.metNpcs.includes(npc.id)) { state.metNpcs.push(npc.id); saveGame(); }
+          handleNpcTalk(npc);
+          return;
+        }
+      }
+
+      // 2. Interações especiais por área
+      if (state.area === 'rio') {
+        // Píer de Pesca (Desafio 7)
+        if (Math.hypot(px - 360, py - 510) < 88) {
+          openDialogue('🎣 Píer de Pesca do Rio Iapó', [
+            'As águas tranquilas do Rio Iapó escondem lambaris dourados e relíquias antigas.',
+            state.challenges.pesca
+              ? 'Você já completou o desafio de pesca! Quer pescar mais um pouco para relaxar?'
+              : 'Capture 3 tesouros/peixes regionais para completar o Desafio 7 e ganhar o Chapéu de Pescador!'
+          ], [
+            { label: '🎣 Lançar Linha', action: startFishingMinigame },
+            { label: 'Agora não', secondary: true, action: () => {} }
+          ]);
+          return;
+        }
+      }
+
+      if (state.area === 'estacao') {
+        // Quadro de Despachos (Desafio 8)
+        if (Math.hypot(px - 520, py - 350) < 88) {
+          openDialogue('📋 Quadro de Despachos Ferroviários', [
+            'A Maria-Fumaça está pronta para partir pela Ponte de Ferro, mas os semáforos precisam ser alinhados!',
+            'Acione as 3 alavancas no pátio na ordem indicada em até 45 segundos e depois toque o apito da locomotiva.'
+          ], [
+            { label: '🚂 Iniciar Sinalização (45s)', action: startRailChallenge },
+            { label: 'Voltar', secondary: true, action: () => {} }
+          ]);
+          return;
+        }
+
+        // Alavancas ferroviárias
+        for (const lv of activeRail.levers) {
+          if (Math.hypot(px - lv.x, py - lv.y) < 70) {
+            Sound.lever();
+            if (!activeRail.on) {
+              lv.pulled = !lv.pulled;
+              showToast(`⚙️ ${lv.name} acionada!`);
+            } else if (!activeRail.readyForWhistle) {
+              const expected = activeRail.sequence[activeRail.step];
+              if (lv.id === expected) {
+                lv.pulled = true;
+                activeRail.step++;
+                showToast(`✅ ${lv.name} correta! (${activeRail.step}/3)`);
+                if (activeRail.step >= 3) {
+                  activeRail.readyForWhistle = true;
+                  showToast('🚂 Todas as alavancas certas! Corra até a Maria-Fumaça e toque o apito!');
+                }
+              } else {
+                activeRail.step = 0;
+                activeRail.levers.forEach(l => l.pulled = false);
+                showToast('❌ Ordem errada! Reinicie pela 1ª alavanca da sequência.');
+              }
+            }
+            return;
+          }
+        }
+
+        // Maria-Fumaça (Apito + nuvem de vapor + conclusão do Desafio 8)
+        if (Math.hypot(px - 920, py - 485) < 120) {
+          triggerTrainWhistle();
+          if (activeRail.on && activeRail.readyForWhistle) {
+            activeRail.on = false;
+            setBanner('');
+            completeChallenge(
+              'ferrovia',
+              'maquinista',
+              'Apito da Maria-Fumaça',
+              'Você alinhou os semáforos da Estação Ferroviária e fez a Maria-Fumaça ecoar pelos Campos Gerais!'
+            );
+            openDialogue('🚂 Maria-Fumaça', [
+              'PIUÍÍÍ! Vapor subindo aos céus dos Campos Gerais!',
+              'Sinalização perfeita! Você recebeu o Quepe de Maquinista e desbloqueou uma nova Memória.'
+            ]);
+          } else {
+            showToast('🚂 PIUÍÍÍ! A Maria-Fumaça soltou uma nuvem de vapor!');
+          }
+          return;
+        }
+      }
+    }
+
+    function triggerTrainWhistle() {
+      Sound.whistle();
+      for (let i = 0; i < 18; i++) {
+        particles.push({
+          x: 845 + (Math.random() - 0.5) * 20,
+          y: 410,
+          vx: (Math.random() - 0.5) * 40,
+          vy: -60 - Math.random() * 50,
+          life: 1.4 + Math.random() * 0.6,
+          maxLife: 2.0,
+          size: 10 + Math.random() * 12,
+          color: 'rgba(255,255,255,0.85)',
+          type: 'steam'
+        });
+      }
+    }
+
+    function handleNpcTalk(npc) {
+      const pinhoes = state.collected.filter(id => id.startsWith('pinhao')).length;
+      switch (npc.id) {
+        case 'seo-nene':
+          if (state.quests.pinhoes) {
+            openDialogue(npc.name, ['Obrigado pelos pinhões, sapinho! A sapecada na beira do Rio Iapó ficou deliciosa!']);
+          } else if (pinhoes >= 3) {
+            state.quests.pinhoes = true;
+            unlockHat('pinhao');
+            addMemory('Sapecada do Seo Nenê', 'Você reuniu 3 pinhões fresquinhos para o Seo Nenê na beira do Rio Iapó.');
+            openDialogue(npc.name, [
+              'Ô maravilha! Você trouxe os 3 pinhões!',
+              'Tome este Gorro de Pinhão como agradecimento. Equipe na aba Visual do Caderno!'
+            ]);
+          } else {
+            openDialogue(npc.name, [
+              `Olá, sapinho! Estou preparando uma sapecada. Já encontrou os 3 pinhões? (${pinhoes}/3)`,
+              'Dica: há dois aqui perto do Rio Iapó e um no Bosque das Araucárias a oeste.'
+            ]);
+          }
+          break;
+        case 'cris':
+          openDialogue(npc.name, [
+            'O Rio Iapó serpenteia pelos Campos Gerais e guarda muitas histórias de Sapolândia.',
+            'Já reparou no píer de madeira logo ali? Dá para pescar tesouros incríveis!'
+          ]);
+          break;
+        case 'dito':
+          openDialogue(npc.name, [
+            'E aí! Pronto para testar seu fôlego com o Dash (Shift / Botão B)?',
+            'Passe pelos 6 anéis dourados em 35 segundos para vencer a Corrida dos Campos!'
+          ], [
+            { label: '🏃 Iniciar Corrida', action: startRaceChallenge },
+            { label: 'Depois', secondary: true, action: () => {} }
+          ]);
+          break;
+        case 'dunkenfield':
+          if (state.quests.bruaca) {
+            openDialogue(npc.name, ['Minha Bruaca Antiga está a salvo graças a você, companheiro!']);
+          } else if (state.collected.includes('bruaca')) {
+            state.quests.bruaca = true;
+            addMemory('Bruaca de Tropeiro', 'Dunkenfield Jones recuperou sua bruaca histórica encontrada no Bosque das Araucárias.');
+            openDialogue(npc.name, ['Minha velha Bruaca Antiga! Muito obrigado! Ela cruzou muitos caminhos tropeiros.']);
+          } else {
+            openDialogue(npc.name, ['Perdi minha Bruaca Antiga lá no Bosque das Araucárias (a oeste do Rio). Se achar, traga para mim!']);
+          }
+          break;
+        case 'seo-jonas':
+          if (state.quests.postal) {
+            openDialogue(npc.name, ['A Estação Ferroviária a leste daqui está linda hoje! Experimente tirar um Cartão-Postal lá (tecla P).']);
+          } else if (state.collected.includes('postal')) {
+            state.quests.postal = true;
+            addMemory('Postal dos Campos Gerais', 'Seo Jonas guardou o Cartão-Postal raro em sua coleção na Vila de Sapolândia.');
+            openDialogue(npc.name, ['Um Cartão-Postal clássico! Que achado precioso! Aproveite e visite a Estação Ferroviária a leste da Vila.']);
+          } else {
+            openDialogue(npc.name, ['Coleciono cartões-postais antigos. Dizem que o vento levou um até o Bosque das Araucárias!']);
+          }
+          break;
+        case 'rosinha':
+          openDialogue(npc.name, [
+            'Os vaga-lumes musicais do Bosque adoram brincar de esconde-esconde!',
+            'Quer me ajudar a reunir 5 deles?'
+          ], [
+            { label: '✨ Caçar Vaga-lumes', action: startFireflyChallenge },
+            { label: 'Mais tarde', secondary: true, action: () => {} }
+          ]);
+          break;
+        case 'capy':
+          openDialogue(npc.name, [
+            'A correnteza da Trilha dos Tropeiros está forte hoje! Use o Dash (Shift / B) para desviar dos troncos.',
+            'Atravesse para o lado leste e pegue a Bússola Tropeira!'
+          ]);
+          break;
+        case 'garca':
+          openDialogue(npc.name, [
+            'Saudações da Escarpa! Responda ao meu enigma sobre os Campos Gerais para provar sua sabedoria.'
+          ], [
+            { label: '🧠 Responder Enigma', action: startQuizMinigame },
+            { label: 'Agora não', secondary: true, action: () => {} }
+          ]);
+          break;
+        case 'burrinho':
+          openDialogue(npc.name, ['Ih-óh! Carreguei muita carga por estas trilhas tropeiras. O visual da escarpa compensa cada passo!']);
+          break;
+        case 'caco':
+          openDialogue(npc.name, ['O moinho d\'água nunca para de girar! A Fazenda Histórica preserva o ritmo tranquilo do campo.']);
+          break;
+        case 'fifi':
+          openDialogue(npc.name, [
+            'Peguei minha viola para tocar uma moda dos Campos Gerais! Quer acompanhar no ritmo?'
+          ], [
+            { label: '🎸 Tocar Viola', action: startViolaMinigame },
+            { label: 'Outra hora', secondary: true, action: () => {} }
+          ]);
+          break;
+        case 'berna':
+          openDialogue(npc.name, [
+            'Estas 4 Pedras Paranistas no Mirante do Cânion guardam uma melodia ancestral.',
+            'Consegue repetir 3 sequências de luz e som?'
+          ], [
+            { label: '🪨 Tocar Pedras', action: startStonesMinigame },
+            { label: 'Depois', secondary: true, action: () => {} }
+          ]);
+          break;
+      }
+    }
+
+    /* =========================================================================
+       8. DESAFIOS NO MAPA (CORRIDA, VAGA-LUMES, FERROVIA) E MINIGAMES
+    ========================================================================= */
+    function startRaceChallenge() {
+      activeRace.on = true;
+      activeRace.timer = 35;
+      activeRace.idx = 0;
+      activeRace.rings = [
+        { x: 1120, y: 690 }, { x: 1160, y: 270 }, { x: 700, y: 220 },
+        { x: 250, y: 270 }, { x: 260, y: 740 }, { x: 700, y: 760 }
+      ];
+      showToast('🏃 Corrida iniciada! Passe pelos 6 anéis dourados!');
+    }
+
+    function startFireflyChallenge() {
+      activeFireflies.on = true;
+      activeFireflies.list = [
+        { x: 280, y: 260, got: false }, { x: 860, y: 240, got: false },
+        { x: 1120, y: 640, got: false }, { x: 540, y: 810, got: false },
+        { x: 240, y: 660, got: false }
+      ];
+      showToast('✨ Encontre os 5 vaga-lumes musicais pelo Bosque!');
+    }
+
+    function startRailChallenge() {
+      const seq = [1, 2, 3].sort(() => Math.random() - 0.5);
+      activeRail.on = true;
+      activeRail.timer = 45;
+      activeRail.sequence = seq;
+      activeRail.step = 0;
+      activeRail.readyForWhistle = false;
+      activeRail.levers.forEach(l => l.pulled = false);
+      showToast(`🚂 Ordem das alavancas: ${seq.join(' → ')}! Depois toque o apito!`);
+    }
+
+    // Minigame 3: Quiz da Garça Graça
+    function startQuizMinigame() {
+      const questions = [
+        { q: 'Qual árvore símbolo dos Campos Gerais dá o pinhão?', opts: ['Araucária', 'Coqueiro', 'Mangueira'], ans: 0 },
+        { q: 'Qual rio corta a área central de Sapolândia?', opts: ['Rio Amazonas', 'Rio Iapó', 'Rio São Francisco'], ans: 1 }
+      ];
+      let qi = 0;
+      paused = true;
+      const modal = document.getElementById('genericModal');
+      document.getElementById('genericTitle').textContent = '🦢 Enigma da Garça Graça';
+      const body = document.getElementById('genericBody');
+
+      function renderQ() {
+        const cur = questions[qi];
+        body.innerHTML = `<p style="font-size:1rem;margin-bottom:14px;"><b>Pergunta ${qi + 1}/${questions.length}:</b> ${cur.q}</p>`;
+        const wrap = document.createElement('div');
+        wrap.style.display = 'flex';
+        wrap.style.flexDirection = 'column';
+        wrap.style.gap = '8px';
+        cur.opts.forEach((o, idx) => {
+          const b = document.createElement('button');
+          b.className = 'btn-secondary';
+          b.textContent = o;
+          b.onclick = () => {
+            if (idx === cur.ans) {
+              Sound.pickup();
+              qi++;
+              if (qi >= questions.length) {
+                modal.classList.remove('open');
+                paused = false;
+                completeChallenge('enigma', 'boina', 'Sabedoria da Escarpa', 'Você venceu o Enigma da Garça Graça na Trilha dos Tropeiros.');
+              } else renderQ();
+            } else {
+              Sound.splash();
+              showToast('Quase! Tente outra resposta.');
+            }
+          };
+          wrap.appendChild(b);
+        });
+        body.appendChild(wrap);
+      }
+      renderQ();
+      modal.classList.add('open');
+    }
+
+    // Minigame 5: Ritmo da Viola
+    let violaInterval = null;
+    function startViolaMinigame() {
+      paused = true;
+      const modal = document.getElementById('genericModal');
+      document.getElementById('genericTitle').textContent = '🎸 Ritmo da Viola — Fifi';
+      const body = document.getElementById('genericBody');
+      let score = 0;
+      const target = 6;
+      const notes = [];
+      let spawnT = 0;
+
+      body.innerHTML = `
+        <div class="minigame-box">
+          <p style="font-size:0.86rem;">Aperte <b>1, 2 ou 3</b> (ou toque nos botões) quando a nota passar na faixa dourada! Meta: <b>${target} acertos</b>.</p>
+          <div style="font-weight:800;margin-top:6px;" id="violaScore">Acertos: 0 / ${target}</div>
+          <div class="viola-lanes">
+            <div class="viola-lane" id="vl0"><div class="viola-hitline"></div></div>
+            <div class="viola-lane" id="vl1"><div class="viola-hitline"></div></div>
+            <div class="viola-lane" id="vl2"><div class="viola-hitline"></div></div>
+          </div>
+          <div style="display:flex;justify-content:center;gap:12px;">
+            <button class="btn-primary" id="vh0">1 (Dó)</button>
+            <button class="btn-primary" id="vh1">2 (Mi)</button>
+            <button class="btn-primary" id="vh2">3 (Sol)</button>
+          </div>
+        </div>
+      `;
+
+      const freqs = [261.6, 329.6, 392.0];
+      function hit(lane) {
+        Sound.tone(freqs[lane], 0.14, 'triangle', 0.13);
+        const idx = notes.findIndex(n => n.lane === lane && n.y >= 155 && n.y <= 212);
+        if (idx !== -1) {
+          notes[idx].el.remove();
+          notes.splice(idx, 1);
+          score++;
+          document.getElementById('violaScore').textContent = `Acertos: ${score} / ${target}`;
+          if (score >= target) {
+            stopViola();
+            modal.classList.remove('open');
+            paused = false;
+            completeChallenge('viola', 'guardiao', 'Moda de Viola na Fazenda', 'Você acompanhou Fifi no Ritmo da Viola na Fazenda Histórica.');
+          }
+        }
+      }
+
+      [0, 1, 2].forEach(i => document.getElementById('vh' + i).onclick = () => hit(i));
+      const keyHandler = e => {
+        if (e.key === '1') hit(0);
+        if (e.key === '2') hit(1);
+        if (e.key === '3') hit(2);
+      };
+      window.addEventListener('keydown', keyHandler);
+
+      function stopViola() {
+        clearInterval(violaInterval);
+        window.removeEventListener('keydown', keyHandler);
+      }
+      document.getElementById('closeGeneric').onclick = () => { stopViola(); modal.classList.remove('open'); paused = false; };
+
+      violaInterval = setInterval(() => {
+        spawnT++;
+        if (spawnT % 18 === 0) {
+          const lane = Math.floor(Math.random() * 3);
+          const el = document.createElement('div');
+          el.className = 'viola-note';
+          el.style.top = '0px';
+          document.getElementById('vl' + lane).appendChild(el);
+          notes.push({ lane, y: 0, el });
+        }
+        for (let i = notes.length - 1; i >= 0; i--) {
+          notes[i].y += 6;
+          notes[i].el.style.top = notes[i].y + 'px';
+          if (notes[i].y > 225) {
+            notes[i].el.remove();
+            notes.splice(i, 1);
+          }
+        }
+      }, 40);
+
+      modal.classList.add('open');
+    }
+
+    // Minigame 6: Harmonia das Pedras Paranistas
+    function startStonesMinigame() {
+      paused = true;
+      const modal = document.getElementById('genericModal');
+      document.getElementById('genericTitle').textContent = '🪨 Harmonia das Pedras Paranistas';
+      const body = document.getElementById('genericBody');
+      const colors = ['#4CAF50', '#E5A93B', '#3B7A9E', '#C86D2D'];
+      const freqs = [330, 392, 440, 523];
+      let round = 1, seq = [], inputIdx = 0, locked = true;
+
+      body.innerHTML = `
+        <div class="minigame-box">
+          <p id="stoneMsg" style="font-weight:700;">Observe a sequência das pedras...</p>
+          <div class="stones-grid">
+            ${colors.map((c, i) => `<button class="stone-btn" id="st${i}" style="background:${c};color:#FFF;">${['🌲','☀️','🌊','⛰️'][i]}</button>`).join('')}
+          </div>
+        </div>
+      `;
+
+      function flash(i) {
+        const b = document.getElementById('st' + i);
+        if (!b) return;
+        b.classList.add('lit');
+        Sound.tone(freqs[i], 0.22, 'sine', 0.14);
+        setTimeout(() => b.classList.remove('lit'), 280);
+      }
+
+      function playRound() {
+        locked = true;
+        inputIdx = 0;
+        seq.push(Math.floor(Math.random() * 4));
+        document.getElementById('stoneMsg').textContent = `Rodada ${round}/3 — Observe...`;
+        seq.forEach((s, idx) => setTimeout(() => flash(s), 500 + idx * 520));
+        setTimeout(() => {
+          locked = false;
+          const m = document.getElementById('stoneMsg');
+          if (m) m.textContent = `Rodada ${round}/3 — Sua vez!`;
+        }, 600 + seq.length * 520);
+      }
+
+      [0, 1, 2, 3].forEach(i => {
+        document.getElementById('st' + i).onclick = () => {
+          if (locked) return;
+          flash(i);
+          if (i === seq[inputIdx]) {
+            inputIdx++;
+            if (inputIdx >= seq.length) {
+              if (round >= 3) {
+                modal.classList.remove('open');
+                paused = false;
+                completeChallenge('pedras', null, 'Harmonia Paranista', 'Você despertou a melodia das 4 Pedras Paranistas no Mirante do Cânion.');
+              } else {
+                round++;
+                playRound();
+              }
+            }
+          } else {
+            Sound.splash();
+            showToast('Ops! Tente repetir a sequência.');
+            seq = [];
+            round = 1;
+            setTimeout(playRound, 700);
+          }
+        };
+      });
+
+      document.getElementById('closeGeneric').onclick = () => { modal.classList.remove('open'); paused = false; };
+      modal.classList.add('open');
+      playRound();
+    }
+
+    // Minigame 7: Pesca no Rio Iapó (NOVO!)
+    let fishLoop = null;
+    function startFishingMinigame() {
+      paused = true;
+      const modal = document.getElementById('genericModal');
+      document.getElementById('genericTitle').textContent = '🎣 Pesca no Rio Iapó';
+      const body = document.getElementById('genericBody');
+      const catchesPool = ['🐟 Lambari Dourado', '🐚 Concha do Iapó', '🏺 Relíquia Submersa'];
+      let caught = 0;
+      let phase = 'waiting'; // waiting | biting
+      let cursor = 0, dir = 1;
+      let greenStart = 35, greenWidth = 24;
+      let waitTimer = null;
+
+      body.innerHTML = `
+        <div class="minigame-box">
+          <div class="fishing-pond">
+            <div style="font-size:2rem;" id="fishBobber">🫧</div>
+            <div id="fishStatus" style="font-weight:800;margin-top:6px;">Linha lançada... aguarde a boia afundar!</div>
+            <div class="fishing-bar-wrap">
+              <div class="fishing-green" id="fishGreen"></div>
+              <div class="fishing-cursor" id="fishCursor"></div>
+            </div>
+            <div id="fishCount" style="font-size:0.86rem;opacity:0.95;">Capturados: 0 / 3</div>
+          </div>
+          <button class="btn-primary" id="btnPullFish">🎣 Puxar Linha (Espaço)</button>
+        </div>
+      `;
+
+      function setupCast() {
+        phase = 'waiting';
+        document.getElementById('fishBobber').textContent = '🫧';
+        document.getElementById('fishStatus').textContent = 'Aguarde a boia afundar...';
+        greenStart = 25 + Math.random() * 45;
+        greenWidth = 22;
+        const g = document.getElementById('fishGreen');
+        g.style.left = greenStart + '%';
+        g.style.width = greenWidth + '%';
+
+        waitTimer = setTimeout(() => {
+          phase = 'biting';
+          Sound.splash();
+          const b = document.getElementById('fishBobber');
+          const s = document.getElementById('fishStatus');
+          if (b) b.textContent = '💦🐟';
+          if (s) s.textContent = 'FISGOU! Aperte Puxar/Espaço na faixa verde!';
+        }, 1000 + Math.random() * 1400);
+      }
+
+      function pull() {
+        if (phase !== 'biting') {
+          showToast('Calma! Espere a boia afundar primeiro.');
+          return;
+        }
+        if (cursor >= greenStart && cursor <= greenStart + greenWidth) {
+          const item = catchesPool[caught % catchesPool.length];
+          caught++;
+          Sound.pickup();
+          showToast(`🎣 Você pescou: ${item}!`);
+          document.getElementById('fishCount').textContent = `Capturados: ${caught} / 3`;
+          if (caught >= 3) {
+            stopFish();
+            modal.classList.remove('open');
+            paused = false;
+            completeChallenge('pesca', 'pescador', 'Tesouros do Rio Iapó', 'Você pescou 3 tesouros regionais no Píer de Madeira do Rio Iapó!');
+            return;
+          }
+          setupCast();
+        } else {
+          Sound.splash();
+          showToast('Escapou! Tente puxar bem na faixa verde.');
+          setupCast();
+        }
+      }
+
+      const keyH = e => {
+        if (e.code === 'Space' || e.key.toLowerCase() === 'e') { e.preventDefault(); pull(); }
+      };
+      window.addEventListener('keydown', keyH);
+      document.getElementById('btnPullFish').onclick = pull;
+
+      function stopFish() {
+        clearInterval(fishLoop);
+        clearTimeout(waitTimer);
+        window.removeEventListener('keydown', keyH);
+      }
+      document.getElementById('closeGeneric').onclick = () => { stopFish(); modal.classList.remove('open'); paused = false; };
+
+      fishLoop = setInterval(() => {
+        cursor += dir * 2.8;
+        if (cursor >= 96) { cursor = 96; dir = -1; }
+        if (cursor <= 0) { cursor = 0; dir = 1; }
+        const cEl = document.getElementById('fishCursor');
+        if (cEl) cEl.style.left = cursor + '%';
+      }, 25);
+
+      setupCast();
+      modal.classList.add('open');
+    }
+
+    /* =========================================================================
+       9. TRANSIÇÃO DE ÁREA E VIAGEM RÁPIDA
+    ========================================================================= */
+    let transitioning = false;
+    function travelTo(areaId, tx, ty) {
+      if (transitioning || !AREAS[areaId]) return;
+      clearClickTarget();
+      transitioning = true;
+      const fade = document.getElementById('fadeOverlay');
+      fade.classList.add('show');
+      setTimeout(() => {
+        state.area = areaId;
+        state.player.x = tx;
+        state.player.y = ty;
+        if (!state.visitedAreas.includes(areaId)) state.visitedAreas.push(areaId);
+        // Encerra desafios locais ao sair da área
+        activeRace.on = false;
+        activeFireflies.on = false;
+        activeRail.on = false;
+        setBanner('');
+        updateHUD();
+        saveGame();
+        fade.classList.remove('show');
+        transitioning = false;
+      }, 260);
+    }
+
+    /* =========================================================================
+       10. MODO CARTÃO-POSTAL + ÁLBUM
+    ========================================================================= */
+    function togglePostcardMode() {
+      if (currentDialogue) return;
+      clearClickTarget();
+      postcardMode = !postcardMode;
+      paused = postcardMode;
+      document.getElementById('hud').classList.toggle('hidden', postcardMode);
+      document.getElementById('postcardOverlay').classList.toggle('open', postcardMode);
+      document.getElementById('postcardStamp').textContent = `📮 Lembrança de Sapolândia — ${AREAS[state.area].name}`;
+    }
+
+    function capturePostcard() {
+      // Cria um canvas temporário com o frame atual + filtro + moldura artesanal
+      const out = document.createElement('canvas');
+      out.width = canvas.width;
+      out.height = canvas.height;
+      const octx = out.getContext('2d');
+
+      if (postcardFilter === 'sepia') octx.filter = 'sepia(0.92) contrast(1.08)';
+      else if (postcardFilter === 'ink') octx.filter = 'grayscale(1) contrast(2.1) brightness(1.05)';
+      else octx.filter = 'none';
+
+      octx.drawImage(canvas, 0, 0);
+      octx.filter = 'none';
+
+      // Moldura artesanal
+      octx.strokeStyle = '#FAF6EE';
+      octx.lineWidth = 22;
+      octx.strokeRect(11, 11, out.width - 22, out.height - 22);
+      octx.strokeStyle = '#C86D2D';
+      octx.lineWidth = 3;
+      octx.strokeRect(24, 24, out.width - 48, out.height - 48);
+
+      // Carimbo inferior
+      octx.fillStyle = 'rgba(250, 246, 238, 0.92)';
+      octx.fillRect(36, out.height - 70, 390, 36);
+      octx.fillStyle = '#1E3D28';
+      octx.font = 'bold 16px sans-serif';
+      octx.fillText(`Lembrança de Sapolândia — ${AREAS[state.area].name}`, 48, out.height - 46);
+
+      const fullUrl = out.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = fullUrl;
+      a.download = `sapolandia-${state.area}-${Date.now()}.png`;
+      a.click();
+
+      // Salva miniatura leve no Álbum (localStorage, até 6 fotos)
+      const thumb = document.createElement('canvas');
+      thumb.width = 320;
+      thumb.height = 190;
+      thumb.getContext('2d').drawImage(out, 0, 0, 320, 190);
+      const thumbUrl = thumb.toDataURL('image/jpeg', 0.72);
+      const filterNames = { color: 'Colorido', sepia: 'Sépia', ink: 'Bico de Pena' };
+      state.album.unshift({
+        dataUrl: thumbUrl,
+        area: AREAS[state.area].name,
+        filter: filterNames[postcardFilter],
+        time: state.timeOfDay
+      });
+      if (state.album.length > 6) state.album = state.album.slice(0, 6);
+      saveGame();
+      Sound.pickup();
+      showToast('📸 Foto baixada e salva no Álbum do Caderno!');
+    }
+
+    /* =========================================================================
+       11. CADERNO DE CAMPO (7 ABAS) E GAVETA DE SPRITES
+    ========================================================================= */
+    let activeTab = 'chars';
+
+    function openNotebook(tab = activeTab) {
+      clearClickTarget();
+      activeTab = tab;
+      paused = true;
+      document.getElementById('notebookModal').classList.add('open');
+      document.querySelectorAll('#notebookTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
+      renderNotebookTab();
+    }
+
+    function renderNotebookTab() {
+      const box = document.getElementById('notebookContent');
+      if (activeTab === 'chars') {
+        box.innerHTML = `<div class="grid-cards">${NPCS.map(n => {
+          const met = state.metNpcs.includes(n.id);
+          return `<div class="info-card ${met ? 'done' : ''}">
+            <h4>${met ? '🐸' : '❓'} ${n.name}</h4>
+            <p>${n.role} • <i>${AREAS[n.area].name}</i></p>
+            <span class="badge ${met ? 'badge-ok' : 'badge-wait'}">${met ? 'Conhecido' : 'Ainda não encontrado'}</span>
+          </div>`;
+        }).join('')}</div>`;
+      } else if (activeTab === 'quests') {
+        const list = [
+          { t: 'Sapecada do Seo Nenê', d: 'Colete 3 pinhões e entregue ao Seo Nenê na Beira do Rio.', ok: state.quests.pinhoes },
+          { t: 'Bruaca do Dunkenfield', d: 'Encontre a Bruaca Antiga no Bosque das Araucárias.', ok: state.quests.bruaca },
+          { t: 'Postal do Seo Jonas', d: 'Encontre o Cartão-Postal perdido no Bosque.', ok: state.quests.postal }
+        ];
+        box.innerHTML = `<div class="grid-cards">${list.map(q => `
+          <div class="info-card ${q.ok ? 'done' : ''}">
+            <h4>${q.ok ? '✅' : '📜'} ${q.t}</h4><p>${q.d}</p>
+            <span class="badge ${q.ok ? 'badge-ok' : 'badge-wait'}">${q.ok ? 'Concluída' : 'Em andamento'}</span>
+          </div>`).join('')}</div>`;
+      } else if (activeTab === 'challenges') {
+        const done = Object.values(state.challenges).filter(Boolean).length;
+        const pct = Math.round((done / CHALLENGES_META.length) * 100);
+        const master = done === CHALLENGES_META.length;
+        box.innerHTML = `
+          <div class="progress-box">
+            <div style="display:flex;justify-content:space-between;font-weight:800;">
+              <span>${master ? '👑 Selo: Mestre Explorador de Sapolândia!' : 'Progresso dos Desafios'}</span>
+              <span>${done} / ${CHALLENGES_META.length} (${pct}%)</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>
+          <div class="grid-cards">${CHALLENGES_META.map(c => {
+            const ok = state.challenges[c.id];
+            return `<div class="info-card ${ok ? 'done' : ''}">
+              <h4>${ok ? '🏆' : '🎯'} ${c.title}</h4>
+              <p><b>${c.area}</b><br>${c.desc}</p>
+              <span class="badge ${ok ? 'badge-ok' : 'badge-wait'}">${ok ? 'Vencido!' : 'Disponível'}</span>
+            </div>`;
+          }).join('')}</div>`;
+      } else if (activeTab === 'memories') {
+        box.innerHTML = state.memories.length === 0
+          ? '<p>Converse com os moradores e complete desafios para desbloquear memórias dos Campos Gerais.</p>'
+          : `<div class="grid-cards">${state.memories.map(m => `<div class="info-card done"><h4>✨ ${m.title}</h4><p>${m.text}</p></div>`).join('')}</div>`;
+      } else if (activeTab === 'hats') {
+        box.innerHTML = `<div class="grid-cards">${HATS_META.map(h => {
+          const unlocked = state.unlockedHats.includes(h.id);
+          const equipped = state.equippedHat === h.id;
+          return `<div class="info-card ${equipped ? 'done' : ''}">
+            <h4>${h.icon} ${h.name}</h4>
+            <p>${h.desc}</p>
+            <div style="margin-top:8px;">
+              ${unlocked
+                ? `<button class="${equipped ? 'btn-secondary' : 'btn-primary'}" onclick="equipHat('${h.id}')">${equipped ? 'Equipado' : 'Equipar'}</button>`
+                : `<span class="badge badge-wait">🔒 Bloqueado</span>`}
+            </div>
+          </div>`;
+        }).join('')}</div>`;
+      } else if (activeTab === 'map') {
+        const order = [
+          null, 'vila', 'estacao',
+          'bosque', 'rio', 'trilha',
+          null, 'fazenda', null
+        ];
+        box.innerHTML = `
+          <p style="font-size:0.86rem;margin-bottom:10px;">Clique em qualquer área já visitada para fazer <b>Viagem Rápida</b> instantânea:</p>
+          <div class="fast-map">
+            ${order.map(id => {
+              if (!id) return '<div></div>';
+              const a = AREAS[id];
+              const visited = state.visitedAreas.includes(id);
+              const cur = state.area === id;
+              return `<div class="map-node ${cur ? 'current' : ''} ${!visited ? 'locked' : ''}"
+                onclick="${visited ? `fastTravel('${id}')` : ''}">
+                <div style="font-size:1.5rem;">${a.icon}</div>
+                <strong>${a.name}</strong>
+                <span>${cur ? '📍 Você está aqui' : visited ? '⚡ Clique para viajar' : `🔒 ${a.hint}`}</span>
+              </div>`;
+            }).join('')}
+          </div>`;
+      } else if (activeTab === 'album') {
+        if (state.album.length === 0) {
+          box.innerHTML = '<p>Seu álbum está vazio! Aperte <b>P</b> ou clique em <b>📸 Postal</b> no HUD para tirar fotos de Sapolândia.</p>';
+        } else {
+          box.innerHTML = `<div class="album-grid">${state.album.map((p, idx) => `
+            <div class="photo-card">
+              <img src="${p.dataUrl}" alt="Cartão-Postal" />
+              <div class="photo-meta">
+                <span><b>${p.area}</b><br>${p.filter} • ${p.time}</span>
+                <button class="btn-mini" onclick="deletePhoto(${idx})">🗑️</button>
+              </div>
+            </div>`).join('')}</div>`;
+        }
+      }
+    }
+
+    window.equipHat = id => {
+      state.equippedHat = id;
+      updateHUD();
+      saveGame();
+      renderNotebookTab();
+    };
+    window.fastTravel = id => {
+      document.getElementById('notebookModal').classList.remove('open');
+      paused = false;
+      travelTo(id, 700, 520);
+      showToast(`🗺️ Viajando para ${AREAS[id].name}...`);
+    };
+    window.deletePhoto = idx => {
+      state.album.splice(idx, 1);
+      saveGame();
+      renderNotebookTab();
+    };
+
+    function renderSpriteDrawer() {
+      const list = document.getElementById('spriteList');
+      list.innerHTML = '';
+      ASSETS_MANIFEST.forEach(item => {
+        const st = AssetManager.status[item.key] || 'fallback';
+        const row = document.createElement('div');
+        row.className = 'sprite-row';
+        row.innerHTML = `
+          <div class="sprite-info">
+            <strong>${item.label}</strong>
+            <span>${st === 'fallback' ? '🎨 Canvas (fallback)' : st === 'custom' ? '✅ Upload local' : '✅ .webp carregado'}</span>
+          </div>
+          <div class="sprite-actions">
+            <label class="btn-mini">📂 Carregar<input type="file" accept=".webp,.png,image/*" style="display:none;"></label>
+            <button class="btn-mini">↺</button>
+          </div>
+        `;
+        row.querySelector('input').onchange = e => {
+          if (e.target.files[0]) AssetManager.loadLocalFile(item.key, e.target.files[0]);
+        };
+        row.querySelector('button').onclick = () => AssetManager.reset(item.key);
+        list.appendChild(row);
+      });
+    }
+
+    /* =========================================================================
+       12. UPDATE LOOP (MOVIMENTO, COLISÃO, DESAFIOS, FAUNA, CLIMA)
+    ========================================================================= */
+    function update(dt) {
+      worldTime += dt;
+
+      // Atualiza partículas (sempre, exceto no modo postal)
+      if (!postcardMode) {
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        // Fumaça contínua da Maria-Fumaça na Estação
+        if (state.area === 'estacao' && Math.random() < dt * 5) {
+          particles.push({
+            x: 845 + (Math.random() - 0.5) * 10,
+            y: 415,
+            vx: -12 + Math.random() * 24,
+            vy: -32 - Math.random() * 18,
+            life: 1.5, maxLife: 1.5,
+            size: 7 + Math.random() * 7,
+            color: 'rgba(245,245,245,0.75)',
+            type: 'steam'
+          });
+        }
+
+        // Fauna ambiente
+        fauna.birds.forEach(b => {
+          b.x += b.vx * dt; b.y += Math.sin(worldTime * 2 + b.wing) * 18 * dt; b.wing += dt * 7;
+          if (b.x > 1460) b.x = -60;
+        });
+        fauna.fish.forEach(f => {
+          f.timer -= dt;
+          if (f.timer <= 0) { f.jumping = 0.7; f.timer = 2.8 + Math.random() * 3; }
+          if (f.jumping > 0) f.jumping -= dt;
+        });
+        fauna.butterflies.forEach(bt => {
+          bt.phase += dt * 3;
+          bt.x += Math.cos(bt.phase * 0.7) * 24 * dt;
+          bt.y += Math.sin(bt.phase * 1.1) * 18 * dt;
+        });
+
+        // Chuva
+        if (state.weather === 'chuva') {
+          rainDrops.forEach(r => {
+            r.x -= r.spd * 0.25 * dt;
+            r.y += r.spd * dt;
+            if (r.y > 1020) { r.y = -20; r.x = Math.random() * 1500; }
+          });
+        }
+      }
+
+      if (paused) return;
+
+      const p = state.player;
+      const area = AREAS[state.area];
+
+      // Direção de movimento (Teclado / D-pad mobile)
+      let dx = 0, dy = 0;
+      if (keys['ArrowUp'] || keys['KeyW'] || mobileDir.up) dy -= 1;
+      if (keys['ArrowDown'] || keys['KeyS'] || mobileDir.down) dy += 1;
+      if (keys['ArrowLeft'] || keys['KeyA'] || mobileDir.left) dx -= 1;
+      if (keys['ArrowRight'] || keys['KeyD'] || mobileDir.right) dx += 1;
+
+      const usingManual = dx !== 0 || dy !== 0;
+      if (usingManual) {
+        clearClickTarget();
+        if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
+      } else if (p.dashTimer > 0 && dashVec) {
+        // Mantém a direção do Dash disparado pelo botão direito
+        dx = dashVec.x;
+        dy = dashVec.y;
+      } else if (clickTarget) {
+        clickTarget.pulse = (clickTarget.pulse || 0) + dt * 5;
+        const dist = Math.hypot(clickTarget.x - p.x, clickTarget.y - p.y);
+
+        if (pendingInteraction && dist <= pendingInteraction.radius) {
+          const actType = pendingInteraction.type;
+          clearClickTarget();
+          if (actType === 'npc' || actType === 'interact') {
+            interact();
+            return;
+          }
+        } else if (!pendingInteraction && dist < 8) {
+          clearClickTarget();
+        } else if (dist > 0.1) {
+          dx = (clickTarget.x - p.x) / dist;
+          dy = (clickTarget.y - p.y) / dist;
+        }
+      }
+
+      if (dx !== 0) p.dir = dx > 0 ? 1 : -1;
+
+      // Dash / Salto
+      if (p.dashTimer > 0) {
+        p.dashTimer -= dt;
+        if (p.dashTimer <= 0) dashVec = null;
+      }
+      if (p.dashCd > 0) p.dashCd -= dt;
+      if (p.stamina < 100 && p.dashTimer <= 0) p.stamina = Math.min(100, p.stamina + 26 * dt);
+      document.getElementById('staminaFill').style.width = p.stamina + '%';
+
+      const prevX = p.x, prevY = p.y;
+      const speed = p.dashTimer > 0 ? 430 : 215;
+      const nx = Math.max(32, Math.min(area.w - 32, p.x + dx * speed * dt));
+      const ny = Math.max(32, Math.min(area.h - 32, p.y + dy * speed * dt));
+
+      // Colisão simples com água do Rio Iapó (exceto na ponte central x: 640..760 e no píer x: 310..410, y: 470..520)
+      let blocked = false;
+      if (state.area === 'rio') {
+        const isRiverWater = (x, y) => {
+          const inRiver = y > 480 && y < 580;
+          const onBridge = x > 635 && x < 765;
+          const onPier = x > 320 && x < 400 && y < 525;
+          return inRiver && !onBridge && !onPier;
+        };
+
+        if (!isRiverWater(nx, ny)) {
+          p.x = nx;
+          p.y = ny;
+        } else if (!isRiverWater(nx, p.y)) {
+          // Desliza horizontalmente pela margem do rio
+          p.x = nx;
+        } else if (!isRiverWater(p.x, ny)) {
+          // Desliza verticalmente (ex: laterais da ponte/píer)
+          p.y = ny;
+        } else if (isRiverWater(p.x, p.y)) {
+          // Segurança extra: se por acaso estiver na água, empurra suavemente para a margem mais próxima
+          p.y = p.y < 530 ? 474 : 586;
+        } else {
+          blocked = true;
+        }
+      } else {
+        p.x = nx;
+        p.y = ny;
+      }
+
+      // Anti-travamento do Click-to-Move: se ficar bloqueado > 0.35s, limpa o destino
+      if (clickTarget && !isMouseHolding) {
+        const moved = Math.hypot(p.x - prevX, p.y - prevY);
+        if (blocked || moved < 0.6) {
+          stuckTimer += dt;
+          if (stuckTimer > 0.35) clearClickTarget();
+        } else {
+          stuckTimer = 0;
+        }
+      }
+
+      if ((dx !== 0 || dy !== 0) && p.dashTimer <= 0) {
+        stepTimer -= dt;
+        if (stepTimer <= 0) { Sound.step(); stepTimer = 0.28; }
+      }
+
+      // Coleta de itens do mundo
+      WORLD_ITEMS.forEach(it => {
+        if (it.area === state.area && !state.collected.includes(it.id)) {
+          if (Math.hypot(p.x - it.x, p.y - it.y) < 42) {
+            state.collected.push(it.id);
+            Sound.pickup();
+            showToast(`✨ Você coletou: ${it.name}!`);
+            updateHUD();
+            saveGame();
+          }
+        }
+      });
+
+      // Portais entre áreas
+      for (const pt of area.portals) {
+        if (Math.abs(p.x - pt.x) < pt.w / 2 + 12 && Math.abs(p.y - pt.y) < pt.h / 2 + 12) {
+          travelTo(pt.to, pt.tx, pt.ty);
+          return;
+        }
+      }
+
+      // Desafio 1: Corrida dos Campos
+      if (activeRace.on && state.area === 'rio') {
+        activeRace.timer -= dt;
+        const ring = activeRace.rings[activeRace.idx];
+        setBanner(`🏃 Corrida dos Campos: Anel ${activeRace.idx + 1}/6 • ⏱️ ${Math.max(0, activeRace.timer).toFixed(1)}s`);
+        if (Math.hypot(p.x - ring.x, p.y - ring.y) < 48) {
+          Sound.pickup();
+          activeRace.idx++;
+          if (activeRace.idx >= activeRace.rings.length) {
+            activeRace.on = false;
+            setBanner('');
+            completeChallenge('corrida', 'tropeiro', 'Campeão dos Campos', 'Você venceu a Corrida dos Campos com Dito "Super"!');
+          }
+        } else if (activeRace.timer <= 0) {
+          activeRace.on = false;
+          setBanner('');
+          showToast('⏱️ Tempo esgotado! Fale com Dito "Super" para tentar novamente.');
+        }
+      }
+
+      // Desafio 2: Travessia da Correnteza (Trilha)
+      if (state.area === 'trilha') {
+        if (rapidsHitCd > 0) rapidsHitCd -= dt;
+        riverLogs.forEach(lg => {
+          lg.y += lg.vy * dt;
+          if (lg.y > 820) lg.y = 180;
+          if (lg.y < 180) lg.y = 820;
+          if (rapidsHitCd <= 0 && p.dashTimer <= 0 && Math.abs(p.x - lg.x) < 28 && Math.abs(p.y - lg.y) < lg.h / 2 + 10) {
+            rapidsHearts--;
+            rapidsHitCd = 1.0;
+            Sound.splash();
+            if (rapidsHearts <= 0) {
+              rapidsHearts = 3;
+              p.x = 460; p.y = 500;
+              showToast('🌊 A correnteza te levou! Tente novamente usando o Dash.');
+            } else {
+              showToast(`⚠️ Cuidado com os troncos! Equilíbrio: ${'❤️'.repeat(rapidsHearts)}`);
+            }
+          }
+        });
+        // Bússola Tropeira no lado leste da corredeira
+        if (!state.challenges.correnteza && Math.hypot(p.x - 980, p.y - 500) < 44) {
+          completeChallenge('correnteza', null, 'Bússola Tropeira', 'Você atravessou a corredeira da Trilha dos Tropeiros e resgatou a Bússola!');
+        }
+      }
+
+      // Desafio 4: Vaga-lumes Musicais (Bosque)
+      if (activeFireflies.on && state.area === 'bosque') {
+        let gotCount = 0;
+        activeFireflies.list.forEach(f => {
+          if (!f.got && Math.hypot(p.x - f.x, p.y - f.y) < 42) {
+            f.got = true;
+            Sound.pickup();
+          }
+          if (f.got) gotCount++;
+        });
+        setBanner(`✨ Vaga-lumes Musicais: ${gotCount} / 5`);
+        if (gotCount >= 5) {
+          activeFireflies.on = false;
+          setBanner('');
+          completeChallenge('vagalumes', 'vagalume', 'Dança dos Vaga-lumes', 'Você reuniu os vaga-lumes musicais com a Rosinha no Bosque das Araucárias.');
+        }
+      }
+
+      // Desafio 8: Sinalização da Maria-Fumaça (Estação)
+      if (activeRail.on && state.area === 'estacao') {
+        activeRail.timer -= dt;
+        const statusTxt = activeRail.readyForWhistle
+          ? '🚂 Corra até a Maria-Fumaça e toque o apito (Espaço/E)!'
+          : `🚂 Ordem: ${activeRail.sequence.join(' → ')} (${activeRail.step}/3)`;
+        setBanner(`${statusTxt} • ⏱️ ${Math.max(0, activeRail.timer).toFixed(1)}s`);
+        if (activeRail.timer <= 0) {
+          activeRail.on = false;
+          setBanner('');
+          showToast('⏱️ Tempo esgotado! Consulte o Quadro de Despachos para tentar novamente.');
+        }
+      }
+
+      // Câmera suave seguindo o sapinho dentro dos limites da área
+      const targetCamX = Math.max(0, Math.min(Math.max(0, area.w - canvas.width), p.x - canvas.width / 2));
+      const targetCamY = Math.max(0, Math.min(Math.max(0, area.h - canvas.height), p.y - canvas.height / 2));
+      camera.x += (targetCamX - camera.x) * Math.min(1, dt * 8);
+      camera.y += (targetCamY - camera.y) * Math.min(1, dt * 8);
+    }
+
+    function doDash(dirX = null, dirY = null) {
+      const p = state.player;
+      if (paused || p.dashCd > 0 || p.stamina < 30) return;
+      p.stamina -= 30;
+      p.dashTimer = 0.22;
+      p.dashCd = 0.45;
+      if (dirX !== null && dirY !== null) {
+        const len = Math.hypot(dirX, dirY);
+        if (len > 1) {
+          dashVec = { x: dirX / len, y: dirY / len };
+          p.dir = dashVec.x >= 0 ? 1 : -1;
+        }
+      } else {
+        dashVec = null;
+      }
+      Sound.dash();
+      for (let i = 0; i < 8; i++) {
+        particles.push({
+          x: p.x, y: p.y, vx: (Math.random() - 0.5) * 90, vy: (Math.random() - 0.5) * 90,
+          life: 0.35, maxLife: 0.35, size: 5, color: '#FAF6EE', type: 'dust'
+        });
+      }
+    }
+
+    /* =========================================================================
+       13. RENDERIZAÇÃO NO CANVAS (6 ÁREAS, Y-SORTING, CLIMA, HORÁRIO, FAUNA)
+    ========================================================================= */
+    function draw() {
+      const area = AREAS[state.area];
+      ctx.save();
+
+      // Filtro do Modo Cartão-Postal em tempo real
+      if (postcardMode) {
+        if (postcardFilter === 'sepia') ctx.filter = 'sepia(0.92) contrast(1.08)';
+        else if (postcardFilter === 'ink') ctx.filter = 'grayscale(1) contrast(2.1) brightness(1.05)';
+      }
+
+      ctx.fillStyle = area.ground;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.translate(-camera.x, -camera.y);
+
+      // Textura suave de grama/campo
+      ctx.fillStyle = 'rgba(255,255,255,0.05)';
+      for (let x = 60; x < area.w; x += 120) {
+        for (let y = 60; y < area.h; y += 120) {
+          ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Trilhas de terra guiando até cada saída da área
+      drawAreaPaths(area);
+
+      // Desenho específico do terreno de cada área
+      drawAreaTerrain(area);
+
+      // Portais
+      area.portals.forEach(pt => {
+        ctx.fillStyle = 'rgba(229, 169, 59, 0.28)';
+        ctx.strokeStyle = '#E5A93B';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(pt.x - pt.w / 2, pt.y - pt.h / 2, pt.w, pt.h, 10);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FAF6EE';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(pt.label, pt.x, pt.y + 4);
+      });
+
+      // Marcador animado de destino do Click-to-Move no chão
+      if (clickTarget) {
+        const pulse = Math.sin(clickTarget.pulse || worldTime * 5);
+        const r1 = 10 + pulse * 3;
+        const r2 = 19 + pulse * 4;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(229, 169, 59, 0.85)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(clickTarget.x, clickTarget.y, r2, r2 * 0.55, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(139, 195, 74, 0.95)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(clickTarget.x, clickTarget.y, r1, r1 * 0.55, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(229, 169, 59, 0.9)';
+        ctx.beginPath();
+        ctx.arc(clickTarget.x, clickTarget.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Anéis da corrida / Vaga-lumes / Bússola
+      if (activeRace.on && state.area === 'rio') {
+        const ring = activeRace.rings[activeRace.idx];
+        ctx.strokeStyle = '#FFD54F';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(ring.x, ring.y, 26 + Math.sin(worldTime * 8) * 4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (activeFireflies.on && state.area === 'bosque') {
+        activeFireflies.list.forEach(f => {
+          if (f.got) return;
+          ctx.fillStyle = '#FFF176';
+          ctx.beginPath();
+          ctx.arc(f.x, f.y + Math.sin(worldTime * 5 + f.x) * 6, 8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+      if (state.area === 'trilha' && !state.challenges.correnteza) {
+        ctx.fillStyle = '#FFD54F';
+        ctx.beginPath(); ctx.arc(980, 500, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2C241B'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🧭 Bússola', 980, 480);
+      }
+
+      // Lista de entidades para Y-sorting (Jogador, NPCs, Árvores, Itens, Alavancas)
+      const renderables = [];
+
+      // Itens
+      WORLD_ITEMS.filter(i => i.area === state.area && !state.collected.includes(i.id)).forEach(it => {
+        renderables.push({
+          y: it.y,
+          draw: () => {
+            const bob = Math.sin(worldTime * 4 + it.x) * 4;
+            AssetManager.drawOrFallback(ctx, it.type, it.x, it.y + bob, 32, false, () => {
+              ctx.fillStyle = it.type === 'pinhao' ? '#8B4513' : it.type === 'bruaca' ? '#A0522D' : '#FAF6EE';
+              ctx.beginPath(); ctx.arc(it.x, it.y - 10 + bob, 11, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#2C241B'; ctx.lineWidth = 2; ctx.stroke();
+            });
+          }
+        });
+      });
+
+      // Araucárias
+      area.trees.forEach(tr => {
+        renderables.push({
+          y: tr.y,
+          draw: () => AssetManager.drawOrFallback(ctx, 'araucaria', tr.x, tr.y, 130, false, () => drawAraucaria(tr.x, tr.y))
+        });
+      });
+
+      // Alavancas na Estação
+      if (state.area === 'estacao') {
+        activeRail.levers.forEach(lv => {
+          renderables.push({
+            y: lv.y,
+            draw: () => {
+              ctx.fillStyle = '#4E342E';
+              ctx.fillRect(lv.x - 14, lv.y - 10, 28, 12);
+              ctx.strokeStyle = lv.color;
+              ctx.lineWidth = 5;
+              ctx.beginPath();
+              ctx.moveTo(lv.x, lv.y - 8);
+              ctx.lineTo(lv.x + (lv.pulled ? 16 : -16), lv.y - 34);
+              ctx.stroke();
+              ctx.fillStyle = '#FFF';
+              ctx.font = 'bold 12px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText(lv.id, lv.x, lv.y - 40);
+            }
+          });
+        });
+      }
+
+      // NPCs
+      NPCS.filter(n => n.area === state.area).forEach(npc => {
+        renderables.push({
+          y: npc.y,
+          draw: () => {
+            ctx.fillStyle = 'rgba(0,0,0,0.22)';
+            ctx.beginPath(); ctx.ellipse(npc.x, npc.y, 18, 8, 0, 0, Math.PI * 2); ctx.fill();
+            AssetManager.drawOrFallback(ctx, npc.id, npc.x, npc.y, 54, false, () => drawFrog(npc.x, npc.y, npc.color, null));
+            ctx.fillStyle = '#FAF6EE';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(npc.name, npc.x, npc.y - 52);
+          }
+        });
+      });
+
+      // Jogador
+      const p = state.player;
+      renderables.push({
+        y: p.y,
+        draw: () => {
+          ctx.fillStyle = 'rgba(0,0,0,0.25)';
+          ctx.beginPath(); ctx.ellipse(p.x, p.y, 18, 8, 0, 0, Math.PI * 2); ctx.fill();
+          AssetManager.drawOrFallback(ctx, 'player', p.x, p.y, 56, p.dir < 0, () => drawFrog(p.x, p.y, '#4CAF50', state.equippedHat));
+        }
+      });
+
+      renderables.sort((a, b) => a.y - b.y);
+      renderables.forEach(r => r.draw());
+
+      // Fauna ambiente (Gralhas-azuis, Peixes, Borboletas)
+      drawAmbientFauna();
+
+      // Partículas
+      particles.forEach(pt => {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+
+      // Efeitos de Clima e Horário em espaço de tela
+      drawWeatherAndLighting();
+
+      // Setas nas bordas da tela apontando para saídas fora da visão
+      if (!postcardMode) drawPortalIndicators(area);
+
+      // Minimapa
+      drawMinimap();
+    }
+
+    function drawAreaPaths(area) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(205, 178, 134, 0.55)';
+      ctx.lineWidth = 46;
+      ctx.lineCap = 'round';
+      const hubX = 700;
+      const hubY = area.id === 'rio' ? 380 : 500;
+      area.portals.forEach(pt => {
+        ctx.beginPath();
+        if (area.id === 'rio' && pt.y > 600) {
+          // Caminho sul atravessando a ponte central
+          ctx.moveTo(700, 380);
+          ctx.lineTo(700, pt.y);
+        } else {
+          ctx.moveTo(hubX, hubY);
+          ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    function drawPortalIndicators(area) {
+      ctx.save();
+      ctx.font = 'bold 12px sans-serif';
+      area.portals.forEach(pt => {
+        const sx = pt.x - camera.x;
+        const sy = pt.y - camera.y;
+        const onScreen = sx > 40 && sx < canvas.width - 40 && sy > 40 && sy < canvas.height - 40;
+        if (onScreen) return;
+
+        // Projeta a placa indicadora na borda visível da tela
+        const padX = 86, padY = 82;
+        const ix = Math.max(padX, Math.min(canvas.width - padX, sx));
+        const iy = Math.max(padY, Math.min(canvas.height - padY, sy));
+        const text = pt.label;
+        const tw = ctx.measureText(text).width + 20;
+
+        ctx.fillStyle = 'rgba(30, 61, 40, 0.86)';
+        ctx.strokeStyle = '#E5A93B';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(ix - tw / 2, iy - 14, tw, 28, 99);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#FAF6EE';
+        ctx.textAlign = 'center';
+        ctx.fillText(text, ix, iy + 4);
+      });
+      ctx.restore();
+    }
+
+    function drawAreaTerrain(area) {
+      if (area.id === 'rio') {
+        // Rio Iapó
+        ctx.fillStyle = '#3B7A9E';
+        ctx.fillRect(0, 480, area.w, 100);
+        // Ondinhas
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 2;
+        for (let x = 30; x < area.w; x += 110) {
+          ctx.beginPath();
+          ctx.moveTo(x + Math.sin(worldTime * 2 + x) * 8, 520);
+          ctx.lineTo(x + 36 + Math.sin(worldTime * 2 + x) * 8, 520);
+          ctx.stroke();
+        }
+        // Ponte de madeira central
+        ctx.fillStyle = '#9C6B3B';
+        ctx.fillRect(640, 470, 120, 120);
+        ctx.strokeStyle = '#5D3A1A'; ctx.lineWidth = 3;
+        ctx.strokeRect(640, 470, 120, 120);
+        // Píer de pesca (Desafio 7)
+        ctx.fillStyle = '#8B5A2B';
+        ctx.fillRect(328, 462, 64, 58);
+        ctx.fillStyle = '#FAF6EE'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('🎣 Píer de Pesca', 360, 452);
+      } else if (area.id === 'vila') {
+        // Praça de pedras
+        ctx.fillStyle = '#D5C7AE';
+        ctx.beginPath(); ctx.roundRect(440, 320, 520, 340, 28); ctx.fill();
+        // Casarões coloniais
+        drawHouse(260, 220, '#E8C39E', '#B54B34');
+        drawHouse(1020, 220, '#F0DEC0', '#A34832');
+        // Fonte central
+        ctx.fillStyle = '#7BAEC4';
+        ctx.beginPath(); ctx.arc(700, 490, 36, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#8D7B68'; ctx.lineWidth = 5; ctx.stroke();
+      } else if (area.id === 'trilha') {
+        // Corredeira vertical
+        ctx.fillStyle = '#337196';
+        ctx.fillRect(600, 140, 280, 720);
+        // Troncos móveis
+        riverLogs.forEach(lg => {
+          ctx.fillStyle = '#6D4C41';
+          ctx.beginPath(); ctx.roundRect(lg.x - 16, lg.y - lg.h / 2, 32, lg.h, 8); ctx.fill();
+        });
+      } else if (area.id === 'fazenda') {
+        // Casarão histórico
+        drawHouse(580, 200, '#F2E5CE', '#9E3E2B');
+        // Moinho d'água girando
+        ctx.save();
+        ctx.translate(320, 440);
+        ctx.rotate(worldTime * 1.4);
+        ctx.strokeStyle = '#6D4C41'; ctx.lineWidth = 6;
+        for (let i = 0; i < 4; i++) {
+          ctx.rotate(Math.PI / 4);
+          ctx.beginPath(); ctx.moveTo(-36, 0); ctx.lineTo(36, 0); ctx.stroke();
+        }
+        ctx.restore();
+        // Mirante do Cânion
+        ctx.fillStyle = '#8D6E63';
+        ctx.fillRect(780, 740, 420, 160);
+        ctx.fillStyle = '#FAF6EE'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('⛰️ Mirante do Cânion — Pedras Paranistas', 990, 730);
+      } else if (area.id === 'estacao') {
+        // Plataforma de embarque
+        ctx.fillStyle = '#C9B99B';
+        ctx.fillRect(260, 240, 620, 140);
+        // Prédio da Estação Ferroviária
+        AssetManager.drawOrFallback(ctx, 'estacao', 440, 290, 140, false, () => {
+          drawHouse(320, 160, '#C86D44', '#7A2E1D');
+          // Relógio da estação
+          ctx.fillStyle = '#FAF6EE';
+          ctx.beginPath(); ctx.arc(430, 200, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#2C241B'; ctx.lineWidth = 2; ctx.stroke();
+        });
+        // Quadro de Despachos
+        ctx.fillStyle = '#3E2723';
+        ctx.fillRect(496, 316, 48, 34);
+        ctx.fillStyle = '#FFD54F'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('📋 Despachos', 520, 308);
+        // Caixa d'água ferroviária
+        ctx.fillStyle = '#5D4037'; ctx.fillRect(1080, 250, 16, 80);
+        ctx.fillStyle = '#607D8B'; ctx.fillRect(1056, 200, 64, 52);
+        // Trilhos atravessando o mapa + Ponte de Ferro à direita
+        ctx.fillStyle = '#5D4037';
+        for (let x = 20; x < area.w; x += 28) ctx.fillRect(x, 455, 10, 64);
+        ctx.strokeStyle = '#CFD8DC'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(0, 468); ctx.lineTo(area.w, 468); ctx.moveTo(0, 506); ctx.lineTo(area.w, 506); ctx.stroke();
+        // Ponte de Ferro (estrutura metálica à direita)
+        ctx.strokeStyle = '#455A64'; ctx.lineWidth = 5;
+        ctx.strokeRect(1140, 444, 220, 86);
+        // Maria-Fumaça (Locomotiva a vapor)
+        AssetManager.drawOrFallback(ctx, 'locomotiva', 920, 515, 95, false, () => {
+          ctx.fillStyle = '#263238';
+          ctx.beginPath(); ctx.roundRect(820, 442, 175, 58, 8); ctx.fill();
+          ctx.fillStyle = '#C62828';
+          ctx.fillRect(940, 424, 55, 42); // cabine
+          ctx.fillStyle = '#FFD54F';
+          ctx.fillRect(952, 434, 24, 18); // janela
+          ctx.fillStyle = '#37474F';
+          ctx.fillRect(838, 416, 18, 28); // chaminé
+          // Rodas
+          ctx.fillStyle = '#B71C1C';
+          [846, 892, 938, 976].forEach(wx => {
+            ctx.beginPath(); ctx.arc(wx, 504, 12, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.fillStyle = '#FAF6EE'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('🚂 Maria-Fumaça (Espaço/E = Apito)', 910, 408);
+        });
+      }
+    }
+
+    function drawHouse(x, y, wall, roof) {
+      ctx.fillStyle = wall;
+      ctx.fillRect(x, y + 40, 180, 95);
+      ctx.fillStyle = roof;
+      ctx.beginPath(); ctx.moveTo(x - 12, y + 44); ctx.lineTo(x + 90, y); ctx.lineTo(x + 192, y + 44); ctx.closePath(); ctx.fill();
+      // Janelas (acesas à noite!)
+      ctx.fillStyle = state.timeOfDay === 'noite' ? '#FFE082' : '#5D4037';
+      ctx.fillRect(x + 26, y + 66, 32, 30);
+      ctx.fillRect(x + 122, y + 66, 32, 30);
+      ctx.fillStyle = '#4E342E';
+      ctx.fillRect(x + 76, y + 80, 28, 55);
+    }
+
+    function drawAraucaria(x, y) {
+      ctx.fillStyle = '#6D4C41';
+      ctx.fillRect(x - 7, y - 68, 14, 68);
+      ctx.fillStyle = '#244D2E';
+      ctx.beginPath(); ctx.ellipse(x, y - 76, 46, 18, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#2E633A';
+      ctx.beginPath(); ctx.ellipse(x, y - 84, 34, 13, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawFrog(x, y, color, hatId) {
+      // Corpo
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.ellipse(x, y - 16, 17, 15, 0, 0, Math.PI * 2); ctx.fill();
+      // Barriga
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.beginPath(); ctx.ellipse(x, y - 12, 10, 8, 0, 0, Math.PI * 2); ctx.fill();
+      // Olhos
+      ctx.fillStyle = '#FFF';
+      ctx.beginPath(); ctx.arc(x - 7, y - 30, 5.5, 0, Math.PI * 2); ctx.arc(x + 7, y - 30, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1E1E1E';
+      ctx.beginPath(); ctx.arc(x - 7, y - 30, 2.5, 0, Math.PI * 2); ctx.arc(x + 7, y - 30, 2.5, 0, Math.PI * 2); ctx.fill();
+
+      // Chapéu equipado
+      if (hatId && hatId !== 'none') {
+        const hat = HATS_META.find(h => h.id === hatId);
+        if (hat) {
+          ctx.font = '18px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(hat.icon, x, y - 36);
+        }
+      }
+    }
+
+    function drawAmbientFauna() {
+      // Gralhas-azuis no Bosque e na Fazenda
+      if (state.area === 'bosque' || state.area === 'fazenda') {
+        fauna.birds.forEach(b => {
+          ctx.fillStyle = 'rgba(0,0,0,0.16)';
+          ctx.beginPath(); ctx.ellipse(b.x, b.y + 42, 12, 5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1E88E5';
+          const flap = Math.sin(b.wing) * 8;
+          ctx.beginPath();
+          ctx.moveTo(b.x - 14, b.y + flap);
+          ctx.lineTo(b.x, b.y - 4);
+          ctx.lineTo(b.x + 14, b.y + flap);
+          ctx.lineTo(b.x, b.y + 6);
+          ctx.closePath(); ctx.fill();
+        });
+      }
+      // Peixes saltando no Rio Iapó
+      if (state.area === 'rio') {
+        fauna.fish.forEach(f => {
+          if (f.jumping > 0) {
+            const arc = Math.sin((f.jumping / 0.7) * Math.PI) * 24;
+            ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+            ctx.beginPath(); ctx.ellipse(f.x, f.y, 16, 6, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#FFD54F';
+            ctx.beginPath(); ctx.ellipse(f.x, f.y - arc, 8, 4, 0, 0, Math.PI * 2); ctx.fill();
+          }
+        });
+      }
+      // Borboletas
+      fauna.butterflies.forEach(bt => {
+        ctx.fillStyle = bt.color;
+        const w = 3 + Math.abs(Math.sin(bt.phase * 3)) * 4;
+        ctx.fillRect(bt.x - w, bt.y, w * 2, 4);
+      });
+    }
+
+    function drawWeatherAndLighting() {
+      // Horário
+      if (state.timeOfDay === 'entardecer') {
+        ctx.fillStyle = 'rgba(230, 126, 34, 0.22)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      } else if (state.timeOfDay === 'noite') {
+        ctx.fillStyle = 'rgba(15, 24, 48, 0.56)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        // Halo de lanterna ao redor do sapinho
+        const sx = state.player.x - camera.x, sy = state.player.y - camera.y - 16;
+        const r = state.equippedHat === 'vagalume' ? 190 : 130;
+        const grad = ctx.createRadialGradient(sx, sy, 14, sx, sy, r);
+        grad.addColorStop(0, 'rgba(255, 241, 168, 0.34)');
+        grad.addColorStop(1, 'rgba(255, 241, 168, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Clima: Neblina dos Campos
+      if (state.weather === 'neblina') {
+        ctx.fillStyle = 'rgba(236, 244, 242, 0.28)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < 4; i++) {
+          const fx = ((worldTime * (18 + i * 7) + i * 320) % (canvas.width + 400)) - 200;
+          ctx.fillStyle = 'rgba(255,255,255,0.14)';
+          ctx.beginPath(); ctx.ellipse(fx, 120 + i * 160, 220, 65, 0, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Clima: Chuva Leve
+      if (state.weather === 'chuva') {
+        ctx.strokeStyle = 'rgba(200, 230, 255, 0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        rainDrops.forEach(r => {
+          const rx = r.x - camera.x * 0.4, ry = r.y - camera.y * 0.4;
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx - 4, ry + r.len);
+        });
+        ctx.stroke();
+      }
+    }
+
+    function drawMinimap() {
+      const area = AREAS[state.area];
+      miniCtx.fillStyle = area.ground;
+      miniCtx.fillRect(0, 0, miniCanvas.width, miniCanvas.height);
+      const sx = miniCanvas.width / area.w;
+      const sy = miniCanvas.height / area.h;
+
+      // Portais (saídas em destaque dourado no minimapa)
+      miniCtx.fillStyle = '#E5A93B';
+      area.portals.forEach(pt => {
+        const pw = Math.max(6, pt.w * sx);
+        const ph = Math.max(6, pt.h * sy);
+        miniCtx.fillRect(pt.x * sx - pw / 2, pt.y * sy - ph / 2, pw, ph);
+      });
+
+      // NPCs
+      miniCtx.fillStyle = '#FFF176';
+      NPCS.filter(n => n.area === state.area).forEach(n => {
+        miniCtx.fillRect(n.x * sx - 2, n.y * sy - 2, 4, 4);
+      });
+      // Jogador
+      miniCtx.fillStyle = '#FFFFFF';
+      miniCtx.beginPath();
+      miniCtx.arc(state.player.x * sx, state.player.y * sy, 3.5, 0, Math.PI * 2);
+      miniCtx.fill();
+    }
+
+    /* =========================================================================
+       14. EVENTOS DE TECLADO, BOTÕES E INICIALIZAÇÃO
+    ========================================================================= */
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+
+    window.addEventListener('keydown', e => {
+      keys[e.code] = true;
+      if (e.code === 'Space' || e.code === 'KeyE') {
+        if (!document.getElementById('genericModal').classList.contains('open')) {
+          e.preventDefault();
+          interact();
+        }
+      }
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') doDash();
+      if (e.code === 'KeyT' && !paused) cycleTime();
+      if (e.code === 'KeyC' && !paused) cycleWeather();
+      if (e.code === 'KeyP') togglePostcardMode();
+    });
+    window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+    function cycleTime() {
+      const order = ['manha', 'entardecer', 'noite'];
+      state.timeOfDay = order[(order.indexOf(state.timeOfDay) + 1) % order.length];
+      updateHUD(); saveGame();
+    }
+    function cycleWeather() {
+      const order = ['limpo', 'neblina', 'chuva'];
+      state.weather = order[(order.indexOf(state.weather) + 1) % order.length];
+      updateHUD(); saveGame();
+    }
+
+    // Botões HUD
+    document.getElementById('btnNotebook').onclick = () => openNotebook('chars');
+    document.getElementById('closeNotebook').onclick = () => { document.getElementById('notebookModal').classList.remove('open'); paused = false; };
+    document.querySelectorAll('#notebookTabs .tab-btn').forEach(b => b.onclick = () => openNotebook(b.dataset.tab));
+
+    document.getElementById('btnPostcard').onclick = togglePostcardMode;
+    document.getElementById('btnExitPostcard').onclick = togglePostcardMode;
+    document.getElementById('btnTakePhoto').onclick = capturePostcard;
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.onclick = () => {
+        postcardFilter = b.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(x => x.classList.toggle('active', x === b));
+      };
+    });
+
+    document.getElementById('btnTime').onclick = cycleTime;
+    document.getElementById('btnWeather').onclick = cycleWeather;
+    document.getElementById('btnAudio').onclick = () => { Sound.enabled = !Sound.enabled; updateHUD(); };
+
+    document.getElementById('btnSprites').onclick = () => {
+      clearClickTarget();
+      document.getElementById('spriteDrawer').classList.add('open');
+      paused = true;
+    };
+    document.getElementById('closeSprites').onclick = () => {
+      document.getElementById('spriteDrawer').classList.remove('open');
+      paused = false;
+    };
+
+    // Menu Principal
+    document.getElementById('btnNewGame').onclick = () => {
+      state = createDefaultState();
+      saveGame();
+      updateHUD();
+      document.getElementById('menuModal').classList.remove('open');
+      paused = false;
+      showToast('🐸 Bem-vindo a Sapolândia! Explore as 6 áreas dos Campos Gerais.');
+    };
+    document.getElementById('btnContinue').onclick = () => {
+      document.getElementById('menuModal').classList.remove('open');
+      paused = false;
+      updateHUD();
+      showToast(`🐸 Bem-vindo de volta a ${AREAS[state.area].name}!`);
+    };
+    document.getElementById('btnHowTo').onclick = () => {
+      document.getElementById('genericTitle').textContent = '🎮 Como Jogar';
+      document.getElementById('genericBody').innerHTML = `
+        <ul style="line-height:1.7;padding-left:18px;">
+          <li><b>Mouse (Click-to-Move):</b> Clique (ou segure e arraste) no chão para andar até o ponto escolhido.</li>
+          <li><b>Clique Inteligente:</b> Clique diretamente em personagens, itens, alavancas, píer ou na Maria-Fumaça para ir até lá e interagir automaticamente.</li>
+          <li><b>Salto / Dash:</b> Clique com o <b>botão direito</b> no Canvas (na direção do cursor), pressione <b>Shift</b> ou use o <b>Botão B</b> no celular.</li>
+          <li><b>Teclado / Celular:</b> <b>WASD / Setas</b> (ou D-pad) continuam funcionando normalmente e cancelam o clique na hora. <b>Espaço / E</b> (ou Botão A) interagem.</li>
+          <li><b>Atalhos rápidos:</b> <b>T</b> (Horário), <b>C</b> (Clima), <b>P</b> (Modo Cartão-Postal).</li>
+          <li><b>Viagem Rápida:</b> Abra o Caderno de Campo → aba <b>🗺️ Mapa</b>.</li>
+        </ul>`;
+      document.getElementById('closeGeneric').onclick = () => document.getElementById('genericModal').classList.remove('open');
+      document.getElementById('genericModal').classList.add('open');
+    };
+    document.getElementById('btnCredits').onclick = () => {
+      document.getElementById('genericTitle').textContent = '💚 Créditos — Sapolândia';
+      document.getElementById('genericBody').innerHTML = `
+        <p style="line-height:1.6;"><b>Sapolândia — Campos Gerais</b><br>
+        Jogo Top-Down 2D artesanal em HTML5 Canvas, CSS3 e JavaScript puro.<br>
+        Inspirado na natureza, cultura tropeira e memória ferroviária de Castro e dos Campos Gerais do Paraná.</p>`;
+      document.getElementById('closeGeneric').onclick = () => document.getElementById('genericModal').classList.remove('open');
+      document.getElementById('genericModal').classList.add('open');
+    };
+
+    // Controles Mobile Touch
+    document.querySelectorAll('.dpad-btn').forEach(btn => {
+      const dir = btn.dataset.dir;
+      const on = e => { e.preventDefault(); mobileDir[dir] = true; };
+      const off = e => { e.preventDefault(); mobileDir[dir] = false; };
+      btn.addEventListener('touchstart', on, { passive: false });
+      btn.addEventListener('touchend', off, { passive: false });
+      btn.addEventListener('mousedown', on);
+      btn.addEventListener('mouseup', off);
+      btn.addEventListener('mouseleave', off);
+    });
+    document.getElementById('btnMobileAct').onclick = interact;
+    document.getElementById('btnMobileDash').onclick = () => doDash();
+
+    // ==================== CONTROLES DE MOUSE / TOQUE NO CANVAS (CLICK-TO-MOVE) ====================
+    function getWorldCoords(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (clientX - rect.left) * scaleX + camera.x,
+        y: (clientY - rect.top) * scaleY + camera.y
+      };
+    }
+
+    function findInteractiveAt(wx, wy) {
+      // 0. Portais de saída da área
+      const area = AREAS[state.area];
+      for (const pt of area.portals) {
+        if (Math.abs(wx - pt.x) <= pt.w / 2 + 12 && Math.abs(wy - pt.y) <= pt.h / 2 + 12) {
+          return { type: 'portal', x: pt.x, y: pt.y, radius: 10 };
+        }
+      }
+      // 1. NPCs na área atual
+      const areaNpcs = NPCS.filter(n => n.area === state.area);
+      for (const npc of areaNpcs) {
+        if (Math.hypot(wx - npc.x, wy - (npc.y - 18)) <= 42) {
+          return { type: 'npc', x: npc.x, y: npc.y, radius: 70 };
+        }
+      }
+      // 2. Itens coletáveis
+      const areaItems = WORLD_ITEMS.filter(i => i.area === state.area && !state.collected.includes(i.id));
+      for (const it of areaItems) {
+        if (Math.hypot(wx - it.x, wy - it.y) <= 38) {
+          return { type: 'item', x: it.x, y: it.y, radius: 36 };
+        }
+      }
+      // 3. Objetos especiais por área
+      if (state.area === 'rio') {
+        if (Math.hypot(wx - 360, wy - 490) <= 50) {
+          return { type: 'interact', x: 360, y: 500, radius: 82 };
+        }
+      } else if (state.area === 'estacao') {
+        if (Math.hypot(wx - 520, wy - 333) <= 46) {
+          return { type: 'interact', x: 520, y: 350, radius: 82 };
+        }
+        for (const lv of activeRail.levers) {
+          if (Math.hypot(wx - lv.x, wy - (lv.y - 16)) <= 42) {
+            return { type: 'interact', x: lv.x, y: lv.y, radius: 64 };
+          }
+        }
+        if (Math.abs(wx - 910) <= 95 && Math.abs(wy - 470) <= 55) {
+          return { type: 'interact', x: 920, y: 485, radius: 112 };
+        }
+      } else if (state.area === 'fazenda') {
+        if (Math.abs(wx - 990) <= 120 && Math.abs(wy - 800) <= 60) {
+          return { type: 'npc', x: 960, y: 690, radius: 72 };
+        }
+      }
+      return null;
+    }
+
+    function setClickDestination(clientX, clientY, allowInteraction = true) {
+      if (paused || postcardMode || currentDialogue) return;
+      const area = AREAS[state.area];
+      const w = getWorldCoords(clientX, clientY);
+      const wx = Math.max(32, Math.min(area.w - 32, w.x));
+      const wy = Math.max(32, Math.min(area.h - 32, w.y));
+
+      stuckTimer = 0;
+      if (allowInteraction) {
+        const hit = findInteractiveAt(wx, wy);
+        if (hit) {
+          pendingInteraction = hit;
+          clickTarget = { x: hit.x, y: hit.y, pulse: 0 };
+          return;
+        }
+      }
+      pendingInteraction = null;
+      clickTarget = { x: wx, y: wy, pulse: clickTarget ? clickTarget.pulse : 0 };
+    }
+
+    canvas.addEventListener('mousedown', e => {
+      if (paused || postcardMode || currentDialogue) return;
+      if (e.button === 0) {
+        isMouseHolding = true;
+        setClickDestination(e.clientX, e.clientY, true);
+      } else if (e.button === 2) {
+        const w = getWorldCoords(e.clientX, e.clientY);
+        doDash(w.x - state.player.x, w.y - state.player.y);
+      }
+    });
+
+    canvas.addEventListener('mousemove', e => {
+      if (paused || postcardMode || currentDialogue) {
+        canvas.style.cursor = 'default';
+        return;
+      }
+      const w = getWorldCoords(e.clientX, e.clientY);
+      canvas.style.cursor = findInteractiveAt(w.x, w.y) ? 'pointer' : 'default';
+      if (isMouseHolding) {
+        setClickDestination(e.clientX, e.clientY, false);
+      }
+    });
+
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    window.addEventListener('mouseup', () => { isMouseHolding = false; });
+    window.addEventListener('blur', () => { isMouseHolding = false; });
+
+    // Suporte a toque direto no Canvas (celular/tablet)
+    canvas.addEventListener('touchstart', e => {
+      if (paused || postcardMode || currentDialogue || e.touches.length !== 1) return;
+      isMouseHolding = true;
+      setClickDestination(e.touches[0].clientX, e.touches[0].clientY, true);
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', e => {
+      if (!isMouseHolding || paused || postcardMode || currentDialogue || e.touches.length !== 1) return;
+      setClickDestination(e.touches[0].clientX, e.touches[0].clientY, false);
+    }, { passive: true });
+
+    canvas.addEventListener('touchend', () => { isMouseHolding = false; });
+
+    // Loop principal
+    let lastTime = 0;
+    function loop(ts) {
+      const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+      lastTime = ts;
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    window.onload = () => {
+      resize();
+      AssetManager.init();
+      renderSpriteDrawer();
+      if (loadSave()) {
+        document.getElementById('btnContinue').style.display = 'block';
+      }
+      updateHUD();
+      requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>

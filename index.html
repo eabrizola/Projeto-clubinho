@@ -153,6 +153,15 @@
         <img class="faixa__personagem" src="./img/turma/turminha-logo.webp" width="667" height="560" alt="">
       </header>
       <div id="conteudo-clubinho" aria-busy="true"></div>
+      <section class="aventura-sapolandia" aria-labelledby="aventura-sapolandia-titulo">
+        <h2 class="aventura-sapolandia__titulo" id="aventura-sapolandia-titulo">Aventura nos Campos Gerais</h2>
+        <p class="aventura-sapolandia__descricao">Explore Sapolândia, conheça personagens e complete desafios nesta aventura interativa.</p>
+        <div class="aventura-sapolandia__acoes">
+          <button type="button" class="botao aventura-sapolandia__iniciar" id="iniciar-aventura-sapolandia" aria-controls="jogo-sapolandia">Jogar aventura</button>
+          <a class="botao botao--secundario" href="./sapolandia-campos-gerais.html" target="_blank" rel="noopener">Abrir jogo em tela cheia</a>
+        </div>
+        <div class="aventura-sapolandia__jogo" id="jogo-sapolandia" hidden></div>
+      </section>
     </section>
 
     <noscript>
@@ -169,6 +178,7 @@
   <script src="./js/pdf-folha.js" defer></script>
   <script src="./js/passatempos.js" defer></script>
   <script src="./js/leitor-sapolandia.js" defer></script>
+  <script src="./js/aventura-sapolandia.js" defer></script>
   <script src="./js/app.js" defer></script>
 </body>
 </html>
