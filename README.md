@@ -1,6 +1,6 @@
 # Cultura Castro – PWA da Secretaria Municipal de Cultura de Castro (PR)
 
-Aplicativo web (PWA) com **Jornalzinho**, **Eventos**, **Galeria** e o **Clubinho de Sapolândia**.
+Aplicativo web (PWA) com **Jornalzinho**, **Eventos**, **Galeria**, **Clubinho de Sapolândia** e a **Aventura nos Campos Gerais**.
 Feito só com HTML5, CSS3, JavaScript puro e JSON: não há framework, `npm` nem etapa de build.
 
 - **Site publicado:** <https://turminhadacultura.com.br/>
