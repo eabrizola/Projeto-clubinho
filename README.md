@@ -1,6 +1,6 @@
 # Cultura Castro – PWA da Secretaria Municipal de Cultura de Castro (PR)
 
-Aplicativo web (PWA) com **Jornalzinho**, **Eventos**, **Galeria**, **Clubinho de Sapolândia** e a **Aventura nos Campos Gerais**.
+Aplicativo web (PWA) com **Jornalzinho**, **Eventos**, **Galeria**, **Clubinho de Sapolândia** e a seção **Aventura**, com jogos dos Campos Gerais.
 Feito só com HTML5, CSS3, JavaScript puro e JSON: não há framework, `npm` nem etapa de build.
 
 - **Site publicado:** <https://turminhadacultura.com.br/>
@@ -20,9 +20,10 @@ css/style.css         estilos
 js/app.js             abas, carregamento dos dados, ajuste de fonte
 js/galeria.js         galeria com filtro e visualização ampliada
 js/leitor-sapolandia.js  leitor de tirinhas do Clubinho
-js/aventura-sapolandia.js  carregamento sob demanda do jogo em Campos Gerais
+js/aventura-sapolandia.js  carregamento sob demanda dos jogos da seção Aventura
 js/passatempos.js     jogos da Sapolândia (caça-palavras, cruzadas, sudoku, 7 erros)
 sapolandia-campos-gerais.html  aventura interativa em Canvas
+jogos/salto-rio-iapo/  jogo Salto no Rio Iapó (PWA independente)
 data/*.json           conteúdo editável (notícias, eventos, galeria, Sapolândia)
 assets/               fotos e ilustrações (.webp) citadas nos JSON
 icons/, img/          ícones do app e imagem reserva

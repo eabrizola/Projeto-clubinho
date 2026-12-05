@@ -16,7 +16,7 @@
  * usuários recebam os arquivos novos (o cache antigo é apagado na ativação).
  */
 
-const VERSAO = 'v28';
+const VERSAO = 'v29';
 
 // Endereços absolutos calculados a partir do escopo do Service Worker
 // (ex.: "https://usuario.github.io/repositorio/"). Nada depende da raiz do domínio.
@@ -40,6 +40,21 @@ const ARQUIVOS_ESTATICOS = [
   './js/aventura-sapolandia.js',
   './js/app.js',
   './sapolandia-campos-gerais.html',
+  './jogos/salto-rio-iapo/index.html',
+  './jogos/salto-rio-iapo/manifest.json',
+  './jogos/salto-rio-iapo/sw.js',
+  './jogos/salto-rio-iapo/css/style.css',
+  './jogos/salto-rio-iapo/data/game-data.json',
+  './jogos/salto-rio-iapo/js/main.js',
+  './jogos/salto-rio-iapo/js/state.js',
+  './jogos/salto-rio-iapo/js/physics.js',
+  './jogos/salto-rio-iapo/js/renderer.js',
+  './jogos/salto-rio-iapo/js/audio.js',
+  './jogos/salto-rio-iapo/js/ui.js',
+  './jogos/salto-rio-iapo/assets/icons/icon.svg',
+  './jogos/salto-rio-iapo/assets/icons/icon-192.png',
+  './jogos/salto-rio-iapo/assets/icons/icon-512.png',
+  './jogos/salto-rio-iapo/assets/icons/icon-maskable-512.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './img/turminha-letreiro.webp',

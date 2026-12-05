@@ -1,0 +1,477 @@
+{
+  "version": 1,
+  "useSprites": false,
+  "spriteSize": 56,
+  "characters": [
+    {
+      "id": "cris",
+      "name": "Cris",
+      "nickname": "Equilíbrio de Sápolis",
+      "description": "Conhece cada curva do Iapó. Pulo e controle na medida certa.",
+      "sprite": "assets/sprites/chars/cris.webp",
+      "physics": {
+        "jump": 1.0,
+        "speed": 1.0,
+        "control": 1.0,
+        "gravity": 1.0
+      },
+      "visual": {
+        "shape": "sapo",
+        "body": "#3fae5a",
+        "belly": "#d9f2b4",
+        "accent": "#d62839",
+        "accessory": "bandana"
+      },
+      "unlock": {
+        "type": "free"
+      }
+    },
+    {
+      "id": "capy",
+      "name": "Capy",
+      "nickname": "Capivara do Iapó",
+      "description": "Flutua mais devagar na descida e muda de direção com facilidade.",
+      "sprite": "assets/sprites/chars/capy.webp",
+      "physics": {
+        "jump": 0.94,
+        "speed": 0.95,
+        "control": 1.15,
+        "gravity": 0.88
+      },
+      "visual": {
+        "shape": "capivara",
+        "body": "#9c6b3f",
+        "belly": "#c89a6a",
+        "accent": "#4a2f1a",
+        "accessory": "nenhum"
+      },
+      "unlock": {
+        "type": "free"
+      }
+    },
+    {
+      "id": "seo-nene",
+      "name": "Seo Nenê",
+      "nickname": "Veterano das tropas",
+      "description": "Pulo forte de quem já subiu muita serra, mas anda sem pressa.",
+      "sprite": "assets/sprites/chars/seo-nene.webp",
+      "physics": {
+        "jump": 1.06,
+        "speed": 0.9,
+        "control": 0.925,
+        "gravity": 1.0
+      },
+      "visual": {
+        "shape": "sapo",
+        "body": "#5b8c3a",
+        "belly": "#e6e2b0",
+        "accent": "#e3c16f",
+        "accessory": "chapeu-palha"
+      },
+      "unlock": {
+        "type": "phase",
+        "value": 1
+      }
+    },
+    {
+      "id": "senhor-jonas",
+      "name": "Senhor Jonas",
+      "nickname": "Contador de histórias",
+      "description": "Pula um pouco menos, porém tem o melhor controle no ar.",
+      "sprite": "assets/sprites/chars/senhor-jonas.webp",
+      "physics": {
+        "jump": 0.97,
+        "speed": 1.0,
+        "control": 1.3,
+        "gravity": 0.97
+      },
+      "visual": {
+        "shape": "sapo",
+        "body": "#2f7d6d",
+        "belly": "#cfe8de",
+        "accent": "#f0f0f0",
+        "accessory": "oculos"
+      },
+      "unlock": {
+        "type": "phase",
+        "value": 2
+      }
+    },
+    {
+      "id": "dito",
+      "name": "Dito",
+      "nickname": "\"Super\"",
+      "description": "O salto mais alto de Sapolândia, mas é mais pesado na queda.",
+      "sprite": "assets/sprites/chars/dito.webp",
+      "physics": {
+        "jump": 1.09,
+        "speed": 1.05,
+        "control": 0.925,
+        "gravity": 1.09
+      },
+      "visual": {
+        "shape": "sapo",
+        "body": "#2e8bc0",
+        "belly": "#d8eefa",
+        "accent": "#e63946",
+        "accessory": "capa"
+      },
+      "unlock": {
+        "type": "phase",
+        "value": 3
+      }
+    },
+    {
+      "id": "dunkenfield-jones",
+      "name": "Dunkenfield Jones",
+      "nickname": "Explorador do Guartelá",
+      "description": "O mais veloz para os lados. Ideal para alcançar itens distantes.",
+      "sprite": "assets/sprites/chars/dunkenfield-jones.webp",
+      "physics": {
+        "jump": 0.97,
+        "speed": 1.15,
+        "control": 1.075,
+        "gravity": 1.0
+      },
+      "visual": {
+        "shape": "sapo",
+        "body": "#7a9a3a",
+        "belly": "#efe3c2",
+        "accent": "#7b4a21",
+        "accessory": "fedora"
+      },
+      "unlock": {
+        "type": "phase",
+        "value": 4
+      }
+    }
+  ],
+  "platforms": {
+    "vitoria-regia": {
+      "name": "Vitória-régia",
+      "sprite": "assets/sprites/platforms/vitoria-regia.webp",
+      "behavior": "stable",
+      "width": 80,
+      "height": 16,
+      "colors": {
+        "main": "#3fa34d",
+        "edge": "#2a7a36",
+        "vein": "#7cc97f"
+      }
+    },
+    "aguape": {
+      "name": "Folha de aguapé",
+      "sprite": "assets/sprites/platforms/aguape-fragil.webp",
+      "behavior": "fragile",
+      "width": 70,
+      "height": 14,
+      "colors": {
+        "main": "#a3d977",
+        "edge": "#6aa548",
+        "flower": "#b48ee0"
+      }
+    },
+    "junco": {
+      "name": "Junco elástico",
+      "sprite": "assets/sprites/platforms/junco-mola.webp",
+      "behavior": "spring",
+      "width": 48,
+      "height": 18,
+      "springFactor": 1.55,
+      "colors": {
+        "main": "#d9b44a",
+        "edge": "#8a6d1f",
+        "tip": "#5c3d17"
+      }
+    },
+    "tronco": {
+      "name": "Tronco flutuante",
+      "sprite": "assets/sprites/platforms/tronco-movel.webp",
+      "behavior": "moving",
+      "width": 92,
+      "height": 18,
+      "amplitude": 60,
+      "speed": 55,
+      "colors": {
+        "main": "#8b5a2b",
+        "edge": "#5b3a1a",
+        "ring": "#c08a55"
+      }
+    }
+  },
+  "items": [
+    {
+      "id": "chapeu-tropeiro",
+      "name": "Chapéu de Tropeiro",
+      "icon": "chapeu",
+      "points": 50,
+      "sprite": "assets/sprites/items/chapeu-tropeiro.webp",
+      "curiosity": "Castro nasceu no século XVIII como pouso de tropeiros, que conduziam gado e mulas do Sul até Sorocaba (SP). O Museu do Tropeiro, em Castro, guarda essa memória."
+    },
+    {
+      "id": "viola-de-arco",
+      "name": "Viola de Arco",
+      "icon": "viola",
+      "points": 50,
+      "sprite": "assets/sprites/items/viola-de-arco.webp",
+      "curiosity": "Instrumento de cordas tocado com arco, parente da rabeca, que acompanha cantorias e festas tradicionais do interior do Paraná."
+    },
+    {
+      "id": "apito-de-trem",
+      "name": "Apito de Trem",
+      "icon": "apito",
+      "points": 50,
+      "sprite": "assets/sprites/items/apito-de-trem.webp",
+      "curiosity": "A ferrovia chegou a Castro na virada do século XIX para o XX e levou leite, madeira e passageiros dos Campos Gerais para outras regiões."
+    },
+    {
+      "id": "livro-casa-da-cultura",
+      "name": "Livro da Casa da Cultura",
+      "icon": "livro",
+      "points": 50,
+      "sprite": "assets/sprites/items/livro-casa-da-cultura.webp",
+      "curiosity": "A Casa da Cultura Emília Erichsen, em Castro, homenageia uma educadora pioneira da cidade e reúne acervo, exposições e atividades culturais."
+    },
+    {
+      "id": "pinhao",
+      "name": "Pinhão",
+      "icon": "pinhao",
+      "points": 50,
+      "sprite": "assets/sprites/items/pinhao.webp",
+      "curiosity": "Semente da araucária, árvore símbolo do Paraná. Cozido ou na chapa, o pinhão é o sabor do inverno nos Campos Gerais."
+    },
+    {
+      "id": "garrafa-de-leite",
+      "name": "Garrafa de Leite",
+      "icon": "leite",
+      "points": 50,
+      "sprite": "assets/sprites/items/garrafa-de-leite.webp",
+      "curiosity": "Castro é conhecida como a Capital Nacional do Leite, graças à forte produção leiteira e às cooperativas da região."
+    },
+    {
+      "id": "moinho-holandes",
+      "name": "Moinho Holandês",
+      "icon": "moinho",
+      "points": 50,
+      "sprite": "assets/sprites/items/moinho-holandes.webp",
+      "curiosity": "Imigrantes holandeses fundaram a colônia de Castrolanda, em Castro, em meados do século XX. Seu grande moinho virou cartão-postal da região."
+    },
+    {
+      "id": "pena-gralha-azul",
+      "name": "Pena de Gralha-Azul",
+      "icon": "pena",
+      "points": 50,
+      "sprite": "assets/sprites/items/pena-gralha-azul.webp",
+      "curiosity": "A gralha-azul, ave símbolo do Paraná, enterra pinhões para comer depois. Os que ela esquece podem virar novas araucárias!"
+    },
+    {
+      "id": "mapa-guartela",
+      "name": "Mapa do Guartelá",
+      "icon": "mapa",
+      "points": 50,
+      "sprite": "assets/sprites/items/mapa-guartela.webp",
+      "curiosity": "As águas do Rio Iapó esculpiram o Cânion do Guartelá, um dos maiores do Brasil, com cachoeiras e pinturas rupestres."
+    }
+  ],
+  "backgrounds": {
+    "rio-iapo-tile": "assets/sprites/bg/rio-iapo-tile.webp",
+    "velha-ponte-tile": "assets/sprites/bg/velha-ponte-tile.webp",
+    "rua-paralelepipedos-tile": "assets/sprites/bg/rua-paralelepipedos-tile.webp",
+    "rua-terra-tile": "assets/sprites/bg/rua-terra-tile.webp"
+  },
+  "phases": [
+    {
+      "id": 1,
+      "name": "Rio Iapó",
+      "from": 0,
+      "to": 800,
+      "background": "rio-iapo-tile",
+      "look": "rio",
+      "ambient": [
+        "peixes",
+        "folhas",
+        "libelulas",
+        "capim",
+        "nuvens"
+      ],
+      "fallText": "A correnteza levou!",
+      "difficulty": [
+        0.0,
+        0.35
+      ],
+      "platformScale": 1.0,
+      "colors": {
+        "base": [
+          "#1d7a82",
+          "#0f5a60"
+        ],
+        "side": "#3f7d3a"
+      }
+    },
+    {
+      "id": 2,
+      "name": "Velha ponte de madeira",
+      "from": 800,
+      "to": 1900,
+      "background": "velha-ponte-tile",
+      "look": "ponte",
+      "ambient": [
+        "folhas",
+        "passaros",
+        "nuvens"
+      ],
+      "fallText": "Caiu por um buraco da velha ponte!",
+      "difficulty": [
+        0.35,
+        0.567
+      ],
+      "platformScale": 0.95,
+      "colors": {
+        "base": [
+          "#0d4a52",
+          "#08343a"
+        ],
+        "side": "#4a2d14"
+      },
+      "platforms": {
+        "vitoria-regia": {
+          "name": "Tábua",
+          "style": "tabua",
+          "sprite": "assets/sprites/platforms/ponte-tabua.webp"
+        },
+        "aguape": {
+          "name": "Tábua podre e lascada",
+          "style": "tabua-podre",
+          "sprite": "assets/sprites/platforms/ponte-tabua-podre.webp"
+        },
+        "junco": {
+          "name": "Tábua empenada",
+          "style": "tabua-empenada",
+          "sprite": "assets/sprites/platforms/ponte-tabua-empenada.webp"
+        },
+        "tronco": {
+          "name": "Tábua solta deslizando",
+          "style": "tabua-solta",
+          "sprite": "assets/sprites/platforms/ponte-tabua-solta.webp"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "name": "Rua de paralelepípedos",
+      "from": 1900,
+      "to": 3000,
+      "background": "rua-paralelepipedos-tile",
+      "look": "pedrinhas",
+      "ambient": [
+        "folhas",
+        "borboletas",
+        "passaros",
+        "nuvens"
+      ],
+      "fallText": "Escorregou nos paralelepípedos!",
+      "difficulty": [
+        0.567,
+        0.783
+      ],
+      "platformScale": 0.9,
+      "colors": {
+        "base": [
+          "#6d6a66",
+          "#4f4c49"
+        ],
+        "side": "#b9b4a8"
+      },
+      "platforms": {
+        "vitoria-regia": {
+          "name": "Pedra grande",
+          "style": "pedra",
+          "sprite": "assets/sprites/platforms/rua-pedra.webp"
+        },
+        "aguape": {
+          "name": "Pedra rachada",
+          "style": "pedra-rachada",
+          "sprite": "assets/sprites/platforms/rua-pedra-rachada.webp"
+        },
+        "junco": {
+          "name": "Tampa de bueiro",
+          "style": "bueiro",
+          "sprite": "assets/sprites/platforms/rua-bueiro.webp"
+        },
+        "tronco": {
+          "name": "Pedra rolando",
+          "style": "pedra-rolando",
+          "sprite": "assets/sprites/platforms/rua-pedra-rolando.webp"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "name": "Rua de terra",
+      "from": 3000,
+      "to": 6000,
+      "background": "rua-terra-tile",
+      "look": "terra",
+      "ambient": [
+        "poeira",
+        "capim",
+        "borboletas",
+        "nuvens"
+      ],
+      "fallText": "Atolou na rua de terra!",
+      "difficulty": [
+        0.783,
+        1.0
+      ],
+      "platformScale": 0.85,
+      "colors": {
+        "base": [
+          "#9a6a3c",
+          "#7a5230"
+        ],
+        "side": "#6c8c3c"
+      },
+      "platforms": {
+        "vitoria-regia": {
+          "name": "Pedra",
+          "style": "rocha",
+          "sprite": "assets/sprites/platforms/terra-pedra.webp"
+        },
+        "aguape": {
+          "name": "Moita seca",
+          "style": "moita-seca",
+          "sprite": "assets/sprites/platforms/terra-moita-seca.webp"
+        },
+        "junco": {
+          "name": "Arbusto",
+          "style": "arbusto",
+          "sprite": "assets/sprites/platforms/terra-arbusto.webp"
+        },
+        "tronco": {
+          "name": "Tronco rolando",
+          "style": "tronco-rolando",
+          "sprite": "assets/sprites/platforms/terra-tronco-rolando.webp"
+        }
+      }
+    }
+  ],
+  "tips": [
+    "O Rio Iapó corta a cidade de Castro e deságua no Rio Tibagi.",
+    "Capivaras são os maiores roedores do mundo e adoram as margens dos rios.",
+    "A vitória-régia é uma planta amazônica — em Sapolândia ela está só de visita!",
+    "O aguapé flutua graças a bolsas de ar nas folhas, mas não aguenta muito peso.",
+    "Não jogue lixo no rio: as plantas aquáticas e os bichos dependem de água limpa.",
+    "A araucária pode viver por séculos e é a árvore símbolo do Paraná."
+  ],
+  "ambientSprites": {
+    "peixes": "assets/sprites/anim/peixe.webp",
+    "folhas": "assets/sprites/anim/folha.webp",
+    "libelulas": "assets/sprites/anim/libelula.webp",
+    "capim": "assets/sprites/anim/capim.webp",
+    "poeira": "assets/sprites/anim/poeira.webp",
+    "borboletas": "assets/sprites/anim/borboleta.webp",
+    "passaros": "assets/sprites/anim/passaro.webp",
+    "nuvens": "assets/sprites/anim/nuvem.webp"
+  },
+  "spriteFrames": {}
+}
