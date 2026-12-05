@@ -309,6 +309,11 @@ a:hover {
   color: var(--magenta);
 }
 
+.aba[data-aba="aventura"][aria-selected="true"] {
+  background: #2D5A3C;
+  border-color: #1E3D28;
+}
+
 /* ---------- Aviso offline ---------- */
 .aviso-offline {
   padding: 0.75rem var(--espaco);
@@ -558,6 +563,7 @@ a:hover {
 .faixa--agenda { background: var(--vermelho); }
 .faixa--galeria { background: var(--azul-escuro); }
 .faixa--sapo { background: var(--creme); color: var(--magenta); }
+.faixa--aventura { background: #2D5A3C; }
 
 .faixa__texto {
   position: relative;
@@ -3033,10 +3039,10 @@ html.modal-aberto {
   }
 
   .menu__abas {
-    justify-content: center;
+    justify-content: flex-start;
     margin: 0;
     padding: 0;
-    overflow: visible;
+    overflow-x: auto;
   }
 
   .fonte {

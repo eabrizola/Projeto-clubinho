@@ -50,6 +50,7 @@
         <button type="button" class="aba" role="tab" id="aba-eventos" aria-controls="painel-eventos" aria-selected="false" tabindex="-1" data-aba="eventos">Agenda</button>
         <button type="button" class="aba" role="tab" id="aba-galeria" aria-controls="painel-galeria" aria-selected="false" tabindex="-1" data-aba="galeria">Galeria</button>
         <button type="button" class="aba" role="tab" id="aba-clubinho" aria-controls="painel-clubinho" aria-selected="false" tabindex="-1" data-aba="clubinho">Sapolândia</button>
+        <button type="button" class="aba" role="tab" id="aba-aventura" aria-controls="painel-aventura" aria-selected="false" tabindex="-1" data-aba="aventura">Aventura</button>
       </div>
     </nav>
   </header>
@@ -153,9 +154,19 @@
         <img class="faixa__personagem" src="./img/turma/turminha-logo.webp" width="667" height="560" alt="">
       </header>
       <div id="conteudo-clubinho" aria-busy="true"></div>
+    </section>
+
+    <section id="painel-aventura" class="painel" role="tabpanel" aria-labelledby="aba-aventura" tabindex="0" hidden>
+      <header class="faixa faixa--aventura">
+        <div class="faixa__texto">
+          <h1 class="painel__titulo" tabindex="-1">Aventura nos Campos Gerais</h1>
+          <p class="painel__descricao">Uma expedição interativa pelo mundo de Sapolândia</p>
+        </div>
+        <img class="faixa__personagem" src="./img/turma/capivara.webp" width="508" height="720" alt="">
+      </header>
       <section class="aventura-sapolandia" aria-labelledby="aventura-sapolandia-titulo">
-        <h2 class="aventura-sapolandia__titulo" id="aventura-sapolandia-titulo">Aventura nos Campos Gerais</h2>
-        <p class="aventura-sapolandia__descricao">Explore Sapolândia, conheça personagens e complete desafios nesta aventura interativa.</p>
+        <h2 class="aventura-sapolandia__titulo" id="aventura-sapolandia-titulo">Entre no jogo</h2>
+        <p class="aventura-sapolandia__descricao">Explore as áreas, conheça personagens e complete desafios. Escolha como abrir a aventura:</p>
         <div class="aventura-sapolandia__acoes">
           <button type="button" class="botao aventura-sapolandia__iniciar" id="iniciar-aventura-sapolandia" aria-controls="jogo-sapolandia">Jogar aventura</button>
           <a class="botao botao--secundario" href="./sapolandia-campos-gerais.html" target="_blank" rel="noopener">Abrir jogo em tela cheia</a>
