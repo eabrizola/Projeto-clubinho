@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b4f4a">
+  <meta name="description" content="Salto no Rio Iapó: suba o rio pulando de vitória-régia em vitória-régia e colecione a cultura de Castro e dos Campos Gerais no Álbum de Sapolândia.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Salto Iapó">
+  <title>Salto no Rio Iapó</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <main id="app" class="app">
+    <canvas id="game" class="game-canvas" role="img" aria-label="Rio Iapó: área do jogo"></canvas>
+
+    <!-- HUD (visível durante o jogo) -->
+    <header id="hud" class="hud" hidden>
+      <div class="hud-stat">
+        <span class="hud-label">Pontos</span>
+        <strong id="hud-score" class="hud-value">0</strong>
+      </div>
+      <div class="hud-stat">
+        <span class="hud-label">Recorde</span>
+        <strong id="hud-best" class="hud-value">0</strong>
+      </div>
+      <div class="hud-stat">
+        <span class="hud-label">Itens</span>
+        <strong id="hud-items" class="hud-value">0</strong>
+      </div>
+      <button id="hud-mute" class="icon-btn" type="button" aria-label="Desligar som" aria-pressed="false">🔊</button>
+      <button id="hud-pause" class="icon-btn" type="button" aria-label="Pausar jogo">⏸</button>
+    </header>
+
+    <!-- Fase atual e progresso até a próxima -->
+    <div id="hud-phase" class="hud-phase" hidden>
+      <span id="hud-phase-name" class="hud-phase-name">Fase 1 · Rio Iapó</span>
+      <span class="hud-phase-bar" role="progressbar" aria-label="Progresso da fase" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hud-phase-bar"><span id="hud-phase-fill"></span></span>
+    </div>
+
+    <!-- Avisos discretos (coleta, zonas, desbloqueios) -->
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Controles touch dedicados -->
+    <div id="touch-controls" class="touch-controls" hidden>
+      <button id="btn-left" class="ctrl-btn" type="button" aria-label="Mover para a esquerda">◀</button>
+      <button id="btn-right" class="ctrl-btn" type="button" aria-label="Mover para a direita">▶</button>
+    </div>
+
+    <!-- Carregando -->
+    <section id="screen-loading" class="screen screen--center" aria-live="polite">
+      <div class="panel">
+        <p class="loading-text" id="loading-text">Enchendo o Rio Iapó…</p>
+      </div>
+    </section>
+
+    <!-- Menu principal -->
+    <section id="screen-menu" class="screen" aria-labelledby="menu-title" hidden>
+      <div class="panel panel--menu">
+        <p class="kicker">Sapolândia · Sápolis · Castro (PR)</p>
+        <h1 id="menu-title" class="title">Salto no<br><span>Rio Iapó</span></h1>
+        <p class="subtitle">Suba o rio pulando nas plantas aquáticas e colecione a cultura dos Campos Gerais.</p>
+        <p class="best-line">Recorde: <strong id="menu-best">0</strong> · Álbum: <strong id="menu-album">0/0</strong> · Fases: <strong id="menu-phases">0/4</strong></p>
+        <div class="menu-actions">
+          <button id="menu-play" class="btn btn--primary" type="button">Jogar</button>
+          <button id="menu-select" class="btn" type="button">Personagens</button>
+          <button id="menu-album-btn" class="btn" type="button">Álbum de Sapolândia</button>
+          <button id="menu-install" class="btn btn--ghost" type="button" hidden>Instalar no celular</button>
+        </div>
+        <details class="how-to">
+          <summary>Como jogar</summary>
+          <ul>
+            <li>Toque na <strong>metade esquerda ou direita</strong> da tela, use os botões ◀ ▶ ou as teclas <kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd>.</li>
+            <li>O pulo é automático ao cair sobre uma planta.</li>
+            <li><span class="dot dot--lily"></span> Vitória-régia: firme. <span class="dot dot--aguape"></span> Aguapé: afunda depois de 1 salto.</li>
+            <li><span class="dot dot--junco"></span> Junco: super impulso. <span class="dot dot--tronco"></span> Tronco: flutua de um lado para o outro.</li>
+            <li>Pegue os itens culturais para completar o Álbum.</li>
+            <li id="howto-phases">Cada fase é mais difícil que a anterior. Concluir fases libera novos personagens!</li>
+            <li>Em cada fase as plataformas mudam de cara, mas funcionam igual: uma é firme, uma quebra, uma dá impulso e uma se move.</li>
+          </ul>
+        </details>
+        <button id="menu-mute" class="icon-btn icon-btn--corner" type="button" aria-label="Desligar som" aria-pressed="false">🔊</button>
+      </div>
+    </section>
+
+    <!-- Seleção de personagem -->
+    <section id="screen-select" class="screen" aria-labelledby="select-title" hidden>
+      <div class="panel panel--wide">
+        <div class="panel-head">
+          <button id="select-back" class="icon-btn" type="button" aria-label="Voltar ao menu">←</button>
+          <h2 id="select-title">Escolha quem vai saltar</h2>
+        </div>
+        <div id="character-list" class="character-list" role="radiogroup" aria-label="Personagens"></div>
+        <button id="select-play" class="btn btn--primary btn--block" type="button">Saltar!</button>
+      </div>
+    </section>
+
+    <!-- Álbum de Sapolândia -->
+    <section id="screen-album" class="screen" aria-labelledby="album-title" hidden>
+      <div class="panel panel--wide">
+        <div class="panel-head">
+          <button id="album-back" class="icon-btn" type="button" aria-label="Voltar ao menu">←</button>
+          <h2 id="album-title">Álbum de Sapolândia</h2>
+          <span id="album-progress" class="badge">0/0</span>
+        </div>
+        <ul id="album-list" class="album-list"></ul>
+      </div>
+    </section>
+
+    <!-- Pausa -->
+    <section id="screen-pause" class="screen screen--center" aria-labelledby="pause-title" hidden>
+      <div class="panel">
+        <h2 id="pause-title">Pausado</h2>
+        <div class="menu-actions">
+          <button id="pause-resume" class="btn btn--primary" type="button">Continuar</button>
+          <button id="pause-restart" class="btn" type="button">Recomeçar</button>
+          <button id="pause-menu" class="btn" type="button">Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fim de jogo -->
+    <section id="screen-gameover" class="screen screen--center" aria-labelledby="gameover-title" hidden>
+      <div class="panel">
+        <h2 id="gameover-title">A correnteza levou!</h2>
+        <p class="score-big"><strong id="go-score">0</strong> pontos</p>
+        <p id="go-record" class="record-flag" hidden>🏆 Novo recorde!</p>
+        <p class="go-detail">Chegou até: <strong id="go-phase">Fase 1</strong></p>
+        <p class="go-detail">Recorde: <strong id="go-best">0</strong> · Itens nesta subida: <strong id="go-items">0</strong></p>
+        <aside class="fact" aria-label="Você sabia?">
+          <p class="fact-title">Você sabia?</p>
+          <p id="go-fact"></p>
+        </aside>
+        <div class="menu-actions">
+          <button id="go-retry" class="btn btn--primary" type="button">Saltar de novo</button>
+          <button id="go-select" class="btn" type="button">Trocar personagem</button>
+          <button id="go-menu" class="btn" type="button">Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="noscript">Este jogo precisa de JavaScript ativado.</p>
+    </noscript>
+  </main>
+</body>
+</html>
