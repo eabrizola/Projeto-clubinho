@@ -614,6 +614,49 @@ a:hover {
   font-size: 2.5rem;
 }
 
+/* ---------- Aventura interativa de Sapolândia ---------- */
+.aventura-sapolandia {
+  margin-bottom: 2rem;
+  padding: 1.25rem;
+  border: 1px solid var(--cor-linha);
+  border-radius: var(--raio);
+  background: var(--cor-fundo-alt);
+}
+
+.aventura-sapolandia__titulo {
+  margin: 0 0 0.375rem;
+  font-family: var(--fonte-titulo);
+  font-size: 1.75rem;
+  font-weight: 400;
+  color: var(--magenta);
+}
+
+.aventura-sapolandia__descricao {
+  margin: 0 0 1rem;
+}
+
+.aventura-sapolandia__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.aventura-sapolandia__jogo {
+  margin-top: 1rem;
+  overflow: hidden;
+  border: 2px solid var(--cor-linha);
+  border-radius: var(--raio);
+  background: #1B2A20;
+}
+
+.aventura-sapolandia__iframe {
+  display: block;
+  width: 100%;
+  height: min(80vh, 48rem);
+  min-height: 28rem;
+  border: 0;
+}
+
 /* ---------- Mensagens de carregamento / erro / vazio ---------- */
 .mensagem {
   padding: 2rem var(--espaco);

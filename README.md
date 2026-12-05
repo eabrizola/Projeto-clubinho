@@ -20,7 +20,9 @@ css/style.css         estilos
 js/app.js             abas, carregamento dos dados, ajuste de fonte
 js/galeria.js         galeria com filtro e visualização ampliada
 js/leitor-sapolandia.js  leitor de tirinhas do Clubinho
+js/aventura-sapolandia.js  carregamento sob demanda do jogo em Campos Gerais
 js/passatempos.js     jogos da Sapolândia (caça-palavras, cruzadas, sudoku, 7 erros)
+sapolandia-campos-gerais.html  aventura interativa em Canvas
 data/*.json           conteúdo editável (notícias, eventos, galeria, Sapolândia)
 assets/               fotos e ilustrações (.webp) citadas nos JSON
 icons/, img/          ícones do app e imagem reserva
