@@ -388,7 +388,7 @@ a:hover {
   position:relative;
   overflow:hidden;
 }
-.capa {
+.capa,.faixa {
   display:flex;
   align-items:center;
   background:radial-gradient(circle,#e99c263d 1.4px,transparent 1.6px) right/9px 9px, #ffda47;
@@ -410,14 +410,15 @@ a:hover {
   font-weight:700;
   transform:rotate(-2deg);
 }
-.capa h2 {
+.capa h2,.faixa .painel__titulo {
   margin:.17em 0 .08em;
-  font:400 11cqw/.95 var(--fonte-titulo);
+  font:400 9cqw/.95 var(--fonte-titulo);
   color:#fff;
   -webkit-text-stroke:.026em var(--tinta);
   text-shadow:.035em .042em var(--tinta);
   transform:rotate(-2deg);
 }
+.capa h2 {font-size:11cqw}
 .capa p {margin:.8rem 0 1.35rem;max-width:23em;font-size:1.075rem;font-weight:600;line-height:1.45}
 .ler,.seta {
   display:inline-flex;
@@ -566,93 +567,33 @@ a:hover {
    Faixa colorida no topo de cada seção
    ========================================================================== */
 .faixa {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  min-height: 9.5rem;
-  margin-bottom: 1.75rem;
-  padding: 1.25rem 1.25rem 1.125rem;
-  border-radius: var(--raio);
-  overflow: hidden;
-  color: #FFFFFF;
-}
-
-.faixa--jornal { background:#3045ba; }
-.faixa--agenda { background:#bc2458; }
-.faixa--galeria { background:#007376; }
-.faixa--sapo { background: var(--creme); color: var(--magenta); }
-.faixa--aventura { background: #2D5A3C; }
-
-.faixa {
-  border:3px solid var(--tinta);
-  box-shadow:0 5px var(--tinta);
-  background-image:radial-gradient(#ffffff29 1.3px, transparent 1.6px);
-  background-size:9px 9px;
-  background-position:right;
-  background-repeat:repeat;
+  flex-wrap:wrap;
+  position:relative;
+  display:flex;
   align-items:center;
+  overflow:hidden;
+  margin-bottom:2rem;
+  min-height:16rem;
+  border:3px solid var(--tinta);
+  border-radius:1.6rem;
+  box-shadow:0 5px var(--tinta);
+  color:var(--tinta);
+  container-type:inline-size;
 }
-.faixa--sapo {background-color:#ffdf58;color:var(--tinta)}
-.faixa__texto {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  position: relative;
-  z-index: 1;
-  max-width: 62%;
-}
-
-.painel__titulo {
-  margin: 0;
-  font-family: var(--fonte-titulo);
-  font-size: 3rem;
-  font-weight: 400;
-  line-height: 0.95;
-  letter-spacing: 0.01em;
-}
-
-.painel__titulo:focus {
-  outline: none;
-}
-
-.painel__descricao {
-  margin: 0.375rem 0 0;
-  font-size: 0.9375rem;
-  line-height: 1.4;
+.faixa__texto {width:56%;padding:3.5% 0 3.5% 5%;z-index:1}
+.painel__titulo:focus {outline:none}
+.painel__descricao {max-width:24em;margin:.8rem 0 0;font-weight:600;line-height:1.45}
+.faixa .lago {width:44%}
+.faixa--jornal .lago img,.faixa--aventura .lago img {height:108%;top:4%}
+.faixa--sapo .lago img {width:61%;height:85%}
+@container (max-width:34rem) {
+  .faixa__texto {padding:1.3rem 4% 0;width:100%;text-align:center}
+  .faixa .selo {font-size:.68rem;letter-spacing:.04em}
+  .faixa .painel__titulo {font-size:16cqw}
+  .faixa .painel__descricao {margin:.6rem auto 0;font-size:.9rem}
+  .faixa .lago {position:relative;flex:none;width:100%;height:clamp(8rem,42cqw,11rem);margin-top:.5rem}
 }
 
-.faixa__personagem {
-  position: absolute;
-  right: 0.5rem;
-  bottom: 0;
-  height: 96%;
-  width: auto;
-  max-width: 34%;
-  object-fit: contain;
-  object-position: bottom right;
-  pointer-events: none;
-}
-
-/* Capivara na boia e logo da Turminha cabem melhor centralizados */
-.faixa--galeria .faixa__personagem {
-  bottom: 0;
-  height: 100%;
-}
-
-.faixa--sapo .faixa__personagem {
-  top: 50%;
-  bottom: auto;
-  height: 85%;
-  max-width: 38%;
-  transform: translateY(-50%);
-}
-
-@media (max-width:36rem) {
-  .faixa {padding:1rem;min-height:8rem}
-  .faixa .painel__titulo {font-size:min(2.6rem,9vw)}
-  .faixa .painel__descricao {font-size:.875rem}
-  .faixa__texto {max-width:66%}
-  .faixa .faixa__personagem {right:.3rem;max-width:31%;object-position:center}
-}
 
 /* ---------- Aventura interativa de Sapolândia ---------- */
 .aventura-sapolandia {
@@ -3017,15 +2958,9 @@ html.modal-aberto {
     padding: 0.75rem 2rem;
   }
 
-  .faixa {
-    min-height: 12rem;
-    padding: 1.75rem 2rem 1.5rem;
-  }
 
-  .painel__titulo,
-  .faixa--sapo .painel__titulo {
-    font-size: 4rem;
-  }
+
+
 
   .painel__descricao {
     font-size: 1.0625rem;
@@ -3165,21 +3100,29 @@ html.modal-aberto {
 .trilha {padding:0;overflow:hidden;background:#102820}
 .trilha__capa {
   padding:clamp(1.25rem,4vw,3rem);
-  background:linear-gradient(90deg,#081f1c 5%,#081f1cee 32%,transparent 85%),
-    url('../jogos/trilha-do-tropeiro/sapolandia-tropeiro.png') center 38%/cover;
-  color:white;
+  color:var(--tinta);
 }
 .trilha .selo {background:#ffdf58;color:var(--tinta)}
 .trilha .aventura-sapolandia__titulo {font-size:clamp(2.5rem,6vw,4rem);color:#fff6dc;margin-top:.75rem}
 .trilha p {max-width:22rem}
+@media(min-width:42.01rem) {
+  .trilha__capa {position:relative;isolation:isolate;background:var(--hq-sol)}
+  .trilha__capa::before {
+    content:"";position:absolute;inset:0 0 0 43%;z-index:-1;
+    background:url('../jogos/trilha-do-tropeiro/sapolandia-tropeiro.png') center 22%/cover;
+    clip-path:polygon(12% 0,100% 0,100% 100%,0 100%);
+  }
+  .trilha__capa > :not(.selo) {max-width:43%}
+  .trilha__capa .aventura-sapolandia__titulo {font-size:clamp(2.2rem,4vw,3.2rem)}
+}
 .trilha .botao--secundario {color:white;background:#102820bf}
 .trilha button[aria-expanded="false"] {color:var(--tinta);background:#ffdf58}
 .trilha .aventura-sapolandia__jogo {margin:0;border:0;border-radius:0}
 @media(max-width:42rem) {
   .trilha__capa {
     padding-top:10rem;
-    background:linear-gradient(transparent 4rem,#102820 14rem),
-      url('../jogos/trilha-do-tropeiro/sapolandia-tropeiro.png') center top/100% auto no-repeat;
+    background:linear-gradient(transparent 4rem,#ffdf58 11rem),
+      url('../jogos/trilha-do-tropeiro/sapolandia-tropeiro.png') center top/100% auto no-repeat #ffdf58;
   }
 }
 .aventura-sapolandia__titulo {font-size:2.1rem;line-height:1.1;color:var(--tinta)}
@@ -3206,3 +3149,115 @@ html.modal-aberto {
   .topo { position:relative }
   .lago { height:min(55cqw,14rem) }
 }
+
+/* Acabamento de HQ compartilhado pelas seis abas */
+:root {
+  --hq-azul:#243cc0;
+  --hq-pontos:radial-gradient(circle,#e99c263d 1.4px,transparent 1.6px) right/9px 9px;
+  --hq-sol:var(--hq-pontos),#ffdf58;
+  --hq-sombra:0 3px var(--tinta);
+}
+.topo {border-bottom:2px solid var(--tinta)}
+.fonte {border:2px solid var(--tinta);border-radius:3rem}
+.botao-fonte {min-height:44px}
+.menu__abas {padding-block:3px 6px}
+.menu .aba {background:white;color:var(--tinta);border:2px solid var(--tinta)}
+.menu .aba:hover,.menu .aba[aria-selected=true] {
+  background:var(--hq-sol);box-shadow:var(--hq-sombra);color:var(--tinta);
+}
+.rodape {background:var(--hq-sol);color:var(--tinta);border-top:3px solid;font-weight:700}
+.atalhos a,.atalhos li:nth-child(2) a,.atalhos li:nth-child(3) a {
+  background:var(--hq-sol);color:var(--tinta)
+}
+.atalhos strong,.chamada-jogos strong,.convite__titulo,.aventura-sapolandia__titulo,
+.leitor__titulo,.jogo__titulo,.colorir__titulo {
+  font-family:var(--fonte-titulo);font-weight:400;line-height:1.06;
+  color:white;-webkit-text-stroke:.025em var(--tinta);text-shadow:.045em .05em var(--tinta);
+  letter-spacing:.015em;
+}
+.atalhos strong {font-size:clamp(1.9rem,4cqw,2.7rem)}
+.atalhos .seta,.atalhos a:hover .seta {background:var(--hq-azul);border-color:var(--tinta);color:white}
+.atalhos a:hover .seta {background:var(--tinta)}
+.chamada-jogos,.convite,.aventura-sapolandia:not(.trilha) {
+  background:var(--hq-sol);border:3px solid var(--tinta);box-shadow:0 5px var(--tinta);color:var(--tinta)
+}
+.convite__titulo span {color:white}
+.convite__selo,.convite__balao,.etiqueta,.personagem-selo,.modal__etiqueta {
+  background:white;color:var(--tinta);border:2px solid var(--tinta)
+}
+.convite__selo {transform:rotate(-2deg)}
+.etiqueta--gratuito,.modal__etiqueta {background:#ffdf58}
+.convite__balao::after {border-left-color:var(--tinta)}
+.chamada-jogos .ler,.botao:not(.botao--secundario),.trilha button[aria-expanded=false],
+.modal__fechar,.passatempos__botao-mais {
+  border:2px solid var(--tinta);box-shadow:var(--hq-sombra);background:var(--hq-azul);color:white
+}
+.botao.botao--secundario,.trilha .botao--secundario,.filtro,.troca-historia__botao,
+.historia-opcao,.segmentado__opcoes,.tela-cheia__botao-texto {
+  background:white;color:var(--tinta);border:2px solid var(--tinta);box-shadow:var(--hq-sombra)
+}
+.botao.botao--secundario {text-decoration:none;padding-inline:1rem}
+.botao:not(:disabled):hover,.botao.botao--secundario:hover,.modal__fechar:hover,
+.troca-historia__botao:hover,.historia-opcao[aria-current=true],.filtro[aria-pressed=true] {
+  background:var(--tinta);color:white;border-color:var(--tinta)
+}
+.botao:disabled {opacity:.55;box-shadow:none}
+.filtros {padding-bottom:.4rem}
+.aventura-sapolandia__titulo {font-size:clamp(2.2rem,5vw,3.3rem);margin-bottom:.75rem}
+.aventura-sapolandia__descricao {font-weight:600;max-width:44rem}
+.trilha {border:3px solid var(--tinta);box-shadow:0 5px var(--tinta)}
+.trilha .selo {background:white;border-color:var(--tinta)}
+.trilha .aventura-sapolandia__titulo {color:white}
+.trilha .aventura-sapolandia__jogo {border-top:3px solid var(--tinta)}
+.cartao,.modal,.mensagem,.galeria__figura,.menu-historias__painel,.passatempos .jogo,
+.revista,.colorir {border:2px solid var(--tinta);box-shadow:var(--hq-sombra);border-radius:var(--raio)}
+.cartao__corpo {background:linear-gradient(#fff0,white 5rem),var(--hq-sol);padding-bottom:1.5rem}
+.cartao__imagem {border-bottom:2px solid var(--tinta)}
+.cartao__titulo,.modal__titulo,.galeria__evento {color:var(--tinta);line-height:1.3}
+#lista-noticias {grid-template-columns:repeat(auto-fit,minmax(min(23rem,100%),1fr))}
+.galeria__figura {height:100%;overflow:hidden;background:linear-gradient(white 65%,#fff6c8)}
+.galeria__foto {border:0;border-bottom:2px solid var(--tinta);border-radius:0;box-shadow:none}
+.galeria__legenda {padding:.9rem}
+.galeria__abrir:focus-visible {outline-offset:-5px}
+.modal__caixa {background:linear-gradient(transparent,white 7rem),var(--hq-sol)}
+.modal__navegacao,.modal--noticia .modal__navegacao {background:#fff7d2;border-top:2px solid var(--tinta);padding-bottom:1rem}
+.menu-historias__botao,.menu-historias__botao:hover,.menu-historias__botao[aria-expanded=true] {
+  background:var(--hq-azul);color:white;border-color:var(--tinta);box-shadow:var(--hq-sombra)
+}
+.menu-historias__botao:hover {background:var(--tinta)}
+.menu-historias__total {color:var(--tinta);background:#ffdf58}
+.leitor__cabecalho {padding-block:.75rem}
+.leitor__titulo {font-size:clamp(2.4rem,6vw,3.75rem);overflow-wrap:anywhere}
+.leitor__edicao,.menu-historias__serie {color:var(--tinta)}
+.leitor__barra-preenchida {background:var(--hq-azul)}
+.leitor__barra {border:1px solid var(--tinta);background:#ffdf58}
+.revista,.colorir,.passatempos .jogo {
+  background:linear-gradient(transparent,white 6rem),var(--hq-sol);
+  padding:clamp(.65rem,2.5vw,1.5rem);margin-top:2rem
+}
+.jogo__titulo,.colorir__titulo {font-size:clamp(2rem,5vw,2.75rem);margin-bottom:.65rem}
+.jogo__instrucao {color:var(--tinta)}
+.tela-cheia__barra,.tela-cheia__rodape {background:var(--tinta);color:white}
+.tela-cheia__nav,.labirinto__seta,.ordem__mover {border:2px solid var(--tinta);box-shadow:var(--hq-sombra)}
+@container(max-width:30rem){
+  .atalhos strong {font-size:1.7rem}
+  .chamada-jogos strong {font-size:2rem}
+  .convite__titulo {font-size:2.65rem}
+}
+@media(max-width:36rem){
+  .menu .aba {font-size:.77rem;padding-inline:.12rem}
+  .fonte .botao-fonte {min-width:42px}
+  .passatempos .jogo {padding:.55rem}
+  .galeria__legenda {padding:.6rem;font-size:.8rem}
+}
+@media(forced-colors:active){
+  .faixa .painel__titulo,.capa h2,.atalhos strong,.chamada-jogos strong,.convite__titulo,
+  .aventura-sapolandia__titulo,.leitor__titulo,.jogo__titulo,.colorir__titulo {
+    -webkit-text-stroke:0;text-shadow:none;color:CanvasText
+  }
+}
+
+.evento__dados {background:#fff7d2;border-left:4px solid var(--tinta)}
+.evento__dados dt,.cartao .botao--secundario:not(:hover) {color:var(--tinta)}
+.foto-indisponivel {background:var(--hq-pontos),#fff6d0;color:var(--tinta)}
+.foto-indisponivel__texto {font-style:normal;font-weight:600}
