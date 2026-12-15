@@ -836,6 +836,30 @@
      ====================================================================== */
 
   aplicarFonte(false);
+  // Camadas da capa acompanham o mouse sem deslocar a área de clique.
+  const acompanhaMouse = matchMedia('(any-hover: hover) and (prefers-reduced-motion: no-preference)');
+  document.querySelectorAll('.capa, .faixa').forEach((capa) => {
+    const arte = capa.querySelector('.lago');
+    let quadro = 0;
+    function centralizar() {
+      cancelAnimationFrame(quadro);
+      quadro = 0;
+      arte.style.removeProperty('--mx');
+      arte.style.removeProperty('--my');
+    }
+    capa.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || !acompanhaMouse.matches || quadro) return;
+      quadro = requestAnimationFrame(() => {
+        quadro = 0;
+        const rect = capa.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        arte.style.setProperty('--mx', ((e.clientX - rect.left) / rect.width - .5).toFixed(3));
+        arte.style.setProperty('--my', ((e.clientY - rect.top) / rect.height - .5).toFixed(3));
+      });
+    });
+    capa.addEventListener('pointerleave', centralizar);
+    capa.addEventListener('pointercancel', centralizar);
+  });
   atualizarConexao();
   ativarAba(location.hash.slice(1) || 'inicio', { inicial: true, atualizarUrl: Boolean(location.hash) });
 })();

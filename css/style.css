@@ -3332,3 +3332,41 @@ html.modal-aberto {
 @keyframes hq-abrir {from {opacity:0;scale:.97}}
 @keyframes hq-fundo {from {opacity:0}}
 @keyframes hq-aba {from {scale:.94}}
+
+/* Resposta ao mouse: a arte se move; o texto continua no lugar. */
+@media (any-hover:hover) and (prefers-reduced-motion:no-preference) {
+  .lago img,.lago svg {transition:transform .28s ease-out}
+  .lago::before {transition:transform .42s ease-out}
+  :is(.faixa,.capa):hover .lago img {
+    transform:translate(calc(var(--mx,0) * 30px),calc(var(--my,0) * 12px))
+              rotate(calc(var(--mx,0) * 7deg)) scale(1.035)
+  }
+  :is(.faixa--aventura,.faixa--jornal):hover .lago img {transform-origin:50% 40%}
+  :is(.faixa,.capa):hover .lago svg {
+    transform:translate(calc(var(--mx,0) * -24px),calc(var(--my,0) * -16px)) scale(1.07)
+  }
+  :is(.faixa,.capa):hover .lago::before {
+    transform:translateX(calc(var(--mx,0) * 15px)) rotate(calc(-6deg + var(--mx,0) * 5deg))
+  }
+  .convite__personagem,.convite__balao,.selo,.etiqueta,.cartao__imagem,.galeria__foto,
+  .trilha__capa::before,.botao-fonte,.modal__fechar,.personagem-selo {
+    transition:transform .32s var(--salto),opacity .22s ease
+  }
+  :is(.faixa,.capa,.trilha__capa):hover .selo {transform:rotate(2deg) scale(1.05)}
+  .convite:hover .convite__personagem {transform:rotate(-5deg) translateY(-5px);transform-origin:bottom}
+  .convite:hover .convite__balao {transform:translateY(-6px) rotate(3deg)}
+  .cartao,.aventura-sapolandia,.passatempos .jogo,.colorir,.revista {
+    transition:box-shadow .24s ease,transform .24s ease
+  }
+  .cartao:hover,.aventura-sapolandia:not(:has(iframe)):hover {
+    transform:translateY(-4px);box-shadow:0 8px var(--tinta)
+  }
+  .cartao:hover .etiqueta:first-child,.personagem-selo:hover {transform:rotate(-4deg) scale(1.06)}
+  .cartao__abrir-imagem,.galeria__abrir {overflow:hidden}
+  .cartao__abrir-imagem:hover .cartao__imagem,.galeria__abrir:hover .galeria__foto,
+  .trilha:not(:has(iframe)):hover .trilha__capa::before {transform:scale(1.045)}
+  .menu .aba:hover:not(:active) {translate:0 -2px;box-shadow:0 5px var(--tinta)}
+  .botao-fonte:enabled:hover,.modal__fechar:hover {transform:scale(1.09) rotate(-4deg)}
+  .passatempos .jogo:hover,.colorir:hover,.revista:hover {box-shadow:4px 6px var(--tinta)}
+  a.botao:hover {translate:0 -2px;box-shadow:0 5px var(--tinta)}
+}
