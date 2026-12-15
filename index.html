@@ -6,7 +6,7 @@
        NÃO bloqueamos o zoom (sem maximum-scale/user-scalable=no) por acessibilidade. -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Turminha da Cultura</title>
-  <meta name="description" content="Turminha da Cultura: notícias, agenda de eventos, galeria de fotos e Sapolândia para a criançada de Castro (PR).">
+  <meta name="description" content="Leia os quadrinhos de Sapolândia, jogue com a Turminha e acompanhe notícias, fotos e eventos culturais de Castro (PR).">
 
   <!-- Configurações de PWA -->
   <!-- Todos os caminhos começam com "./" (relativos a esta página): assim o app
@@ -70,38 +70,51 @@
     <section id="painel-inicio" class="painel painel--inicio" role="tabpanel" aria-labelledby="aba-inicio" tabindex="0">
       <h1 class="somente-leitor">Turminha da Cultura – início</h1>
 
-      <ul class="blocos">
-        <li class="bloco bloco--jornal">
-          <a class="bloco__link" href="#jornalzinho" data-ir="jornalzinho">
-            <span class="bloco__rotulo">Jornalzinho</span>
-            <span class="bloco__dica">Notícias da cultura</span>
-          </a>
-        </li>
-        <li class="bloco bloco--agenda">
-          <a class="bloco__link" href="#eventos" data-ir="eventos">
-            <svg class="bloco__icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-            <span class="bloco__rotulo">Agenda</span>
-          </a>
-        </li>
-        <li class="bloco bloco--galeria">
-          <a class="bloco__link" href="#galeria" data-ir="galeria">
-            <svg class="bloco__icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="15" rx="3"/><path d="M8 6l1.5-3h5L16 6"/><circle cx="12" cy="13.5" r="4"/></svg>
-            <span class="bloco__rotulo">Galeria</span>
-          </a>
-        </li>
-        <li class="bloco bloco--sapo">
-          <a class="bloco__link" href="#clubinho" data-ir="clubinho">
-            <span class="bloco__rotulo">Sapolândia</span>
-            <span class="bloco__dica">Historinhas para a criançada</span>
-          </a>
-          <img class="bloco__personagem" src="./img/turma/capivara.webp" width="508" height="720" alt="">
-        </li>
+      <a class="capa" href="#clubinho" data-ir="clubinho">
+        <div class="capa__texto">
+          <span class="selo">Histórias em quadrinhos</span>
+          <h2>Sapolândia!</h2>
+          <p>Descubra a história de Castro nas aventuras da Turminha da Cultura.</p>
+          <span class="ler">Ler quadrinhos <span aria-hidden="true">→</span></span>
+        </div>
+        <div class="lago" aria-hidden="true">
+          <svg viewBox="0 0 500 360" fill="white" stroke="#192450" stroke-width="3" stroke-linejoin="round">
+            <path d="M47 82q16 0 22-28 3 26 23 29-20 3-24 26-4-23-21-27ZM409 237q20-2 24-30 4 27 23 30-19 4-23 29-3-26-24-29Z"/>
+            <path fill="#ff705b" d="m415 36 9 18 21 3-16 14 4 19-18-10-17 10 3-20-15-14 21-2Z"/>
+            <path stroke-width="5" stroke-linecap="round" d="m57 183-27-11m25 30-17 2m404-69 24-13m-18 32 17 1"/>
+          </svg>
+          <img src="./img/turma/capivara-boia.webp" width="720" height="640" fetchpriority="high" alt="">
+        </div>
+      </a>
+
+      <ul class="atalhos">
+        <li><a href="#jornalzinho" data-ir="jornalzinho">
+          <svg viewBox="0 0 52 48" aria-hidden="true"><rect x="5" y="6" width="37" height="34" rx="3"/><path d="M42 14h6v23q0 3-6 3M12 13h23M26 21h9M26 27h9M12 34h23"/><path fill="#ffd539" d="M12 20h9v8h-9z"/></svg>
+          <span><strong>Jornalzinho</strong>Notícias da cultura</span>
+          <span class="seta" aria-hidden="true">→</span>
+        </a></li>
+        <li><a href="#eventos" data-ir="eventos">
+          <svg viewBox="0 0 52 48" aria-hidden="true"><rect x="6" y="8" width="40" height="35" rx="5"/><path d="M6 19h40M16 4v9M36 4v9"/><path fill="#ffd539" d="m26 22 3 5 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z"/></svg>
+          <span><strong>Agenda</strong>Eventos em Castro</span>
+          <span class="seta" aria-hidden="true">→</span>
+        </a></li>
+        <li><a href="#galeria" data-ir="galeria">
+          <svg viewBox="0 0 52 48" aria-hidden="true"><path d="M6 14h9l4-6h14l4 6h7q4 0 4 4v20q0 4-4 4H7q-4 0-4-4V18q0-4 3-4Z"/><circle cx="26" cy="28" r="10" fill="#ffd539"/><path d="M40 20h2M21 27q1-4 5-4"/></svg>
+          <span><strong>Galeria</strong>Fotos da Turminha</span>
+          <span class="seta" aria-hidden="true">→</span>
+        </a></li>
       </ul>
+
+      <a class="chamada-jogos" href="#aventura" data-ir="aventura">
+        <img src="./img/turma/capitao.webp" width="689" height="640" alt="">
+        <span><strong>Hora de jogar!</strong>Conheça a Trilha do Tropeiro em 3D e mais dois jogos.</span>
+        <span class="ler">Ver jogos <span aria-hidden="true">→</span></span>
+      </a>
 
       <!-- Convite para instalar o app (some quando já está instalado) -->
       <aside class="convite" id="convite" aria-labelledby="convite-titulo">
         <div class="convite__texto">
-          <p class="convite__selo">Chegou o app!</p>
+          <p class="convite__selo">Aplicativo</p>
           <h2 class="convite__titulo" id="convite-titulo">Turminha <span>da Cultura</span></h2>
           <p class="convite__descricao">Notícias, agenda de eventos, galeria de fotos e muito mais, direto no seu celular.</p>
           <button type="button" class="botao botao--claro" id="botao-instalar" hidden>Toque aqui e instale já</button>
@@ -149,7 +162,7 @@
       <header class="faixa faixa--sapo">
         <div class="faixa__texto">
           <h1 class="painel__titulo" tabindex="-1">Sapolândia</h1>
-          <p class="painel__descricao">O cantinho das crianças com a Turminha da Cultura</p>
+          <p class="painel__descricao">Escolha uma história e explore Castro com a Turminha.</p>
         </div>
         <img class="faixa__personagem" src="./img/turma/turminha-logo.webp" width="667" height="560" alt="">
       </header>
@@ -159,14 +172,26 @@
     <section id="painel-aventura" class="painel" role="tabpanel" aria-labelledby="aba-aventura" tabindex="0" hidden>
       <header class="faixa faixa--aventura">
         <div class="faixa__texto">
-          <h1 class="painel__titulo" tabindex="-1">Aventura nos Campos Gerais</h1>
-          <p class="painel__descricao">Uma expedição interativa pelo mundo de Sapolândia</p>
+          <h1 class="painel__titulo" tabindex="-1">Aventura</h1>
+          <p class="painel__descricao">Três jogos para descobrir os Campos Gerais.</p>
         </div>
         <img class="faixa__personagem" src="./img/turma/capivara.webp" width="508" height="720" alt="">
       </header>
+      <section class="aventura-sapolandia trilha" aria-labelledby="trilha-titulo">
+        <div class="trilha__capa">
+          <span class="selo">Aventura 3D</span>
+          <h2 class="aventura-sapolandia__titulo" id="trilha-titulo">Trilha do Tropeiro</h2>
+          <p class="aventura-sapolandia__descricao">Atravesse dez regiões e leve a luz até a Vila dos Vagalumes.</p>
+          <div class="aventura-sapolandia__acoes">
+            <button type="button" class="botao aventura-sapolandia__iniciar" aria-controls="jogo-trilha" data-jogo-src="./jogos/trilha-do-tropeiro/index.html" data-jogo-titulo="Sapolândia — Trilha do Tropeiro em 3D">Jogar em 3D</button>
+            <a class="botao botao--secundario" href="./jogos/trilha-do-tropeiro/index.html" target="_blank" rel="noopener">Abrir em nova aba</a>
+          </div>
+        </div>
+        <div class="aventura-sapolandia__jogo" id="jogo-trilha" hidden></div>
+      </section>
       <section class="aventura-sapolandia" aria-labelledby="aventura-sapolandia-titulo">
-        <h2 class="aventura-sapolandia__titulo" id="aventura-sapolandia-titulo">Entre no jogo</h2>
-        <p class="aventura-sapolandia__descricao">Explore as áreas, conheça personagens e complete desafios. Escolha como abrir a aventura:</p>
+        <h2 class="aventura-sapolandia__titulo" id="aventura-sapolandia-titulo">Expedição pelos Campos Gerais</h2>
+        <p class="aventura-sapolandia__descricao">Explore o mapa, conheça os personagens e complete os desafios de Sapolândia.</p>
         <div class="aventura-sapolandia__acoes">
           <button type="button" class="botao aventura-sapolandia__iniciar" id="iniciar-aventura-sapolandia" aria-controls="jogo-sapolandia" data-jogo-src="./sapolandia-campos-gerais.html" data-jogo-titulo="Aventura de Sapolândia nos Campos Gerais">Jogar aventura</button>
           <a class="botao botao--secundario" href="./sapolandia-campos-gerais.html" target="_blank" rel="noopener">Abrir jogo em tela cheia</a>

@@ -1594,6 +1594,17 @@ def limpar_sobras():
     return apagados
 
 
+def gerar_previa_local():
+    # O navegador bloqueia fetch de JSON quando o HTML abre por file://.
+    dados = {f'./data/{p.name}': json.loads(p.read_text(encoding='utf-8-sig'))
+             for p in sorted(DATA.glob('*.json'))
+             if p.stem in ('noticias', 'eventos', 'galeria', 'sapolandia')}
+    destino = DATA / 'previa-local.js'
+    codigo = 'window.previaLocal = ' + json.dumps(dados, ensure_ascii=False, indent=2) + ';\n'
+    if not destino.exists() or destino.read_text(encoding='utf-8') != codigo:
+        destino.write_text(codigo, encoding='utf-8')
+
+
 def main():
     if not CONTEUDO.exists():
         print('Não encontrei a pasta "conteudo". Nada foi alterado.')
@@ -1627,6 +1638,7 @@ def main():
         mudou = gravar_json(arquivo_json, itens)
         print(f'  OK {nome:12s} {len(itens):3d} {rotulo}' + ('   (atualizado)' if mudou else '   (sem mudanças)'))
 
+    gerar_previa_local()
     apagados = limpar_sobras()
     if apagados:
         print(f'\n  Limpeza: {apagados} arquivo(s) antigo(s) removido(s) de assets/.')

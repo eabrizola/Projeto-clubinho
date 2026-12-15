@@ -152,7 +152,24 @@
    * O Service Worker aplica Network-First: com internet vem a versão mais nova;
    * sem internet, vem a última versão salva.
    */
+  let previaLocal;
   async function buscarJson(caminho) {
+    if (location.protocol === 'file:') {
+      if (!previaLocal) {
+        previaLocal = new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = './data/previa-local.js';
+          script.onload = () => resolve(window.previaLocal);
+          script.onerror = () => {
+            previaLocal = null;
+            reject(new Error('Falha ao abrir a prévia local'));
+          };
+          document.head.appendChild(script);
+        });
+      }
+      const dados = await previaLocal;
+      return structuredClone(dados[caminho]);
+    }
     const resposta = await fetch(caminho);
     if (!resposta.ok) throw new Error('HTTP ' + resposta.status + ' ao buscar ' + caminho);
     return resposta.json();
@@ -570,7 +587,8 @@
     abaAlvo.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     if (config.focar) abaAlvo.focus();
     if (config.atualizarUrl && location.hash !== '#' + abaAlvo.dataset.aba) {
-      history.replaceState(null, '', '#' + abaAlvo.dataset.aba);
+      const metodo = config.focar || config.inicial ? 'replaceState' : 'pushState';
+      history[metodo](null, '', '#' + abaAlvo.dataset.aba);
     }
 
     window.scrollTo(0, 0);
@@ -611,6 +629,7 @@
   // Blocos da tela inicial e logo: abrem a seção e levam o foco ao título dela
   document.querySelectorAll('[data-ir]').forEach((link) => {
     link.addEventListener('click', (evento) => {
+      if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
       evento.preventDefault();
       const destino = link.dataset.ir;
       ativarAba(destino);
@@ -818,5 +837,5 @@
 
   aplicarFonte(false);
   atualizarConexao();
-  ativarAba(location.hash.slice(1) || 'inicio', { atualizarUrl: Boolean(location.hash) });
+  ativarAba(location.hash.slice(1) || 'inicio', { inicial: true, atualizarUrl: Boolean(location.hash) });
 })();

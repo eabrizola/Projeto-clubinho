@@ -16,7 +16,7 @@
  * usuários recebam os arquivos novos (o cache antigo é apagado na ativação).
  */
 
-const VERSAO = 'v29';
+const VERSAO = 'v31';
 
 // Endereços absolutos calculados a partir do escopo do Service Worker
 // (ex.: "https://usuario.github.io/repositorio/"). Nada depende da raiz do domínio.
@@ -40,6 +40,9 @@ const ARQUIVOS_ESTATICOS = [
   './js/aventura-sapolandia.js',
   './js/app.js',
   './sapolandia-campos-gerais.html',
+  './jogos/trilha-do-tropeiro/index.html',
+  './jogos/trilha-do-tropeiro/three.min.js',
+  './jogos/trilha-do-tropeiro/sapolandia-tropeiro.png',
   './jogos/salto-rio-iapo/index.html',
   './jogos/salto-rio-iapo/manifest.json',
   './jogos/salto-rio-iapo/sw.js',

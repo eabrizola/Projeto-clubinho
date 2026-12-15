@@ -354,107 +354,125 @@ a:hover {
 /* ==========================================================================
    Início: blocos coloridos
    ========================================================================== */
-.blocos {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-areas:
-    "jornal  jornal"
-    "agenda  galeria"
-    "sapo    sapo";
-  gap: 0.875rem;
-  padding: 0;
-  margin: 0 0 1.75rem;
-  list-style: none;
+
+:root { --tinta:#17234c }
+.painel--inicio { container-type:inline-size }
+.chamada-jogos {
+  display:flex;
+  align-items:center;
+  gap:1.5rem;
+  margin:0 0 2rem;
+  padding:1rem 2rem;
+  background:radial-gradient(#19745118 1px, transparent 1.5px) 0 0/9px 9px, #c2f4d5;
+  color:var(--tinta);
+  border:3px solid;
+  border-radius:1.6rem;
+  box-shadow:0 5px var(--tinta);
+  text-decoration:none;
 }
-
-.bloco {
-  position: relative;
-  min-height: 8.5rem;
-  border-radius: var(--raio);
-  overflow: hidden;
-  color: #FFFFFF;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+.chamada-jogos img {width:8rem}
+.chamada-jogos strong {display:block;font:400 2.7rem/1.1 var(--fonte-titulo)}
+.chamada-jogos .ler {margin-left:auto;white-space:nowrap;background:#155940}
+.chamada-jogos:hover .ler {background:var(--tinta)}
+@container (max-width:44rem) {
+  .chamada-jogos {display:grid;grid-template-columns:25% 1fr;padding:1.25rem;gap:1rem;font-size:.9rem}
+  .chamada-jogos strong {font-size:2rem}
+  .chamada-jogos .ler {grid-column:1/-1;margin:0}
 }
-
-.bloco:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 22px rgba(11, 42, 143, 0.18);
+.capa, .atalhos a {
+  border:3px solid var(--tinta);
+  border-radius:1.6rem;
+  box-shadow:0 5px var(--tinta);
+  text-decoration:none;
+  color:var(--tinta);
+  position:relative;
+  overflow:hidden;
 }
-
-.bloco--jornal { grid-area: jornal; background: var(--marinho); }
-.bloco--agenda { grid-area: agenda; background: var(--vermelho); min-height: 9.5rem; }
-.bloco--galeria { grid-area: galeria; background: var(--azul); min-height: 9.5rem; }
-.bloco--sapo { grid-area: sapo; background: var(--creme); color: var(--magenta); min-height: 14rem; }
-
-/* O link cobre o bloco inteiro (área de toque grande) */
-.bloco__link {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  height: 100%;
-  padding: 1rem 1.125rem;
-  color: inherit;
-  text-decoration: none;
+.capa {
+  display:flex;
+  align-items:center;
+  background:radial-gradient(circle,#e99c263d 1.4px,transparent 1.6px) right/9px 9px, #ffda47;
 }
-
-.bloco__link:hover {
-  color: inherit;
+.capa__texto {
+  padding:clamp(2rem,4cqw,3.5rem) 0 clamp(2rem,4cqw,3.5rem) 5%;
+  width:54%;
+  background:linear-gradient(90deg,#ffdf58 55%,transparent);
 }
-
-.bloco__link:focus-visible {
-  outline-offset: -5px;
-  outline-color: #FFFFFF;
-  border-radius: var(--raio);
+.selo {
+  display:inline-block;
+  padding:.28rem .85rem;
+  background:#fff;
+  border:2px solid;
+  border-radius:2rem;
+  font-size:.8rem;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+  font-weight:700;
+  transform:rotate(-2deg);
 }
-
-.bloco--sapo .bloco__link:focus-visible {
-  outline-color: var(--marinho);
+.capa h2 {
+  margin:.17em 0 .08em;
+  font:400 11cqw/.95 var(--fonte-titulo);
+  color:#fff;
+  -webkit-text-stroke:.026em var(--tinta);
+  text-shadow:.035em .042em var(--tinta);
+  transform:rotate(-2deg);
 }
-
-.bloco__rotulo {
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.2;
+.capa p {margin:.8rem 0 1.35rem;max-width:23em;font-size:1.075rem;font-weight:600;line-height:1.45}
+.ler,.seta {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:3rem;
+  font-weight:700;
 }
-
-.bloco__dica {
-  max-width: 60%;
-  font-size: 0.875rem;
-  line-height: 1.35;
+.ler {background:#243cc0;color:white;gap:1rem;padding:.72rem 1.45rem;border:2px solid var(--tinta);box-shadow:0 3px var(--tinta)}
+.ler span,.seta {font: bold 1.5rem/1 Arial}
+.lago {position:absolute;right:0;width:47%;height:100%;display:grid;place-items:center}
+.lago::before {
+  content:"";position:absolute;width:119%;height:38%;bottom:-16%;right:-9%;
+  background:#62ddee;border:3px solid;border-radius:50%;transform:rotate(-6deg);
+  box-shadow:inset 0 12px #aff6ff;
 }
-
-.bloco__icone {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  width: 2.25rem;
-  height: 2.25rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.9;
+.lago img,.lago svg {position:absolute;height:94%;width:100%;object-fit:contain}
+.lago img {width:71%;filter:drop-shadow(0 6px 0 #17234c30)}
+.atalhos {display:grid;grid-template-columns:repeat(3,1fr);gap:1.3rem;padding:0;list-style:none;margin:1.7rem 0 2rem}
+.atalhos a {
+  display:flex;flex-direction:column;align-items:start;justify-content:space-between;
+  padding:1.35rem 1.6rem;gap:1rem;height:100%;color:white;
+  background:#3045ba;font-size:.95rem;
 }
-
-/* Personagem "saindo" do bloco, sem interferir no toque */
-.bloco__personagem {
-  position: absolute;
-  right: 0.75rem;
-  bottom: -0.75rem;
-  height: 108%;
-  width: auto;
-  max-width: 55%;
-  object-fit: contain;
-  object-position: bottom right;
-  pointer-events: none;
-  transition: transform 0.25s ease;
+.atalhos li:nth-child(2) a {background:#bc2458}
+.atalhos li:nth-child(3) a {background:#007376}
+.atalhos svg {width:3.5rem;fill:white;stroke:var(--tinta);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;transform:rotate(-8deg)}
+.atalhos strong {display:block;font-size:1.65rem;line-height:1.35}
+.seta {position:absolute;top:1.4rem;right:1.35rem;width:2.45rem;height:2.45rem;border:2px solid;background:white;color:var(--tinta)}
+.atalhos a:hover .seta {background:#ffda47}
+.capa:hover .ler {background:var(--tinta)}
+@media(prefers-reduced-motion:no-preference){
+  .lago img,.atalhos a {transition:transform .22s}
+  .capa:hover img {transform:rotate(3deg) scale(1.04)}
+  .atalhos a:hover {transform:translateY(-4px)}
 }
-
-.bloco:hover .bloco__personagem {
-  transform: rotate(-3deg) translateY(-4px);
+@container (max-width:48rem){
+  .atalhos {grid-template-columns:1fr;gap:1rem}
+  .atalhos a {flex-direction:row;align-items:center;justify-content:start;padding:1rem;font-size:.85rem}
+  .atalhos strong {font-size:1.3rem}
+  .atalhos svg {width:2.8rem;flex:none}
+  .seta {position:static;margin-left:auto;flex:none}
+}
+@container (max-width:38rem){
+  .capa {flex-direction:column;text-align:center}
+  .capa__texto {width:100%;padding:1.6rem 4% 0;background:linear-gradient(#ffdf58,transparent)}
+  .capa h2 {font-size:20cqw}
+  .capa p {font-size:.95rem;margin:.7rem auto 1rem}
+  .selo {font-size:.7rem}
+  .lago {position:relative;width:100%;height:min(65cqw,16rem);margin-top:.6rem}
+}
+@container (max-width:19rem){
+  .seta {display:none}
+  .atalhos a {padding:.8rem;gap:.6rem}
+  .atalhos strong {font-size:1.1rem}
 }
 
 /* ---------- Convite para instalar o app ---------- */
@@ -559,13 +577,25 @@ a:hover {
   color: #FFFFFF;
 }
 
-.faixa--jornal { background: var(--marinho); }
-.faixa--agenda { background: var(--vermelho); }
-.faixa--galeria { background: var(--azul-escuro); }
+.faixa--jornal { background:#3045ba; }
+.faixa--agenda { background:#bc2458; }
+.faixa--galeria { background:#007376; }
 .faixa--sapo { background: var(--creme); color: var(--magenta); }
 .faixa--aventura { background: #2D5A3C; }
 
+.faixa {
+  border:3px solid var(--tinta);
+  box-shadow:0 5px var(--tinta);
+  background-image:radial-gradient(#ffffff29 1.3px, transparent 1.6px);
+  background-size:9px 9px;
+  background-position:right;
+  background-repeat:repeat;
+  align-items:center;
+}
+.faixa--sapo {background-color:#ffdf58;color:var(--tinta)}
 .faixa__texto {
+  min-width: 0;
+  overflow-wrap: anywhere;
   position: relative;
   z-index: 1;
   max-width: 62%;
@@ -593,10 +623,10 @@ a:hover {
 .faixa__personagem {
   position: absolute;
   right: 0.5rem;
-  bottom: -0.75rem;
-  height: 112%;
+  bottom: 0;
+  height: 96%;
   width: auto;
-  max-width: 42%;
+  max-width: 34%;
   object-fit: contain;
   object-position: bottom right;
   pointer-events: none;
@@ -616,8 +646,12 @@ a:hover {
   transform: translateY(-50%);
 }
 
-.faixa--sapo .painel__titulo {
-  font-size: 2.5rem;
+@media (max-width:36rem) {
+  .faixa {padding:1rem;min-height:8rem}
+  .faixa .painel__titulo {font-size:min(2.6rem,9vw)}
+  .faixa .painel__descricao {font-size:.875rem}
+  .faixa__texto {max-width:66%}
+  .faixa .faixa__personagem {right:.3rem;max-width:31%;object-position:center}
 }
 
 /* ---------- Aventura interativa de Sapolândia ---------- */
@@ -3053,31 +3087,6 @@ html.modal-aberto {
     padding: 2rem var(--espaco) 4rem;
   }
 
-  .blocos {
-    grid-template-columns: 1fr 1fr 1.15fr;
-    grid-template-areas:
-      "jornal jornal sapo"
-      "agenda galeria sapo";
-    gap: 1.25rem;
-  }
-
-  .bloco--jornal { min-height: 12rem; }
-  .bloco--agenda,
-  .bloco--galeria { min-height: 12rem; }
-
-  .bloco__rotulo {
-    font-size: 1.625rem;
-  }
-
-  .bloco--sapo .bloco__personagem {
-    top: 1.25rem;
-    bottom: auto;
-    right: 1.25rem;
-    height: 68%;
-    max-width: 75%;
-    object-position: top right;
-  }
-
   .convite {
     grid-template-columns: 1fr auto auto;
     padding: 2.5rem 3rem 0;
@@ -3126,9 +3135,7 @@ html.modal-aberto {
     scroll-behavior: auto !important;
   }
 
-  .logo:hover .logo__imagem,
-  .bloco:hover,
-  .bloco:hover .bloco__personagem {
+  .logo:hover .logo__imagem {
     transform: none;
   }
 }
@@ -3141,9 +3148,61 @@ html.modal-aberto {
     outline: 2px solid CanvasText;
   }
 
-  .bloco,
+  .capa, .atalhos a,
   .faixa,
   .cartao {
     border: 2px solid CanvasText;
   }
+}
+/* Mantem todas as abas acessiveis com texto ampliado */
+.menu { min-width:0 }
+.cartao,.aventura-sapolandia,.galeria__foto {
+  border:2px solid var(--tinta);
+  box-shadow:0 3px var(--tinta);
+}
+.aventura-sapolandia {background:#edf9f3}
+.aventura-sapolandia:last-child {background:#e7f7ff}
+.trilha {padding:0;overflow:hidden;background:#102820}
+.trilha__capa {
+  padding:clamp(1.25rem,4vw,3rem);
+  background:linear-gradient(90deg,#081f1c 5%,#081f1cee 32%,transparent 85%),
+    url('../jogos/trilha-do-tropeiro/sapolandia-tropeiro.png') center 38%/cover;
+  color:white;
+}
+.trilha .selo {background:#ffdf58;color:var(--tinta)}
+.trilha .aventura-sapolandia__titulo {font-size:clamp(2.5rem,6vw,4rem);color:#fff6dc;margin-top:.75rem}
+.trilha p {max-width:22rem}
+.trilha .botao--secundario {color:white;background:#102820bf}
+.trilha button[aria-expanded="false"] {color:var(--tinta);background:#ffdf58}
+.trilha .aventura-sapolandia__jogo {margin:0;border:0;border-radius:0}
+@media(max-width:42rem) {
+  .trilha__capa {
+    padding-top:10rem;
+    background:linear-gradient(transparent 4rem,#102820 14rem),
+      url('../jogos/trilha-do-tropeiro/sapolandia-tropeiro.png') center top/100% auto no-repeat;
+  }
+}
+.aventura-sapolandia__titulo {font-size:2.1rem;line-height:1.1;color:var(--tinta)}
+.aventura-sapolandia__iniciar[aria-expanded="true"] {background:#a41e47}
+.galeria {grid-template-columns:repeat(auto-fill,minmax(min(100%, 12rem),1fr))}
+@media(max-width:36rem){
+  .galeria {grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem .75rem;overflow-wrap:anywhere}
+  .aventura-sapolandia__acoes .botao {width:100%;text-align:center}
+}
+@media(min-width:60rem) {
+  .aba {padding:0 .65rem;font-size:.875rem}
+  .topo {gap:.75rem}
+  .fonte__rotulo {display:none}
+}
+.menu__abas { flex-wrap:wrap; justify-content:center }
+@media (max-width:59.99rem) {
+  .aba { padding:0 .6rem; font-size:.85rem }
+  .logo__imagem { width:min(8.5rem,36vw) }
+}
+@media (max-width:32rem) {
+  .fonte__rotulo { display:none }
+  .botao-fonte { min-width:44px }
+  .aba { flex:1 0 26%; padding:0 .2rem; font-size:clamp(.76rem,3.6vw,.85rem) }
+  .topo { position:relative }
+  .lago { height:min(55cqw,14rem) }
 }
